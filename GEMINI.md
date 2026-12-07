@@ -42,6 +42,7 @@ npm run build
 - ❌ Jangan membaca semua file `docs/` sekaligus; muat hanya dokumen yang dibutuhkan task aktif.
 
 ## 5. On-Demand Knowledge Index
+- `docs/README.md` — Indeks pusat dokumentasi produk, urutan baca, dan tata kelola (hub dokumentasi).
 - `docs/PRD.md` — Tujuan, peta jalan 3 tahap, skenario fitur, acceptance criteria, dan Non-Goals.
 - `docs/ERD.md` — Skema penyimpanan lokal Tahap 1 (`chrome.storage.local` + `IndexedDB`) dan ERD konseptual Tahap 2.
 - `docs/feature-map.md` — Peta visual Modul Fitur, Entitas Data, dan Integrasi Eksternal.

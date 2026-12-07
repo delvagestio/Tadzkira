@@ -1,31 +1,65 @@
-# Tadzkira — Ekstensi Browser Chrome & Edge (Tahap 1)
+# Tadzkira — Chrome & Edge Browser Extension (Phase 1)
 
-Ekstensi pengingat jadwal sholat 5 waktu, Sholawat Tarhiim, dan Adzan berbasis **Manifest V3** sehingga satu basis kode dapat berjalan langsung di **Google Chrome** dan **Microsoft Edge**.
+A single-codebase **Manifest V3** browser extension engineered for **Google Chrome** and **Microsoft Edge**, delivering hybrid 5-time prayer schedules, deterministic Sholawat Tarhiim cues, Adzan playback, and automatic post-Adzan Doa playback with 100% local privacy.
 
-## Struktur Folder
-- `public/manifest.json` — Konfigurasi Manifest V3 izin minimal (`alarms`, `storage`, `offscreen`, dan `host_permissions` ke `https://api.myquran.com/*`).
-- `public/icons/` — Sumber vektor tunggal `icon-16.svg` beserta hasil raster PNG (`icon-16.png`, `icon-48.png`, `icon-128.png`) yang dihasilkan lewat `npm run generate:assets`.
-- `public/audio/` — Audio lokal bawaan (`tarhiim.wav`, `adzan-regular.wav`, `adzan-subuh.wav`, `doa-setelah-adzan.wav`).
-  > **Catatan Audio Bawaan:** Empat berkas `.wav` bawaan saat ini berupa nada pengingat lembut (*placeholder*) agar ekstensi langsung berfungsi 100% offline. Anda dapat langsung menggantinya dengan rekaman Sholawat Tarhiim, Adzan Reguler, Adzan Subuh, dan Doa Setelah Adzan asli melalui fitur **Unggah File Pribadi** di halaman Pengaturan (`Options`) atau menimpa berkas di `public/audio/`.
-- `src/background/` — Service Worker stateless (`chrome.alarms`) untuk penjadwalan otomatis di latar belakang.
-- `src/offscreen/` — Offscreen Document (`chrome.offscreen`) khusus pemutar audio latar belakang Manifest V3.
-- `src/popup/` — Tampilan minimalis saat ikon ekstensi diklik (jadwal 5 waktu, hitung mundur, kontrol audio cepat, dan teks Doa Setelah Adzan).
-- `src/options/` — Halaman pengaturan lokasi kota/koordinat, koreksi menit (`-15..+15`), aturan Tarhiim (Subuh terkunci 10 menit; Dzuhur/Ashar/Maghrib 5–10 menit; Isya nonaktif), dan sumber audio.
-- `src/core/` — Mesin jadwal sholat hibrida (API MyQuran v2 + cadangan `adhan` Kemenag RI), aturan Tarhiim, serta penyimpanan `chrome.storage.local` dan `IndexedDB`.
-- `src/shared/` — Tipe data TypeScript, konstanta aturan, pesan runtime MV3, dan klien komunikasi UI.
+---
 
-## Verifikasi & Build Produksi
-Jalankan perintah berikut di dalam `apps/browser-extension/`:
-```bash
-npm install
-npm run typecheck
-npm run lint
-npm test
-npm run build
+## Package Structure
+
+```text
+apps/browser-extension/
+├── public/
+│   ├── manifest.json                 # Minimal MV3 permissions (alarms, storage, offscreen)
+│   ├── icons/                        # Master icon-16.svg & rasterized PNGs (16, 48, 128 px)
+│   └── audio/                        # 4 bundled offline .wav placeholders
+├── scripts/
+│   └── generate-assets.mjs           # Generates raster icons & offline placeholder .wav files
+├── src/
+│   ├── background/index.ts           # Stateless Service Worker (chrome.alarms & sync)
+│   ├── offscreen/                    # chrome.offscreen audio engine & auto-Doa chaining
+│   ├── popup/                        # Toolbar popup UI (400px, live cycle rail, quick controls)
+│   ├── options/                      # Extension settings UI (city, offsets, Tarhiim, audio)
+│   ├── core/                         # Schedule engine, Tarhiim rules, storage, IDB + unit tests
+│   └── shared/                       # Types, constants, Doa Setelah Adzan, tokens, RPC client
+├── eslint.config.js
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── vitest.config.ts
 ```
 
-## Cara Memuat di Chrome & Edge
-1. Pastikan `npm run build` sudah menghasilkan folder `apps/browser-extension/dist/`.
-2. Buka `chrome://extensions` (Chrome) atau `edge://extensions` (Edge).
-3. Aktifkan **Developer mode**.
-4. Klik **Load unpacked**, lalu pilih folder `apps/browser-extension/dist/`.
+> **Note on Bundled Audio (`public/audio/`):** The four packaged `.wav` tracks (`tarhiim.wav`, `adzan-regular.wav`, `adzan-subuh.wav`, `doa-setelah-adzan.wav`) are lightweight synthetic reminder chimes so the extension operates cleanly 100% offline out of the box. You can upload custom `.mp3`, `.ogg`, `.wav`, or `.webm` files (`<= 15 MB`) in **Options**, provide a verified `https://` audio stream URL, or overwrite the files inside `public/audio/`.
+
+---
+
+## Development & Quality Gate Scripts
+
+Run all commands inside `apps/browser-extension/`:
+
+| Script | Command | Purpose |
+| :--- | :--- | :--- |
+| `npm install` | `npm install` | Install package dependencies |
+| `npm run dev` | `vite build --watch` | Continuous MV3 build into `dist/` during development |
+| `npm run typecheck` | `tsc --noEmit` | Run strict TypeScript validation |
+| `npm run lint` | `eslint .` | Check code quality and React Hooks rules |
+| `npm test` | `vitest run` | Execute unit test suites (28 tests across 3 files) |
+| `npm run build` | `vite build` | Build production Manifest V3 bundle into `dist/` |
+| `npm run generate:assets` | `node scripts/generate-assets.mjs` | Regenerate icons (`16`, `48`, `128` px) and bundled `.wav` chimes |
+
+---
+
+## Loading Locally in Chrome or Edge (`Load unpacked`)
+
+1. Run `npm run build` inside `apps/browser-extension/` to generate `dist/`.
+2. Navigate to `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
+3. Toggle **Developer mode** on.
+4. Click **Load unpacked** and select `apps/browser-extension/dist/`.
+
+---
+
+## Related Documentation
+
+- [Root Repository README](../../README.md)
+- [Documentation Hub](../../docs/README.md)
+- [Technical Architecture](../../docs/architecture.md)
+- [Data & Storage Schema](../../docs/ERD.md)

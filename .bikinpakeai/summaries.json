@@ -12,13 +12,13 @@
     "summary": "Konfigurasi Git untuk mengecualikan dependensi node_modules, hasil build dist, berkas rahasia .env, log, artefak kemasan ekstensi (.zip, .crx, .pem), serta artefak build Android Tahap 2."
   },
   ".kanban/BOARD.md": {
-    "summary": "Papan status Kanban lokal yang dihasilkan otomatis dari tasks.json, menampilkan progres penyelesaian 8 dari 8 tugas pada Phase 1 dan Phase 2 untuk proyek ekstensi browser Tadzkira."
+    "summary": "Papan status Kanban lokal yang dihasilkan otomatis dari tasks.json, menampilkan progres penyelesaian 9 dari 9 tugas (100%) pada Phase 1 dan Phase 2 untuk ekstensi browser Tadzkira."
   },
   ".kanban/PRD.md": {
     "summary": "Salinan lokal dokumen Product Requirements Document Tadzkira di folder Kanban yang merangkum peta jalan 3 tahap, skenario fitur Tahap 1, Non-Goals, serta daftar tech stack utama."
   },
   ".kanban/tasks.json": {
-    "summary": "Basis data tugas Kanban lokal dalam format JSON berisi 5 fitur dan 8 task terstruktur (fondasi, ui-ekstensi, jadwal-hibrida, alarm-audio, verifikasi) lengkap dengan log pengerjaan dan kriteria penerimaan."
+    "summary": "Basis data tugas Kanban lokal dalam format JSON berisi 5 fitur dan 9 task terstruktur (fondasi, ui-ekstensi, jadwal-hibrida, alarm-audio, verifikasi) lengkap dengan log pengerjaan dan kriteria penerimaan."
   },
   "apps/browser-extension/eslint.config.js": {
     "summary": "Konfigurasi ESLint flat config untuk berkas TypeScript dan React pada ekstensi browser, mengaktifkan aturan recommended dari js, typescript-eslint, dan eslint-plugin-react-hooks dengan global browser, serviceworker, serta chrome."
@@ -33,10 +33,10 @@
     "summary": "Konfigurasi Manifest V3 ekstensi Chrome dan Edge dengan izin minimal (alarms, storage, offscreen), host_permissions khusus api.myquran.com, service worker background.js, popup, halaman options, dan ikon 16/48/128 piksel."
   },
   "apps/browser-extension/README.md": {
-    "summary": "Dokumentasi aplikasi ekstensi Chrome dan Edge Tahap 1 yang menjelaskan struktur folder kode, catatan berkas audio bawaan offline, perintah verifikasi build, dan langkah Load unpacked di browser."
+    "summary": "Dokumentasi aplikasi ekstensi Chrome dan Edge Tahap 1 yang menjelaskan struktur folder kode, catatan berkas audio bawaan offline (termasuk doa-setelah-adzan.wav), perintah verifikasi build, dan langkah Load unpacked di browser."
   },
   "apps/browser-extension/scripts/generate-assets.mjs": {
-    "summary": "Skrip generator aset offline Node.js yang membuat gambar ikon PNG (16x16, 48x48, 128x128) dan tiga berkas audio WAV bawaan (tarhiim.wav, adzan-regular.wav, adzan-subuh.wav) secara programatik.",
+    "summary": "Skrip generator aset offline Node.js yang membuat gambar ikon PNG (16x16, 48x48, 128x128) dan empat berkas audio WAV bawaan (tarhiim.wav, adzan-regular.wav, adzan-subuh.wav, doa-setelah-adzan.wav) secara programatik.",
     "sections": [
       {
         "symbol": "renderIconPng",
@@ -53,7 +53,7 @@
     ]
   },
   "apps/browser-extension/src/background/index.ts": {
-    "summary": "Service Worker Manifest V3 yang bersifat stateless untuk menyinkronkan jadwal sholat harian, mengelola alarm chrome.alarms, mengatur Offscreen Document pemutar audio, dan menangani pesan runtime dari UI.",
+    "summary": "Service Worker Manifest V3 yang bersifat stateless untuk menyinkronkan jadwal sholat harian, mengelola alarm chrome.alarms, memicu audio Doa Setelah Adzan otomatis setelah Adzan selesai via Offscreen Document, dan menangani pesan runtime dari UI.",
     "sections": [
       {
         "symbol": "ensureOffscreenDocument",
@@ -70,8 +70,8 @@
       {
         "symbol": "triggerAudioPlayback",
         "startLine": 100,
-        "endLine": 152,
-        "summary": "Memastikan Offscreen Document tersedia lalu mengirim pesan OFFSCREEN_PLAY_AUDIO atau OFFSCREEN_STOP_AUDIO dan memperbarui AudioPlaybackState di storage."
+        "endLine": 131,
+        "summary": "Memastikan Offscreen Document tersedia lalu mengirim pesan OFFSCREEN_PLAY_AUDIO dan memperbarui AudioPlaybackState di storage."
       },
       {
         "symbol": "handleAlarmFired",
@@ -82,8 +82,8 @@
       {
         "symbol": "handleRuntimeMessage",
         "startLine": 205,
-        "endLine": 286,
-        "summary": "Router pesan runtime MV3 untuk aksi GET_DASHBOARD_STATE, SAVE_SETTINGS, REFRESH_SCHEDULE, SEARCH_CITIES, PLAY_TEST_AUDIO, STOP_AUDIO, SET_VOLUME, dan OFFSCREEN_AUDIO_STATUS."
+        "endLine": 261,
+        "summary": "Router pesan runtime MV3 untuk aksi GET_DASHBOARD_STATE, SAVE_SETTINGS, REFRESH_SCHEDULE, SEARCH_CITIES, PLAY_TEST_AUDIO, STOP_AUDIO, SET_VOLUME, OFFSCREEN_AUDIO_STATUS, dan OFFSCREEN_AUDIO_ENDED (memicu doa_adzan otomatis)."
       }
     ]
   },
@@ -157,7 +157,7 @@
     ]
   },
   "apps/browser-extension/src/core/tarhiimRules.ts": {
-    "summary": "Modul aturan bisnis inti untuk menormalisasi aturan Sholawat Tarhiim, koreksi menit waktu sholat, serta menyusun rencana alarm harian terurut.",
+    "summary": "Modul aturan bisnis inti untuk menormalisasi aturan Sholawat Tarhiim, koreksi menit waktu sholat, pemetaan slot audio lanjutan Doa Setelah Adzan, serta menyusun rencana alarm harian terurut.",
     "sections": [
       {
         "symbol": "normalizeTarhiimRules",
@@ -168,69 +168,84 @@
       {
         "symbol": "normalizeSettings",
         "startLine": 53,
-        "endLine": 97,
-        "summary": "Memvalidasi struktur UserSettings lengkap mencakup koordinat lokasi, batas koreksi menit (-15..+15), volume (0..1), peta mute, dan preferensi tiga slot audio."
+        "endLine": 101,
+        "summary": "Memvalidasi struktur UserSettings lengkap mencakup koordinat lokasi, batas koreksi menit (-15..+15), volume (0..1), peta mute, dan preferensi empat slot audio termasuk doa_adzan."
+      },
+      {
+        "symbol": "getFollowUpAudioSlot",
+        "startLine": 129,
+        "endLine": 134,
+        "summary": "Menentukan slot audio lanjutan doa_adzan setiap kali pemutaran adzan_subuh atau adzan_regular selesai."
       },
       {
         "symbol": "buildDailyAlarmPlan",
-        "startLine": 125,
-        "endLine": 166,
+        "startLine": 136,
+        "endLine": 177,
         "summary": "Membangun daftar ScheduledAlarmMeta yang belum lewat untuk event Tarhiim dan Adzan (memetakan Subuh ke slot adzan_subuh dan waktu lain ke adzan_regular), mengecualikan waktu yang di-mute."
       }
     ]
+  },
+  "apps/browser-extension/src/core/__tests__/doaAdzan.test.ts": {
+    "summary": "Unit test Vitest yang memverifikasi kelengkapan teks Arab, transliterasi Latin, dan terjemahan Bahasa Indonesia pada konstanta DOA_SETELAH_ADZAN."
   },
   "apps/browser-extension/src/core/__tests__/prayerSchedule.test.ts": {
     "summary": "Suite unit test Vitest untuk memverifikasi pengambilan jadwal MyQuran v2, fallback otomatis ke kalkulator offline adhan Kemenag RI, urutan waktu sholat harian, validasi URL HTTPS, dan validasi file audio unggahan."
   },
   "apps/browser-extension/src/core/__tests__/tarhiimRules.test.ts": {
-    "summary": "Suite unit test Vitest untuk menguji penguncian aturan Tarhiim (Subuh 10 menit, Dzuhur/Ashar/Maghrib 5-10 menit, Isya nonaktif), perhitungan applyMinuteOffset, dan penyusunan rencana alarm harian."
+    "summary": "Suite unit test Vitest untuk menguji penguncian aturan Tarhiim (Subuh 10 menit, Dzuhur/Ashar/Maghrib 5-10 menit, Isya nonaktif), getFollowUpAudioSlot ke doa_adzan, normalizeSettings, applyMinuteOffset, dan rencana alarm harian."
   },
   "apps/browser-extension/src/offscreen/offscreen.html": {
     "summary": "Dokumen HTML minimal untuk Offscreen Document Manifest V3 yang memuat modul skrip pemutar audio offscreen.ts."
   },
   "apps/browser-extension/src/offscreen/offscreen.ts": {
-    "summary": "Mesin pemutar audio latar belakang di dalam Offscreen Document yang mendukung sumber bawaan lokal, streaming HTTPS dengan fallback lokal, serta Blob dari IndexedDB dengan penguncian satu pemutaran aktif.",
+    "summary": "Mesin pemutar audio latar belakang di dalam Offscreen Document yang mendukung sumber bawaan lokal, streaming HTTPS dengan fallback lokal, serta Blob dari IndexedDB, dan mengirim sinyal OFFSCREEN_AUDIO_ENDED saat pemutaran berakhir.",
     "sections": [
       {
         "symbol": "cleanupCurrentAudio",
         "startLine": 25,
-        "endLine": 36,
-        "summary": "Menghentikan elemen HTMLAudioElement yang sedang berjalan dan mencabut Object URL agar suara Tarhiim maupun Adzan tidak pernah bertumpuk."
+        "endLine": 38,
+        "summary": "Menghentikan elemen HTMLAudioElement yang sedang berjalan dan mencabut Object URL agar suara Tarhiim, Adzan, maupun Doa tidak pernah bertumpuk."
       },
       {
         "symbol": "playUrlWithTimeout",
-        "startLine": 38,
-        "endLine": 80,
+        "startLine": 40,
+        "endLine": 82,
         "summary": "Memuat dan memutar URL audio menggunakan elemen Audio dengan batas waktu tunggu (timeout) agar kegagalan streaming cepat terdeteksi."
       },
       {
+        "symbol": "attachEndedListeners",
+        "startLine": 84,
+        "endLine": 122,
+        "summary": "Mengirim pesan OFFSCREEN_AUDIO_ENDED ke Service Worker saat audio selesai agar Doa Setelah Adzan otomatis diputar setelah Adzan, atau melaporkan status error media."
+      },
+      {
         "symbol": "handlePlayAudio",
-        "startLine": 122,
-        "endLine": 197,
+        "startLine": 124,
+        "endLine": 199,
         "summary": "Memilih sumber audio (custom_idb, stream_https, atau bundled), melakukan fallback otomatis ke audio bawaan lokal bila gagal, dan melaporkan status pemutaran ke Service Worker."
       },
       {
         "symbol": "chrome.runtime.onMessage",
-        "startLine": 213,
-        "endLine": 254,
+        "startLine": 215,
+        "endLine": 256,
         "summary": "Listener pesan runtime di Offscreen Document untuk perintah OFFSCREEN_PLAY_AUDIO, OFFSCREEN_STOP_AUDIO, dan OFFSCREEN_SET_VOLUME."
       }
     ]
   },
   "apps/browser-extension/src/options/App.tsx": {
-    "summary": "Komponen antarmuka React halaman Pengaturan (OptionsApp) untuk mengelola pencarian kota dan koordinat offline, koreksi menit, aturan Tarhiim, status mute per waktu sholat, volume global, serta sumber tiga slot audio.",
+    "summary": "Komponen antarmuka React halaman Pengaturan (OptionsApp) berdesain responsif dan anti-slop dengan sticky header, pelacakan status perubahan isDirty, pencarian kota, tabel aturan Tarhiim bergaris tipis, serta manajemen empat slot audio dengan validasi URL inline.",
     "sections": [
       {
         "symbol": "OptionsApp",
-        "startLine": 42,
-        "endLine": 330,
-        "summary": "Mengelola state pengaturan, sinkronisasi status pemutaran via chrome.storage.onChanged, pencarian kota, unggah/hapus audio ke IndexedDB, uji putar suara, dan penyimpanan pengaturan ke Service Worker."
+        "startLine": 67,
+        "endLine": 374,
+        "summary": "Mengelola state pengaturan, isDirty, slotErrors inline, sinkronisasi playback via chrome.storage.onChanged, pencarian kota, unggah/hapus audio ke IndexedDB, uji putar suara, dan penyimpanan ke Service Worker."
       },
       {
         "symbol": "OptionsApp.render",
-        "startLine": 332,
-        "endLine": 668,
-        "summary": "Merender tiga bagian kartu pengaturan utama: lokasi & koordinat cadangan, aturan Sholawat Tarhiim beserta koreksi menit dan bisukan, serta manajemen sumber audio hibrida."
+        "startLine": 378,
+        "endLine": 842,
+        "summary": "Merender sticky topbar, kartu lokasi dan koordinat offline tabular, daftar aturan Tarhiim dan koreksi menit tanpa kotak bersarang, serta grid 2 kolom empat slot sumber audio hibrida."
       }
     ]
   },
@@ -241,25 +256,25 @@
     "summary": "Berkas HTML root untuk halaman Pengaturan Tadzkira yang memuat skrip modul options/main.tsx."
   },
   "apps/browser-extension/src/popup/App.tsx": {
-    "summary": "Komponen antarmuka React Popup minimalis (PopupApp) yang menampilkan lokasi, tanggal Masehi/Hijriah, hitung mundur waktu sholat berikutnya secara real-time, kontrol audio cepat, daftar 5 waktu sholat, dan panel Doa Setelah Adzan.",
+    "summary": "Komponen antarmuka React Popup minimalis (PopupApp) yang menampilkan header satu baris dengan titik status, kartu hitung mundur beserta progress rail siklus sholat, daftar 5 waktu bergaris tipis dengan tombol mute instan, kontrol audio cepat (uji adzan/putar doa/volume), dan panel Doa Setelah Adzan.",
     "sections": [
       {
-        "symbol": "getNextPrayer",
-        "startLine": 39,
-        "endLine": 65,
-        "summary": "Menentukan waktu sholat berikutnya beserta sisa durasi dalam milidetik berdasarkan jadwal hari ini atau Subuh keesokan harinya."
+        "symbol": "getPrayerCycle",
+        "startLine": 51,
+        "endLine": 108,
+        "summary": "Menentukan waktu sholat berikutnya, waktu sholat sebelumnya, sisa durasi dalam milidetik, serta persentase progres siklus sholat aktif."
       },
       {
         "symbol": "PopupApp",
-        "startLine": 67,
-        "endLine": 196,
-        "summary": "Mengambil state dasbor awal dari runtimeClient, memperbarui hitungan mundur setiap detik, mendengarkan perubahan chrome.storage.onChanged, dan menangani aksi segarkan, volume, serta hentikan audio."
+        "startLine": 110,
+        "endLine": 288,
+        "summary": "Mengambil state dasbor awal dari runtimeClient, memperbarui hitungan mundur tiap detik, menyinkronkan chrome.storage.onChanged, serta menangani aksi segarkan jadwal, toggle bisu per sholat, uji adzan/doa, volume, dan hentikan audio."
       },
       {
         "symbol": "PopupApp.render",
-        "startLine": 197,
-        "endLine": 391,
-        "summary": "Menyusun tata letak kartu hitung mundur, kontrol audio cepat, daftar jadwal 5 waktu dengan penanda Tarhiim dan mute, serta accordion Doa Setelah Adzan."
+        "startLine": 288,
+        "endLine": 647,
+        "summary": "Menyusun header tombol ikon 44px, hero countdown dengan progress rail, kartu terpadu 5 waktu sholat tepat di bawah hero, kontrol audio cepat, dan panel Doa Setelah Adzan."
       }
     ]
   },
@@ -267,16 +282,16 @@
     "summary": "Titik masuk React untuk jendela Popup ekstensi yang me-render komponen PopupApp dan mengimpor stylesheet Tailwind bersama."
   },
   "apps/browser-extension/src/popup/popup.html": {
-    "summary": "Berkas HTML root jendela Popup ekstensi berukuran lebar 380px yang memuat skrip modul popup/main.tsx."
+    "summary": "Berkas HTML root jendela Popup ekstensi berukuran lebar 400px dan tinggi minimal 520px yang memuat skrip modul popup/main.tsx."
   },
   "apps/browser-extension/src/shared/constants.ts": {
-    "summary": "Pusat konstanta ekstensi mencakup urutan dan label 5 waktu sholat, jalur audio bawaan, kunci chrome.storage.local, batas koreksi menit dan ukuran file audio, daftar kota preset Indonesia, serta fungsi createDefaultSettings."
+    "summary": "Pusat konstanta ekstensi mencakup urutan dan label 5 waktu sholat, jalur empat audio bawaan termasuk doa_adzan, kunci chrome.storage.local, batas koreksi menit dan ukuran file audio, daftar kota preset Indonesia, serta createDefaultSettings."
   },
   "apps/browser-extension/src/shared/doaAdzan.ts": {
-    "summary": "Menyimpan konstanta DOA_SETELAH_ADZAN yang berisi judul, teks Arab lengkap, transliterasi Latin, dan terjemahan bahasa Indonesia untuk ditampilkan di Popup."
+    "summary": "Menyimpan konstanta DOA_SETELAH_ADZAN yang berisi judul, teks Arab lengkap (termasuk lafaz sayyidina dan wad-darajatar rafiah), transliterasi Latin, dan terjemahan Bahasa Indonesia untuk ditampilkan di Popup."
   },
   "apps/browser-extension/src/shared/messages.ts": {
-    "summary": "Definisi union type RuntimeMessage dan tipe respons generik RuntimeResponse untuk komunikasi pesan antara Popup/Options, Service Worker latar, dan Offscreen Document."
+    "summary": "Definisi union type RuntimeMessage dan tipe respons generik RuntimeResponse untuk komunikasi pesan antara Popup/Options, Service Worker latar, dan Offscreen Document termasuk event OFFSCREEN_AUDIO_ENDED."
   },
   "apps/browser-extension/src/shared/mockData.ts": {
     "summary": "Menyediakan fungsi createInitialDashboardState sebagai data awal sementara pada UI Popup sebelum respons nyata dari Service Worker diterima."
@@ -299,10 +314,10 @@
     ]
   },
   "apps/browser-extension/src/shared/styles.css": {
-    "summary": "Stylesheet Tailwind CSS v4 dengan definisi token warna semantik untuk mode terang dan gelap otomatis (--bg, --surface, --text, --accent, --gold, --danger) serta gaya dasar body."
+    "summary": "Stylesheet Tailwind CSS v4 dengan definisi token warna semantik terang dan gelap otomatis (--bg, --surface, --surface-elevated, --border-strong, --accent-hover, --gold, --danger), utilitas animasi tadzkira-enter dan tadzkira-press, scroll-margin fokus, serta dukungan prefers-reduced-motion."
   },
   "apps/browser-extension/src/shared/types.ts": {
-    "summary": "Kontrak tipe data TypeScript utama untuk ekstensi, mendefinisikan PrayerName, AudioSlot, AudioSourceType, ScheduleSource, TarhiimRule, UserSettings, DailyPrayerSchedule, ScheduledAlarmMeta, AudioPlaybackState, dan DashboardState."
+    "summary": "Kontrak tipe data TypeScript utama untuk ekstensi, mendefinisikan PrayerName, AudioSlot (termasuk doa_adzan), AudioSourceType, ScheduleSource, TarhiimRule, UserSettings, DailyPrayerSchedule, ScheduledAlarmMeta, AudioPlaybackState, dan DashboardState."
   },
   "apps/browser-extension/tsconfig.json": {
     "summary": "Konfigurasi kompilator TypeScript mode strict untuk target ES2022 dan JSX React dengan tipe global chrome, node, dan vitest/globals."
@@ -326,15 +341,15 @@
     "summary": "Peta visual arsitektur tiga elemen (Modul Fitur, Entitas Data, dan Integrasi Eksternal) untuk ekstensi Tahap 1 lengkap dengan diagram Mermaid dan rincian integrasi API maupun aset lokal."
   },
   "docs/PRD.md": {
-    "summary": "Dokumen Product Requirements Document (PRD) Tadzkira yang menetapkan peta jalan 3 tahap, skenario serta kriteria penerimaan 4 fitur inti Tahap 1, Non-Goals ketat, alur sistem, dan daftar milestone."
+    "summary": "Dokumen Product Requirements Document (PRD) Tadzkira yang menetapkan peta jalan 3 tahap, skenario serta kriteria penerimaan fitur inti Tahap 1, Non-Goals ketat, alur sistem, dan daftar milestone."
   },
   "docs/prompt-guide.md": {
     "summary": "Panduan prompt bertahap untuk alur Vibe Coding mulai dari setup fondasi MV3, pembuatan UI mock, mesin jadwal hibrida, Service Worker dan Offscreen Audio, verifikasi build, hingga transisi ke Tahap 2."
   },
   "GEMINI.md": {
-    "summary": "Kontrak kerja utama agen AI pada repositori Tadzkira yang memuat ringkasan proyek, perintah build/lint/test, konvensi Manifest V3, guardrails larangan, aturan mutlak referensi TQN PP Suryalaya, dan indeks dokumen."
+    "summary": "Kontrak kerja utama agen AI pada repositori Tadzkira yang memuat ringkasan proyek, perintah build/lint/test, konvensi Manifest V3, aturan auto-putar Doa Setelah Adzan, guardrails larangan, aturan mutlak referensi TQN PP Suryalaya, dan indeks dokumen."
   },
   "README.md": {
-    "summary": "Dokumentasi pengantar repositori Tadzkira yang menjelaskan peta jalan 3 tahap, aturan mutlak sumber referensi TQN PP Suryalaya, struktur monorepo, dan tautan ke seluruh dokumen blueprint."
+    "summary": "Dokumentasi proyek Tadzkira yang merangkum fitur Tahap 1 (jadwal hibrida, aturan Tarhiim, Adzan, Doa Setelah Adzan otomatis, dan UI responsif), arsitektur Manifest V3, panduan build dan Load unpacked, peta jalan 3 tahap, aturan referensi PP Suryalaya, dan struktur monorepo."
   }
 }

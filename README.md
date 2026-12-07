@@ -1,74 +1,211 @@
 # Tadzkira
 
-Aplikasi pengingat ibadah pribadi agar senantiasa beriman dan ingat kepada Allah S.W.T.
+> Personal worship reminder ecosystem engineered for precision, calm focus, and 100% offline reliability — starting with a lightweight Chrome & Edge Manifest V3 extension for daily prayers, Sholawat Tarhiim, Adzan, and Doa Setelah Adzan.
 
-## Ringkasan Produk
+![Platform](https://img.shields.io/badge/Platform-Chrome%20%26%20Edge%20(MV3)-0f5132?style=flat-square)
+![Phase 1 Status](https://img.shields.io/badge/Phase%201-Core%20Implemented%20%E2%80%A2%20Automated%20Checks%20Passed-198754?style=flat-square)
+![Manual QA](https://img.shields.io/badge/Browser%20QA-Pending%20Manual%20Verification-b45309?style=flat-square)
+![Architecture](https://img.shields.io/badge/Architecture-Local--First%20%E2%80%A2%20Zero%20Backend-1e3a8a?style=flat-square)
 
-Tadzkira dikembangkan bertahap mulai dari ekstensi browser Chrome & Edge untuk pengingat waktu sholat harian hingga aplikasi mobile Android `.apk` dengan modul ibadah lengkap.
+---
 
-## Fitur Tahap 1 (Ekstensi Chrome & Edge)
+## Table of Contents
 
-- **Jadwal Sholat Hibrida 5 Waktu:** Mengambil jadwal resmi dari API MyQuran per kota/kabupaten Indonesia dengan cadangan kalkulasi lokal `adhan` Kemenag RI saat offline.
-- **Aturan Sholawat Tarhiim, Adzan, & Doa Setelah Adzan:**
-  - **Subuh:** Tarhiim terkunci `10` menit sebelum Adzan Subuh khusus (*Assholatu khoirum minannaum*), lalu otomatis memutar Doa Setelah Adzan.
-  - **Dzuhur, Ashar, Maghrib:** Tarhiim fleksibel `5–10` menit sebelum Adzan Reguler, lalu otomatis memutar Doa Setelah Adzan.
-  - **Isya:** Tanpa Sholawat Tarhiim, langsung Adzan Reguler, lalu otomatis memutar Doa Setelah Adzan.
-- **Sumber Audio Hibrida:** Mendukung audio bawaan lokal (offline), URL streaming HTTPS yang tervalidasi, dan unggah file audio pribadi (`MP3`, `OGG`, `WAV`, `WEBM`, maksimal 15 MB) ke `IndexedDB`.
-- **Popup Minimalis & Halaman Pengaturan:** Popup menampilkan hitung mundur beserta progres siklus sholat aktif, jadwal 5 waktu dengan tombol bisukan cepat, kontrol audio cepat, dan Doa Setelah Adzan (Arab, Latin, terjemahan) tanpa notifikasi desktop dan tanpa badge angka ikon.
+- [Overview](#overview)
+- [Key Capabilities & Business Rules](#key-capabilities--business-rules)
+- [System Architecture (Manifest V3)](#system-architecture-manifest-v3)
+- [Tech Stack](#tech-stack)
+- [Getting Started & Quality Gates](#getting-started--quality-gates)
+- [Monorepo Structure](#monorepo-structure)
+- [Documentation Index](#documentation-index)
+- [Product Roadmap & Content Governance](#product-roadmap--content-governance)
+- [Privacy & Security Guarantees](#privacy--security-guarantees)
 
-## Arsitektur Manifest V3 (`apps/browser-extension/`)
+---
 
-- **Stateless Service Worker (`src/background/index.ts`):** Mengelola `chrome.alarms`, sinkronisasi jadwal harian di `chrome.storage.local`, dan orkestrasi pemutaran audio tanpa state global mengambang.
-- **Offscreen Audio Engine (`src/offscreen/`):** Memutar audio Sholawat Tarhiim, Adzan, dan Doa Setelah Adzan lewat `chrome.offscreen` serta meneruskan sinyal selesai untuk memicu Doa Setelah Adzan otomatis.
-- **Izin Minimal (`public/manifest.json`):** Hanya memakai `alarms`, `storage`, `offscreen`, dan `host_permissions` untuk `https://api.myquran.com/*`.
+## Overview
 
-## Cara Menjalankan, Menguji, dan Memuat Ekstensi
+**Tadzkira** is built in deliberate, phased milestones so every component stays reliable and free from scope creep:
 
-Jalankan perintah berikut di dalam folder `apps/browser-extension/`:
+1. **Phase 1 — Chrome & Edge Browser Extension (`apps/browser-extension/`):** A local-first Manifest V3 extension delivering hybrid 5-time prayer schedules, deterministic Sholawat Tarhiim pre-adzan reminders, dedicated Subuh and Regular Adzan playback, automatic post-adzan Doa playback, and a distraction-free popup + options interface.
+2. **Phase 2 — Android Fullstack Mobile App (`apps/mobile/`):** Planned after Phase 1 browser QA stability, expanding into Digital Al-Qur'an with Tajweed, daily supplications (*Doa*), Amaliah TQN PP Suryalaya (*Dzikir Harian*, *Dzikir Khataman*, *Manaqib Tuan Syekh Abdul Qadir Jailani*), *Maulid Nabi Muhammad S.A.W.*, and *Sholat Sunnah* guided by the mandate of Syekh Ahmad Shohibul Wa'fa Tajul Arifin (*Abah Anom*).
+3. **Phase 3 — Future Mobile Enhancements:** Extended worship and companion features once Phase 2 is stable in production.
+
+---
+
+## Key Capabilities & Business Rules
+
+### 1. Hybrid Prayer Schedule Engine
+- **Online Primary Source:** Queries official Indonesian municipality/regency schedules via the public **MyQuran API v2** (`https://api.myquran.com/*`), including city search and 9 built-in Indonesian preset cities (`KOTA JAKARTA`, `KOTA BANDUNG`, `KOTA TASIKMALAYA`, `KAB. TASIKMALAYA`, `KOTA SEMARANG`, `KOTA YOGYAKARTA`, `KOTA SURABAYA`, `KOTA MEDAN`, `KOTA MAKASSAR`).
+- **Offline Kemenag RI Fallback:** Automatically computes local prayer times using the `adhan` library configured with **Kemenag RI** calculation parameters when offline or if the upstream API fails — zero empty error screens.
+- **Fine-Grained Calibration:** Supports per-prayer manual minute offsets (`-15` to `+15` minutes) and per-prayer 1-tap mute toggles without deleting scheduled alarms.
+
+### 2. Deterministic Tarhiim, Adzan & Doa Sequence
+
+Every prayer enforces strict domain rules implemented in `src/core/tarhiimRules.ts`:
+
+| Prayer | Sholawat Tarhiim Timing | Adzan Track Slot | Post-Adzan Automation |
+| :--- | :--- | :--- | :--- |
+| **Subuh** | **Locked ON** at exactly `10` min before Adzan | `adzan_subuh` (*Assholatu Khoirum Minannaum*) | Automatically plays `doa_adzan` when Adzan ends naturally |
+| **Dzuhur** | Toggleable ON/OFF, configurable `5–10` min (default `7`) | `adzan_regular` | Automatically plays `doa_adzan` when Adzan ends naturally |
+| **Ashar** | Toggleable ON/OFF, configurable `5–10` min (default `7`) | `adzan_regular` | Automatically plays `doa_adzan` when Adzan ends naturally |
+| **Maghrib** | Toggleable ON/OFF, configurable `5–10` min (default `7`) | `adzan_regular` | Automatically plays `doa_adzan` when Adzan ends naturally |
+| **Isya** | **Locked OFF** (`0` min, disabled) | `adzan_regular` | Automatically plays `doa_adzan` when Adzan ends naturally |
+
+### 3. Hybrid Offscreen Audio Engine (4 Track Slots)
+Each audio slot (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) supports three source modes:
+- **Bundled Offline Audio (`bundled`):** Lightweight `.wav` reminder chimes pre-packaged in `public/audio/` for immediate 100% offline operation.
+- **User Audio Uploads (`custom_idb`):** Accepts local `.mp3`, `.ogg`, `.wav`, and `.webm` files (max `15 MB` per slot) persisted inside browser `IndexedDB` (`tadzkira-audio-db`).
+- **HTTPS Streaming (`stream_https`):** Strict `https:` URL validation with automatic local fallback to `bundled` audio if the network stream fails or drops.
+
+### 4. Distraction-Free Popup & Options UX
+- **Popup (`400px` wide):** Displays Gregorian and Hijri dates, next-prayer countdown, a live **Prayer Cycle Progress Rail**, a hairline-divided 5-prayer schedule list with 1-tap mute toggles, quick audio controls (global volume slider, 1-click stop, test Adzan/Doa playback), and a readable **Doa Setelah Adzan** panel (Arabic, Latin transliteration, Indonesian translation).
+- **Minimal-Intrusion Guarantee:** Intentionally omits desktop push notifications (`chrome.notifications`) and toolbar badge counters (`chrome.action.setBadgeText`).
+
+---
+
+## System Architecture (Manifest V3)
+
+Tadzkira strictly adheres to Chromium **Manifest V3** constraints for both Google Chrome and Microsoft Edge:
+
+- **Stateless Service Worker (`src/background/index.ts`):** Holds zero long-lived in-memory mutable state across idle termination. All settings, cached schedules, alarm metadata, and playback states live in `chrome.storage.local`. Uses `chrome.alarms` (including `tadzkira_daily_refresh`) instead of `setTimeout`/`setInterval`, and re-syncs cleanly on `chrome.runtime.onInstalled` and `chrome.runtime.onStartup`.
+- **Offscreen Document Audio Engine (`src/offscreen/offscreen.ts`):** Because MV3 Service Workers have no DOM `Audio` API, playback runs inside an isolated `chrome.offscreen` document managed via `async/await` `chrome.runtime.sendMessage` contracts. Enforces a **Single Playback Lock** (stopping Tarhiim or preview audio cleanly before Adzan starts) and emits `OFFSCREEN_AUDIO_ENDED` to chain `doa_adzan` automatically after Adzan completes naturally.
+- **Storage Partitioning:**
+  - `chrome.storage.local` — light JSON configuration and state (`tadzkira_user_settings`, `tadzkira_daily_schedule`, `tadzkira_scheduled_alarms`, `tadzkira_audio_playback`).
+  - `IndexedDB` (`tadzkira-audio-db` v1, store `custom_audio_files`, keyPath `slot`) — binary user-uploaded audio blobs up to `15 MB`.
+- **Least-Privilege Manifest (`public/manifest.json`):**
+  - Permissions: `["alarms", "storage", "offscreen"]`
+  - Host Permissions: `["https://api.myquran.com/*"]`
+  - Excluded by Design: zero `notifications`, zero `tabs`, zero `content_scripts`, and zero `<all_urls>`.
+
+---
+
+## Tech Stack
+
+Verified against `apps/browser-extension/package.json`:
+
+| Layer | Technology | Version | Role |
+| :--- | :--- | :--- | :--- |
+| **Extension Standard** | Chromium Manifest V3 | `v3` | Cross-browser single codebase for Chrome & Edge |
+| **UI Framework** | React + React DOM | `^19.0.0` | Popup & Options views |
+| **Language** | TypeScript | `^5.7.3` | Strict type safety across core, worker, offscreen, and UI |
+| **Styling** | Tailwind CSS (`@tailwindcss/vite`) | `^4.0.0` | Token-driven light/dark theme & responsive layout |
+| **Build Tool** | Vite (`@vitejs/plugin-react`) | `^4.3.4` | Multi-entry bundle (`popup`, `options`, `offscreen`, `background`) |
+| **Prayer Math** | `adhan` | `^4.4.3` | Offline Kemenag RI prayer time calculation fallback |
+| **Test Runner** | Vitest | `^3.0.5` | Deterministic unit tests (3 suites, 28 passing tests) |
+| **Linter** | ESLint + `typescript-eslint` | `^10.16.0` / `^8.74.0` | Static code quality and React Hooks enforcement |
+
+---
+
+## Getting Started & Quality Gates
+
+### Prerequisites
+- **Node.js** `18+` or `20+` and `npm`
+- **Google Chrome** or **Microsoft Edge** (for local `Load unpacked` installation and manual QA)
+
+### Local Setup & Verification
+
+Run all commands inside `apps/browser-extension/`:
 
 ```bash
+cd apps/browser-extension
 npm install
-npm run typecheck
-npm run lint
-npm test
-npm run build
+
+# Quality verification gates
+npm run typecheck    # TypeScript check (tsc --noEmit)
+npm run lint         # ESLint across all modules
+npm test             # Vitest unit suites (28/28 tests)
+npm run build        # Production MV3 bundle -> dist/
 ```
 
-Untuk memuat ekstensi secara lokal di Chrome atau Edge:
+Additional development scripts in `apps/browser-extension/package.json`:
 
-1. Jalankan `npm run build` agar folder `apps/browser-extension/dist/` terbentuk.
-2. Buka `chrome://extensions` atau `edge://extensions`, lalu aktifkan Developer mode.
-3. Pilih Load unpacked dan arahkan ke `apps/browser-extension/dist/`.
+| Script | Command | Purpose |
+| :--- | :--- | :--- |
+| `npm run dev` | `vite build --watch` | Continuous watch build outputting to `dist/` during local development |
+| `npm run generate:assets` | `node scripts/generate-assets.mjs` | Regenerates extension icons (`16`, `48`, `128` px) and offline placeholder `.wav` files |
 
-## Peta Jalan Pengembangan
+### Load Unpacked in Chrome or Edge
 
-1. **Tahap 1 — Ekstensi Browser Chrome & Edge (`apps/browser-extension/`):** Implementasi inti selesai; kode UI dan desain sudah diperbarui sesuai standar aksesibilitas dan responsif.
-2. **Tahap 2 — Aplikasi Mobile Android `.apk` (`apps/mobile/`):** Al-Qur'an Tajweed, kumpulan doa, Amaliah TQN PP Suryalaya (Dzikir Harian, Dzikir Khataman, Manaqib Tuan Syekh Abdul Qadir Jailani), Maulid Nabi S.A.W., dan sholat sunnah amanat Abah Anom.
-3. **Tahap 3 — Pengembangan Lanjutan:** Penambahan fitur lanjutan pada aplikasi mobile setelah Tahap 2 berjalan stabil.
+1. Run `npm run build` in `apps/browser-extension/` to generate `apps/browser-extension/dist/`.
+2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select `apps/browser-extension/dist/`.
 
-## Aturan Sumber Referensi TQN PP Suryalaya
+> **Note on Bundled Audio:** The four `.wav` files in `apps/browser-extension/public/audio/` (`tarhiim.wav`, `adzan-regular.wav`, `adzan-subuh.wav`, `doa-setelah-adzan.wav`) are lightweight synthetic chime placeholders so the extension works cleanly 100% offline out of the box. Replace them anytime by uploading your own `.mp3`/`.ogg`/`.wav`/`.webm` recordings in **Options**, configuring a verified `https://` audio stream, or overwriting files in `public/audio/`.
 
-Seluruh materi Amaliah TQN PP Suryalaya dan amanat Syekh Ahmad Shohibul Wa'fa Tajul Arifin (Abah Anom) **HANYA** boleh mengambil referensi resmi dari Pondok Pesantren Suryalaya. Dilarang mengambil referensi dari tempat lain.
+---
 
-## Struktur Monorepo
+## Monorepo Structure
 
 ```text
 Tadzkira/
 ├── apps/
-│   ├── browser-extension/   # Tahap 1: Ekstensi Chrome & Edge Manifest V3
-│   └── mobile/              # Tahap 2: Aplikasi fullstack mobile (.apk)
-├── docs/                    # Blueprint: PRD, ERD, Feature Map, Arsitektur, Prompt Guide
-├── .agents/skills/          # Referensi skill pengembangan proyek
-├── .kanban/                 # Papan task lokal pengembangan Tahap 1
-├── GEMINI.md                # Kontrak teknis & guardrails AI coding agent
-└── README.md                # Ringkasan proyek
+│   ├── browser-extension/            # Phase 1: Chrome & Edge Manifest V3 extension
+│   │   ├── public/
+│   │   │   ├── manifest.json         # Minimal-permission MV3 manifest
+│   │   │   ├── icons/                # icon-16.svg & rasterized PNGs (16, 48, 128)
+│   │   │   └── audio/                # Bundled offline .wav placeholders (4 slots)
+│   │   ├── scripts/
+│   │   │   └── generate-assets.mjs   # Icon & audio placeholder asset generator
+│   │   ├── src/
+│   │   │   ├── background/           # Stateless MV3 Service Worker (chrome.alarms)
+│   │   │   ├── offscreen/            # Offscreen Document background audio player
+│   │   │   ├── popup/                # Minimalist toolbar popup UI
+│   │   │   ├── options/              # Settings page (city, offsets, Tarhiim, audio)
+│   │   │   ├── core/                 # Prayer schedule, Tarhiim rules, storage, IDB + __tests__/
+│   │   │   └── shared/               # Contracts, constants, Doa Adzan data, CSS tokens
+│   │   └── package.json
+│   └── mobile/                       # Phase 2: Android .apk specification (pending Phase 1 QA)
+├── docs/                             # Product & Technical Blueprint Documentation Hub
+│   ├── README.md                     # Documentation registry, reading order & governance
+│   ├── PRD.md                        # Product Requirements, Acceptance Criteria & Non-Goals
+│   ├── architecture.md               # MV3 technical architecture & runtime sequences
+│   ├── ERD.md                        # Phase 1 local storage & Phase 2 conceptual ERD
+│   ├── feature-map.md                # 3-element module/entity/integration traceability map
+│   └── prompt-guide.md               # Phased AI build & Phase 2 handoff prompts
+├── .agents/skills/                   # On-demand agent skill references
+├── .kanban/                          # Local Phase 1 PRD-to-Kanban board (9/9 tasks complete)
+├── GEMINI.md                         # Root AI agent engineering contract & guardrails
+└── README.md                         # Project engineering overview (this file)
 ```
 
-## Dokumen Blueprint
+---
 
-- [GEMINI.md](./GEMINI.md) — Kontrak teknis ringkas dan indeks dokumen untuk AI agent.
-- [docs/PRD.md](./docs/PRD.md) — Spesifikasi produk, skenario pengguna, dan Non-Goals.
-- [docs/ERD.md](./docs/ERD.md) — Skema penyimpanan lokal Tahap 1 dan rancangan ERD konseptual Tahap 2.
-- [docs/feature-map.md](./docs/feature-map.md) — Peta relasi Modul Fitur, Entitas Data, dan Integrasi Eksternal.
-- [docs/architecture.md](./docs/architecture.md) — Arsitektur Manifest V3, alur alarm/offscreen audio, dan izin minimal.
-- [docs/prompt-guide.md](./docs/prompt-guide.md) — Panduan prompt bertahap untuk mulai membangun ekstensi.
+## Documentation Index
+
+Start with [docs/README.md](./docs/README.md) for the full documentation hub, or jump directly to the specification you need:
+
+| Document | Audience | Scope |
+| :--- | :--- | :--- |
+| [docs/README.md](./docs/README.md) | All Contributors | Master documentation registry, reading order, and governance rules |
+| [docs/PRD.md](./docs/PRD.md) | Product & Engineering | Vision, 3-phase roadmap, acceptance criteria, Non-Goals, and milestones |
+| [docs/architecture.md](./docs/architecture.md) | Engineers & Reviewers | MV3 component model, Service Worker/Offscreen sequences, and permissions |
+| [docs/ERD.md](./docs/ERD.md) | Engineers & Architects | Phase 1 browser storage schemas and Phase 2 conceptual relational ERD |
+| [docs/feature-map.md](./docs/feature-map.md) | Product & QA | End-to-end mapping of Feature Modules, Data Entities, and Integrations |
+| [docs/prompt-guide.md](./docs/prompt-guide.md) | AI-Assisted Builders | Phase 1 reproducible build playbook and Phase 2 kickoff prompt |
+| [apps/browser-extension/README.md](./apps/browser-extension/README.md) | Extension Developers | Package internals, build verification, and Chrome/Edge loading steps |
+| [apps/mobile/README.md](./apps/mobile/README.md) | Mobile Product & Dev | Phase 2 Android `.apk` scope and TQN PP Suryalaya source mandate |
+| [GEMINI.md](./GEMINI.md) | AI Coding Agents | Repository contract, verification commands, and strict guardrails |
+
+---
+
+## Product Roadmap & Content Governance
+
+| Phase | Deliverable | Current Status |
+| :--- | :--- | :--- |
+| **Phase 1** | Chrome & Edge MV3 Extension (`apps/browser-extension/`) | Core complete; `typecheck`, `lint`, `test` (28/28), and `build` pass; live browser QA pending |
+| **Phase 2** | Android Fullstack Mobile `.apk` (`apps/mobile/`) | Planned; gated behind Phase 1 Chrome/Edge manual verification & stability |
+| **Phase 3** | Advanced Mobile Companion Features | Backlog; unscheduled pending Phase 2 stabilization |
+
+> **Non-Negotiable Content Governance Rule (Phase 2 — TQN PP Suryalaya):**
+> All texts, liturgies, sequences, and teachings related to **Amaliah TQN PP Suryalaya** (*Dzikir Harian*, *Dzikir Khataman*, *Manaqib Tuan Syekh Abdul Qadir Jailani*) and the *Sholat Sunnah* guidance of **Syekh Ahmad Shohibul Wa'fa Tajul Arifin (Abah Anom)** **MUST** be sourced exclusively from official **Pondok Pesantren Suryalaya** references. Cross-mixing unofficial or unverified third-party sources is strictly prohibited.
+
+---
+
+## Privacy & Security Guarantees
+
+- **Zero Server Storage & Zero Accounts (Phase 1):** All user preferences, prayer caches, alarm metadata, and custom audio blobs reside exclusively on the user's device.
+- **Zero Secrets in Repository:** Uses public MyQuran v2 city/schedule endpoints with no embedded API keys or credentials.
+- **Strict Network & URL Boundaries:** Extension host access is locked solely to `https://api.myquran.com/*`, and custom streaming slots reject non-`https:` URLs with automatic offline fallback.
+- **Zero Host-Page Injection:** No `content_scripts`, no `<all_urls>`, and no telemetry or analytics scripts.

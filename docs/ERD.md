@@ -1,106 +1,116 @@
-# ERD & Skema Penyimpanan Data — Tadzkira
+# Entity Relationship & Storage Schema — Tadzkira
 
-Dokumen ini dibagi menjadi dua bagian:
-- **Bagian A:** Skema penyimpanan lokal browser untuk **Tahap 1 (Ekstensi Chrome & Edge)** yang 100% berjalan lokal tanpa login dan tanpa database server.
-- **Bagian B:** Rancangan **ERD Konseptual untuk Tahap 2 (Aplikasi Fullstack Mobile `.apk`)** yang akan diperhalus saat Tahap 1 sudah stabil.
+**Document Control**
+- **Version:** 1.1
+- **Owner:** Delva Gestio
+- **Scope:** Part A (Phase 1 Browser-Local Storage) & Part B (Phase 2 Conceptual Relational ERD)
+- **Last Updated:** 2026-12-08
 
 ---
 
-## Bagian A — Skema Penyimpanan Lokal Tahap 1 (Ekstensi Browser)
+## Storage Architecture Decision (Why Phase 1 Uses No RDBMS)
 
-Tahap 1 menggunakan dua penyimpanan resmi browser:
-1. **`chrome.storage.local`** — menyimpan pengaturan ringan, jadwal harian, metadata alarm, dan status pemutaran audio.
-2. **`IndexedDB`** — menyimpan file audio biner pribadi (`.mp3`, `.ogg`, `.wav`) milik pengguna karena kapasitas `chrome.storage.local` terbatas untuk berkas media berukuran megabita.
+Per project architecture governance, relational database schemas are designed before tables whenever an RDBMS is required. **Phase 1 explicitly does not use an RDBMS or backend database** because the Chrome & Edge extension is a 100% offline-first, single-user, zero-account local browser application. Persisting state through Chromium's native **`chrome.storage.local`** (lightweight JSON configuration/state) and **`IndexedDB`** (binary audio uploads) avoids server hosting overhead, eliminates user authentication risk, and guarantees instant offline availability. **Phase 2** (Part B) introduces a conceptual relational ERD for the fullstack mobile application, subject to review once Phase 1 passes manual QA.
 
-### 1. Diagram Relasi Penyimpanan Lokal (Tahap 1)
+---
+
+## Part A — Phase 1 Local Browser Storage Schema (`apps/browser-extension/`)
+
+Phase 1 partitions persistence across two standard Chromium storage APIs:
+1. **`chrome.storage.local`** — stores structured settings, daily schedule cache, active alarm metadata, and current audio playback state under 4 explicit keys defined in `src/shared/constants.ts`:
+   - `tadzkira_user_settings`
+   - `tadzkira_daily_schedule`
+   - `tadzkira_scheduled_alarms`
+   - `tadzkira_audio_playback`
+2. **`IndexedDB`** (`DB_NAME = "tadzkira-audio-db"`, `DB_VERSION = 1`, store `"custom_audio_files"`, `keyPath: "slot"`) — stores binary user-uploaded audio blobs up to `15 MB` per slot (`src/core/audioStorage.ts`).
+
+### 1. Phase 1 Local Storage Relationship Diagram
 
 ```mermaid
 erDiagram
-    USER_SETTINGS ||--o{ CUSTOM_AUDIO_FILES : "merujuk slot audio"
-    USER_SETTINGS ||--|| DAILY_PRAYER_SCHEDULE : "menentukan lokasi & koreksi"
-    DAILY_PRAYER_SCHEDULE ||--o{ SCHEDULED_ALARM_META : "menghasilkan jadwal alarm"
-    SCHEDULED_ALARM_META ||--o| AUDIO_PLAYBACK_STATE : "memicu pemutaran aktif"
-    CUSTOM_AUDIO_FILES ||--o| AUDIO_PLAYBACK_STATE : "diputar jika mode unggah"
+    USER_SETTINGS ||--o{ CUSTOM_AUDIO_FILES : "references by slot"
+    USER_SETTINGS ||--|| DAILY_PRAYER_SCHEDULE : "provides location and offsets"
+    DAILY_PRAYER_SCHEDULE ||--o{ SCHEDULED_ALARM_META : "generates daily alarms"
+    SCHEDULED_ALARM_META ||--o| AUDIO_PLAYBACK_STATE : "triggers active playback"
+    CUSTOM_AUDIO_FILES ||--o| AUDIO_PLAYBACK_STATE : "streams blob when custom_idb"
 
     USER_SETTINGS {
-        string id PK "Selalu 'default'"
-        string city_id "ID kota MyQuran/Kemenag"
-        string city_name "Nama kota tampil"
-        number latitude "Untuk fallback offline"
-        number longitude "Untuk fallback offline"
-        json offset_minutes "Koreksi +/- per waktu sholat"
-        json tarhiim_rules "Subuh=10, Dzuhur/Ashar/Maghrib=5..10, Isya=off"
-        json mute_map "Status mute per waktu sholat"
-        number volume "0.0 sampai 1.0"
-        json audio_prefs "Sumber lokal/stream/upload per slot"
-        string updated_at "ISO timestamp"
+        string id PK "Always 'default' (key: tadzkira_user_settings)"
+        object location "cityId, cityName, latitude, longitude"
+        object offsetMinutes "Per-prayer calibration (-15..+15 min)"
+        object tarhiimRules "Subuh=10 locked; Dzuhur/Ashar/Maghrib=5..10; Isya=off locked"
+        object muteMap "Per-prayer boolean mute status"
+        number volume "Global playback gain 0.0..1.0"
+        object audioPrefs "Per-slot bundled | stream_https | custom_idb config"
+        string updatedAt "ISO timestamp"
     }
 
     DAILY_PRAYER_SCHEDULE {
-        string date_key PK "Format YYYY-MM-DD"
-        string city_id "ID kota saat jadwal diambil"
-        string hijri_date "Tanggal Hijriah"
-        string source "API_MYQURAN | API_KEMENAG | OFFLINE_ADHAN"
-        string subuh "HH:mm"
-        string dzuhur "HH:mm"
-        string ashar "HH:mm"
-        string maghrib "HH:mm"
-        string isya "HH:mm"
-        string fetched_at "ISO timestamp"
+        string dateKey PK "YYYY-MM-DD (key: tadzkira_daily_schedule)"
+        string cityId "MyQuran city ID"
+        string cityName "Display city name"
+        string hijriDate "Formatted Hijri date"
+        string source "API_MYQURAN | OFFLINE_ADHAN"
+        object times "subuh, dzuhur, ashar, maghrib, isya (HH:mm)"
+        string fetchedAt "ISO timestamp"
     }
 
     SCHEDULED_ALARM_META {
-        string alarm_name PK "Contoh: subuh_tarhiim / subuh_adzan"
+        string alarmName PK "Unique alarm ID (key: tadzkira_scheduled_alarms)"
         string prayer "subuh | dzuhur | ashar | maghrib | isya"
         string kind "tarhiim | adzan"
-        number trigger_at_ms "Epoch milidetik chrome.alarms"
-        string date_key FK "YYYY-MM-DD"
+        string slot "tarhiim | adzan_regular | adzan_subuh | doa_adzan"
+        number triggerAtMs "Epoch milliseconds for chrome.alarms"
+        string dateKey FK "YYYY-MM-DD"
     }
 
     AUDIO_PLAYBACK_STATE {
-        string id PK "Selalu 'current'"
-        boolean is_playing "Sedang berputar atau tidak"
-        string prayer "Waktu sholat terkait atau 'test'"
-        string track_slot "tarhiim | adzan_regular | adzan_subuh | doa_adzan"
-        string source_type "bundled | custom_idb | stream_https"
-        string started_at "ISO timestamp"
+        string id PK "Always 'current' (key: tadzkira_audio_playback)"
+        boolean isPlaying "Active playback state"
+        string prayer "subuh | dzuhur | ashar | maghrib | isya | test | null"
+        string trackSlot "tarhiim | adzan_regular | adzan_subuh | doa_adzan | null"
+        string sourceType "bundled | stream_https | custom_idb | null"
+        string errorMessage "Optional sanitized error message"
+        string startedAt "ISO timestamp or null"
     }
 
     CUSTOM_AUDIO_FILES {
         string slot PK "tarhiim | adzan_regular | adzan_subuh | doa_adzan"
-        string file_name "Nama file asli pengguna"
-        string mime_type "audio/mpeg | audio/ogg | audio/wav"
-        number size_bytes "Ukuran file"
-        blob audio_blob "Data biner audio di IndexedDB"
-        string uploaded_at "ISO timestamp"
+        string fileName "Original uploaded filename"
+        string mimeType "audio/mpeg | audio/mp3 | audio/ogg | audio/wav | audio/x-wav | audio/wave | audio/webm"
+        number sizeBytes "File size in bytes (max 15728640)"
+        blob audioBlob "Binary Blob persisted in IndexedDB tadzkira-audio-db"
+        string uploadedAt "ISO timestamp"
     }
 ```
 
-### 2. Aturan Default & Validasi Skema Tahap 1
-| Entitas | Aturan Bisnis Wajib |
+### 2. Phase 1 Validation Rules & Business Invariants
+
+| Entity / Key | Enforced Business Rule (`src/core/` & `src/shared/`) |
 | :--- | :--- |
-| `USER_SETTINGS.tarhiim_rules` | `subuh`: selalu aktif dengan jeda tetap `10` menit. `dzuhur`, `ashar`, `maghrib`: aktif/nonaktif dengan rentang `5` sampai `10` menit. `isya`: selalu nonaktif (`0` / `enabled: false`). |
-| `USER_SETTINGS.audio_prefs` | Setiap slot (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) mendukung mode `bundled` (audio bawaan lokal), `stream_https` (URL HTTPS dengan fallback ke `bundled`), atau `custom_idb` (file dari `IndexedDB`). |
-| `DAILY_PRAYER_SCHEDULE.source` | Prioritas utama `API_MYQURAN` / `API_KEMENAG`. Jika timeout atau offline, otomatis terisi `OFFLINE_ADHAN` menggunakan metode Kemenag RI. |
-| `CUSTOM_AUDIO_FILES.size_bytes` | Dibatasi aman (misal maksimal 15 MB per file) agar performa pembacaan `IndexedDB` tetap ringan. |
+| `USER_SETTINGS.tarhiimRules` | `subuh`: permanently `enabled: true, minutesBefore: 10, locked: true`. `dzuhur`, `ashar`, `maghrib`: toggleable `enabled`, clamped `5..10` min (default `7`). `isya`: permanently `enabled: false, minutesBefore: 0, locked: true`. |
+| `USER_SETTINGS.offsetMinutes` | Integer calibration clamped to `[-15, +15]` minutes per prayer. |
+| `USER_SETTINGS.audioPrefs` | Each of the 4 slots (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) selects `bundled`, `stream_https` (validated `https:` URL with automatic fallback to `bundled`), or `custom_idb`. |
+| `DAILY_PRAYER_SCHEDULE.source` | Uses `"API_MYQURAN"` when online fetch succeeds; automatically falls back to `"OFFLINE_ADHAN"` (`adhan` Kemenag RI calculation). |
+| `CUSTOM_AUDIO_FILES` | Accepts non-empty `.mp3`, `.ogg`, `.wav`, or `.webm` files (`MAX_CUSTOM_AUDIO_BYTES = 15 MB`) stored in `IndexedDB` (`tadzkira-audio-db` / `custom_audio_files`). |
 
 ---
 
-## Bagian B — Rancangan ERD Konseptual Tahap 2 (Aplikasi Fullstack Mobile `.apk`)
+## Part B — Phase 2 Conceptual Relational ERD (Android `.apk`)
 
-> Catatan penting: Rancangan di bawah ini adalah **peta konsep awal** untuk fase mobile setelah Tahap 1 stabil. Perubahan terkait skema akun atau autentikasi wajib melalui persetujuan pengguna sebelum implementasi.
+> **Governance Notice:** This relational schema is a **pre-implementation conceptual blueprint** for Phase 2 mobile development (`apps/mobile/`). No user tables, authentication flows, or migrations may be implemented without explicit user confirmation after Phase 1 manual QA is complete.
 
-### 1. Diagram ERD Konseptual (Tahap 2)
+### 1. Conceptual Phase 2 ERD
 
 ```mermaid
 erDiagram
-    USERS ||--|| USER_PREFERENCES : "memiliki"
-    USERS ||--o{ DAILY_WORSHIP_LOGS : "mencatat"
-    QURAN_SURAHS ||--|{ QURAN_AYAHS : "memiliki"
-    REFERENCE_SOURCES ||--o{ TQN_AMALIAH_CONTENTS : "memverifikasi"
-    REFERENCE_SOURCES ||--o{ MAULID_GUIDES : "memverifikasi"
-    REFERENCE_SOURCES ||--o{ SUNNAH_PRAYER_GUIDES : "memverifikasi"
-    TQN_AMALIAH_CATEGORIES ||--|{ TQN_AMALIAH_CONTENTS : "mengelompokkan"
+    USERS ||--|| USER_PREFERENCES : "owns"
+    USERS ||--o{ DAILY_WORSHIP_LOGS : "records"
+    QURAN_SURAHS ||--|{ QURAN_AYAHS : "contains"
+    REFERENCE_SOURCES ||--o{ TQN_AMALIAH_CONTENTS : "verifies"
+    REFERENCE_SOURCES ||--o{ MAULID_GUIDES : "verifies"
+    REFERENCE_SOURCES ||--o{ SUNNAH_PRAYER_GUIDES : "verifies"
+    TQN_AMALIAH_CATEGORIES ||--|{ TQN_AMALIAH_CONTENTS : "groups"
 
     USERS {
         uuid id PK
@@ -131,29 +141,29 @@ erDiagram
         int surah_id FK
         int ayah_number
         text text_arabic
-        json tajweed_spans "Penanda hukum tajweed per segmen"
+        json tajweed_spans "Tajweed rule markers per span"
         text translation_id
         string audio_url
     }
 
     REFERENCE_SOURCES {
         uuid id PK
-        string authority_code "PP_SURYALAYA / RESMI_TERVERIFIKASI"
-        string title "Nama kitab / maklumat / sumber resmi"
-        string author_or_mursyid "Contoh: Syekh Ahmad Shohibul Wafa Tajul Arifin (Abah Anom)"
+        string authority_code "PP_SURYALAYA | OFFICIAL_VERIFIED"
+        string title "Official book / maklumat / verified source title"
+        string author_or_mursyid "e.g. Syekh Ahmad Shohibul Wafa Tajul Arifin (Abah Anom)"
         text verification_note
     }
 
     TQN_AMALIAH_CATEGORIES {
-        string id PK "HARIAN | MINGGUAN | BULANAN"
+        string id PK "DAILY | WEEKLY | MONTHLY"
         string name "Dzikir Harian | Dzikir Khataman | Manaqib"
-        string schedule_cycle "harian | mingguan | bulanan"
+        string schedule_cycle "daily | weekly | monthly"
     }
 
     TQN_AMALIAH_CONTENTS {
         uuid id PK
         string category_id FK
-        uuid reference_source_id FK "Wajib merujuk PP_SURYALAYA"
+        uuid reference_source_id FK "Must reference PP_SURYALAYA"
         int step_order
         string title
         text text_arabic
@@ -173,7 +183,7 @@ erDiagram
 
     SUNNAH_PRAYER_GUIDES {
         uuid id PK
-        uuid reference_source_id FK "Amanat Guru Mursyid Abah Anom - PP Suryalaya"
+        uuid reference_source_id FK "Abah Anom mandate - PP Suryalaya"
         string prayer_name
         int rakaat_count
         string recommended_time
@@ -191,6 +201,6 @@ erDiagram
     }
 ```
 
-### 2. Prinsip Integritas Data Tahap 2
-- **Validasi Sumber Tunggal TQN PP Suryalaya:** Setiap entri pada `TQN_AMALIAH_CONTENTS` (Dzikir Harian, Dzikir Khataman, Manaqib Tuan Syekh Abdul Qadir Jailani) dan `SUNNAH_PRAYER_GUIDES` amanat Syekh Ahmad Shohibul Wa'fa Tajul Arifin (Abah Anom) **wajib** terhubung ke `REFERENCE_SOURCES` dengan `authority_code = 'PP_SURYALAYA'`.
-- **Kompatibilitas Pengaturan:** Struktur `USER_PREFERENCES.tarhiim_rules` dan `audio_prefs` diselaraskan dengan `USER_SETTINGS` dari Tahap 1 agar aturan Tarhiim Subuh, Dzuhur/Ashar/Maghrib, serta Isya tetap konsisten di desktop maupun mobile.
+### 2. Phase 2 Data Integrity Principles
+- **Mandatory Single-Source Authority Constraint:** Every row in `TQN_AMALIAH_CONTENTS` (*Dzikir Harian*, *Dzikir Khataman*, *Manaqib Tuan Syekh Abdul Qadir Jailani*) and `SUNNAH_PRAYER_GUIDES` (*Abah Anom* guidance) **MUST** hold a foreign key to `REFERENCE_SOURCES` where `authority_code = 'PP_SURYALAYA'`.
+- **Cross-Platform Settings Compatibility:** `USER_PREFERENCES.tarhiim_rules` and `USER_PREFERENCES.audio_prefs` preserve schema parity with Phase 1 `USER_SETTINGS` so prayer reminder behavior stays identical across desktop and mobile.

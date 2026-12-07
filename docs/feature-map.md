@@ -1,8 +1,14 @@
-# Feature Map & Flow Diagram — Tadzkira (Tahap 1)
+# Feature Traceability Map — Tadzkira (Phase 1)
 
-> Peta visual 3 elemen sebelum mulai koding: **Modul Fitur**, **Entitas Data**, dan **Integrasi Eksternal**.
+**Document Control**
+- **Version:** 1.1
+- **Owner:** Delva Gestio
+- **Scope:** 3-Element Architectural Map (Feature Modules, Data Entities, Integrations)
+- **Last Updated:** 2026-12-08
 
-## 1. Alur Relasi Aplikasi (Modul, Entitas, Integrasi)
+---
+
+## 1. Visual Architecture Graph (Modules, Entities, Integrations)
 
 ```mermaid
 graph TD
@@ -10,88 +16,89 @@ graph TD
     classDef entitas fill:#E3F2FD,stroke:#1565C0,color:#0D47A1,stroke-width:2px
     classDef integrasi fill:#FFF3E0,stroke:#EF6C00,color:#E65100,stroke-width:2px
 
-    U["Pengguna (Chrome / Edge)"]
+    U["User (Chrome / Edge)"]
 
-    M_POP["Modul: Popup Minimalis & Doa Setelah Adzan"]:::modul
-    M_OPT["Modul: Pengaturan (Lokasi, Tarhiim, Audio)"]:::modul
-    M_SCH["Modul: Mesin Jadwal Sholat Hibrida"]:::modul
-    M_ALM["Modul: Penjadwal Alarm (Service Worker)"]:::modul
-    M_AUD["Modul: Pemutar Audio Latar Belakang (Offscreen)"]:::modul
+    M_POP["Module: Minimalist Popup and Doa UI"]:::modul
+    M_OPT["Module: Extension Options UI"]:::modul
+    M_SCH["Module: Hybrid Prayer Schedule Engine"]:::modul
+    M_ALM["Module: Stateless Service Worker Scheduler"]:::modul
+    M_AUD["Module: Offscreen Background Audio Engine"]:::modul
 
-    E_SET["Entitas: UserSettings (chrome.storage.local)"]:::entitas
-    E_DAY["Entitas: DailyPrayerSchedule (chrome.storage.local)"]:::entitas
-    E_META["Entitas: ScheduledAlarmMeta (chrome.storage.local)"]:::entitas
-    E_PLAY["Entitas: AudioPlaybackState (chrome.storage.local)"]:::entitas
-    E_FILE["Entitas: CustomAudioFiles (IndexedDB)"]:::entitas
+    E_SET["Entity: UserSettings (chrome.storage.local)"]:::entitas
+    E_DAY["Entity: DailyPrayerSchedule (chrome.storage.local)"]:::entitas
+    E_META["Entity: ScheduledAlarmMeta (chrome.storage.local)"]:::entitas
+    E_PLAY["Entity: AudioPlaybackState (chrome.storage.local)"]:::entitas
+    E_FILE["Entity: CustomAudioFiles (IndexedDB)"]:::entitas
 
-    I_API["Integrasi: API Jadwal Sholat (Kemenag / MyQuran)"]:::integrasi
-    I_OFFCALC["Integrasi: Kalkulator Lokal Offline (adhan Kemenag RI)"]:::integrasi
-    I_STREAM["Integrasi: Audio Streaming HTTPS Opsional"]:::integrasi
-    I_LOCAL["Integrasi: Paket Audio Bawaan Ekstensi"]:::integrasi
+    I_API["Integration: MyQuran API v2 (api.myquran.com)"]:::integrasi
+    I_OFFCALC["Integration: Offline Calculator (adhan Kemenag RI)"]:::integrasi
+    I_STREAM["Integration: Optional HTTPS Audio Streams"]:::integrasi
+    I_LOCAL["Integration: Bundled Offline Audio Assets (4 WAV slots)"]:::integrasi
 
-    U -->|"membuka"| M_POP
-    U -->|"mengatur"| M_OPT
+    U -->|"opens"| M_POP
+    U -->|"configures"| M_OPT
 
-    M_OPT -->|"menyimpan di"| E_SET
-    M_OPT -->|"menyimpan di"| E_FILE
-    M_OPT -->|"memicu uji suara"| M_AUD
-    M_OPT -->|"memicu hitung ulang"| M_SCH
+    M_OPT -->|"persists config"| E_SET
+    M_OPT -->|"uploads personal audio"| E_FILE
+    M_OPT -->|"triggers test play"| M_AUD
+    M_OPT -->|"triggers schedule sync"| M_SCH
 
-    M_POP -->|"membaca dari"| E_DAY
-    M_POP -->|"membaca dari"| E_SET
-    M_POP -->|"membaca dari"| E_PLAY
-    M_POP -->|"memicu hentikan / ubah volume"| M_AUD
+    M_POP -->|"reads schedule"| E_DAY
+    M_POP -->|"reads prefs and toggles mute"| E_SET
+    M_POP -->|"reads playback status"| E_PLAY
+    M_POP -->|"sends stop or test audio"| M_AUD
 
-    M_SCH -->|"membaca dari"| E_SET
-    M_SCH -->|"memakai utama"| I_API
-    M_SCH -->|"cadangan ke"| I_OFFCALC
-    M_SCH -->|"menyimpan di"| E_DAY
+    M_SCH -->|"reads location and offsets"| E_SET
+    M_SCH -->|"primary fetch"| I_API
+    M_SCH -->|"offline fallback"| I_OFFCALC
+    M_SCH -->|"caches daily schedule"| E_DAY
 
-    M_ALM -->|"membaca dari"| E_DAY
-    M_ALM -->|"membaca dari"| E_SET
-    M_ALM -->|"menyimpan di"| E_META
-    M_ALM -->|"memicu"| M_AUD
+    M_ALM -->|"reads times"| E_DAY
+    M_ALM -->|"reads Tarhiim and mute rules"| E_SET
+    M_ALM -->|"records active alarms"| E_META
+    M_ALM -->|"dispatches playback"| M_AUD
 
-    M_AUD -->|"membaca dari"| E_SET
-    M_AUD -->|"membaca dari"| E_FILE
-    M_AUD -->|"memakai jika stream"| I_STREAM
-    M_AUD -->|"cadangan ke"| I_LOCAL
-    M_AUD -->|"menyimpan di"| E_PLAY
+    M_AUD -->|"reads source prefs and volume"| E_SET
+    M_AUD -->|"reads custom blob"| E_FILE
+    M_AUD -->|"plays if stream_https"| I_STREAM
+    M_AUD -->|"plays bundled or fallback"| I_LOCAL
+    M_AUD -->|"updates status"| E_PLAY
 ```
 
-### Legenda Node
-- **Hijau (`Modul`)**: Bagian fungsi atau tampilan yang berinteraksi dengan pengguna maupun sistem browser.
-- **Biru (`Entitas`)**: Data yang disimpan secara lokal di browser (`chrome.storage.local` dan `IndexedDB`).
-- **Oranye (`Integrasi`)**: Sumber data jadwal atau sumber suara (layanan luar maupun mesin lokal cadangan).
+### Node Legend
+- **Green (`Module`):** UI surfaces and background logic modules inside `apps/browser-extension/src/`.
+- **Blue (`Entity`):** Client-side persisted records in `chrome.storage.local` and `IndexedDB`.
+- **Orange (`Integration`):** External HTTP endpoint or local fallback engines/assets.
 
 ---
 
-## 2. Daftar 3 Elemen Inti (Tahap 1)
+## 2. Three-Element Traceability Matrix
 
-### A. Modul Fitur
-| Modul | Tugas Utama (Bahasa Sederhana) | Prioritas |
-| :--- | :--- | :--- |
-| `Popup Minimalis` | Menampilkan jadwal 5 waktu hari ini, hitung mundur ke sholat berikutnya, tombol hentikan suara, pengatur volume cepat, dan teks Doa Setelah Adzan. | MVP |
-| `Halaman Options` | Mengatur kota/koordinat, koreksi menit (+/-), jeda Tarhiim (5–10 menit Dzuhur/Ashar/Maghrib; tetap 10 menit Subuh; mati untuk Isya), dan sumber audio. | MVP |
-| `Mesin Jadwal Hibrida` | Mengambil jadwal resmi dari API online dan otomatis beralih ke kalkulator lokal Kemenag RI saat offline. | MVP |
-| `Penjadwal Alarm (SW)` | Menjaga jadwal tetap akurat memakai `chrome.alarms` tanpa menyimpan state di variabel sementara. | MVP |
-| `Pemutar Audio (Offscreen)` | Memutar Sholawat Tarhiim, Adzan Reguler, Adzan Subuh, dan Doa Setelah Adzan otomatis setelah Adzan selesai dari file bawaan, unggahan pribadi, atau URL streaming. | MVP |
+### A. Feature Modules (`src/`)
 
-### B. Entitas Data (Penyimpanan Lokal Browser)
-| Entitas | Lokasi Simpan | Menyimpan Apa? | Atribut Kunci |
+| Module | Primary Responsibility | PRD Feature | Implementation |
 | :--- | :--- | :--- | :--- |
-| `UserSettings` | `chrome.storage.local` | Kota/koordinat, koreksi menit, aturan Tarhiim per waktu, volume, pilihan sumber audio. | `location`, `tarhiim_rules`, `audio_prefs`, `mute_map` |
-| `DailyPrayerSchedule` | `chrome.storage.local` | Jadwal 5 waktu sholat harian hasil API atau hitung lokal beserta sumber asalnya. | `date_key`, `times`, `source`, `fetched_at` |
-| `ScheduledAlarmMeta` | `chrome.storage.local` | Daftar alarm aktif (`Tarhiim` dan `Adzan`) agar sinkron saat browser dibuka ulang. | `alarm_name`, `prayer`, `type`, `trigger_at` |
-| `AudioPlaybackState` | `chrome.storage.local` | Status apakah audio sedang berputar, jenisnya, dan asal sumbernya. | `is_playing`, `track_type`, `prayer`, `started_at` |
-| `CustomAudioFiles` | `IndexedDB` | File audio pribadi (`.mp3`/`.ogg`/`.wav`) yang diunggah pengguna. | `id`, `slot`, `file_name`, `mime_type`, `blob` |
+| `Popup UI` | Displays today's 5 times, real-time countdown, Prayer Cycle Progress Rail, 1-tap mute, quick stop/test/volume controls, and *Doa Setelah Adzan*. | Feature 4 | `src/popup/App.tsx` |
+| `Options UI` | Configures city search/presets, coordinates, `-15..+15` offsets, Tarhiim rules, and 2x2 audio slot sources with inline validation. | Feature 1 & 3 | `src/options/App.tsx` |
+| `Hybrid Schedule Engine` | Fetches MyQuran API v2 timetables and deterministically falls back to `adhan` Kemenag RI calculation offline. | Feature 1 | `src/core/prayerSchedule.ts` |
+| `Service Worker Scheduler` | Enforces Tarhiim rules (`tarhiimRules.ts`), registers `chrome.alarms` + daily refresh, and coordinates background playback without mutable globals. | Feature 2 | `src/background/index.ts` |
+| `Offscreen Audio Engine` | Plays `tarhiim`, `adzan_regular`, `adzan_subuh`, and auto-chained `doa_adzan` with a single-playback anti-overlap lock. | Feature 2 & 3 | `src/offscreen/offscreen.ts` |
 
-> Detail skema tipe data dan rancangan ERD Tahap 2 tersedia di [docs/ERD.md](./ERD.md).
+### B. Local Browser Data Entities
 
-### C. Integrasi Eksternal & Sumber Lokal
-| Layanan / Sumber | Dipakai Untuk | Kunci Rahasia (`.env`) | Catatan Keamanan |
+| Entity | Storage Mechanism | Stored Payload | Key Identifiers |
 | :--- | :--- | :--- | :--- |
-| `API Jadwal Sholat (Kemenag / MyQuran)` | Mengambil jadwal sholat resmi sesuai kota di Indonesia. | *Tidak ada (API publik tanpa secret)* | Batasi di `host_permissions` manifest hanya untuk domain API resmi. |
-| `Kalkulator Lokal (adhan)` | Menghitung jadwal sholat secara offline dengan metode standar Kemenag RI. | *Tidak ada (lokal 100%)* | Menjamin jadwal tidak pernah gagal saat internet mati. |
-| `Audio Streaming HTTPS` *(opsional pengguna)* | Memutar rekaman Tarhiim/Adzan dari URL pilihan pengguna. | *Tidak ada* | Wajib HTTPS; otomatis beralih ke audio bawaan jika gagal memuat. |
-| `Paket Audio Bawaan Ekstensi` | Sumber audio offline utama (Tarhiim, Adzan Reguler, Adzan Subuh). | *Tidak ada (aset lokal)* | Disimpan di `public/audio/` dan dijamin bebas putus koneksi. |
+| `UserSettings` | `chrome.storage.local` | City/coordinates, `-15..+15` offsets, Tarhiim rules, `muteMap`, volume, 4-slot `audioPrefs` | `tadzkira_user_settings` |
+| `DailyPrayerSchedule` | `chrome.storage.local` | Daily 5-prayer map (`HH:mm`), Hijri date, and resolved source (`API_MYQURAN` / `OFFLINE_ADHAN`) | `tadzkira_daily_schedule` |
+| `ScheduledAlarmMeta` | `chrome.storage.local` | Active Tarhiim & Adzan alarm metadata for startup recovery | `tadzkira_scheduled_alarms` |
+| `AudioPlaybackState` | `chrome.storage.local` | Live playback state (`isPlaying`, active slot, source type, timestamp) | `tadzkira_audio_playback` |
+| `CustomAudioFiles` | `IndexedDB` (`tadzkira-audio-db`) | Binary `.mp3`, `.ogg`, `.wav`, or `.webm` files (`<= 15 MB`) uploaded per slot | `custom_audio_files` (`slot`) |
+
+### C. External & Local Integrations
+
+| Integration / Asset | Purpose | Secrets / Auth Required | Security Guardrail |
+| :--- | :--- | :--- | :--- |
+| `MyQuran API v2` | Fetches official Indonesian regional prayer schedules and city search results | None (public endpoint) | `host_permissions` restricted strictly to `https://api.myquran.com/*` |
+| `adhan` (Kemenag RI) | Computes prayer times offline when network or API fails | None (100% local math) | Zero external requests; deterministic unit test coverage |
+| `HTTPS Audio Stream` *(optional)* | Plays remote audio URLs configured per slot by user | None | Strict `https:` check; automatic fallback to bundled offline audio on failure |
+| `Bundled Audio Assets` | Provides all 4 offline reminder tracks (`tarhiim.wav`, `adzan-regular.wav`, `adzan-subuh.wav`, `doa-setelah-adzan.wav`) | None (static extension files) | Packaged locally under `public/audio/` with zero network dependency |
