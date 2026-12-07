@@ -44,12 +44,13 @@
   - [ ] **Dzuhur, Ashar, Maghrib:** Tarhiim dapat diatur aktif/nonaktif dengan jeda antara **5 sampai 10 menit** sebelum Adzan. Saat masuk waktu, memutar **Adzan Reguler**.
   - [ ] **Isya:** **Tidak pernah** memutar Sholawat Tarhiim; langsung memutar **Adzan Reguler** tepat pada waktu Isya.
   - [ ] Jika Tarhiim sedang berputar mendekati waktu Adzan, audio Tarhiim berhenti bersih sebelum Adzan dimulai agar suara tidak bertumpuk.
+  - [ ] Setelah Adzan (Subuh maupun Reguler) selesai berkumandang secara alami, sistem langsung memutar audio Doa Setelah Adzan secara otomatis.
   - [ ] Mendukung toggle bisukan (*mute*) per waktu sholat (misal saat rapat) tanpa menghapus jadwal.
 
 ### Fitur 3: Mesin Audio Hibrida (Offline, Online, Unggah Pribadi) & Kontrol Cepat
 - **Alur pengguna:** Pengguna membuka halaman `Options` → memilih sumber audio per kategori (Tarhiim, Adzan Reguler, Adzan Subuh) antara bawaan lokal ekstensi, tautan streaming online, atau unggah file audio pribadi dari komputer → menguji suara dengan tombol **Uji Putar** → saat suara berbunyi, pengguna dapat mengatur volume atau menekan **Hentikan Suara** langsung dari popup.
 - **Acceptance Criteria:**
-  - [ ] Menyediakan 3 paket audio bawaan lokal offline di dalam ekstensi (Tarhiim, Adzan Reguler, Adzan Subuh).
+  - [ ] Menyediakan 4 paket audio bawaan lokal offline di dalam ekstensi (Tarhiim, Adzan Reguler, Adzan Subuh, dan Doa Setelah Adzan).
   - [ ] Mendukung unggah file audio pribadi (`.mp3`, `.ogg`, `.wav`, batas aman ukuran per file misalnya <= 15 MB) yang disimpan di `IndexedDB`.
   - [ ] Mendukung URL streaming online (validasi HTTPS) dengan fallback otomatis ke audio bawaan lokal apabila streaming gagal atau terputus dalam batas waktu singkat.
   - [ ] Slider volume global (0–100%) langsung memengaruhi pemutaran aktif maupun berikutnya.

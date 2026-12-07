@@ -61,13 +61,13 @@ erDiagram
         string id PK "Selalu 'current'"
         boolean is_playing "Sedang berputar atau tidak"
         string prayer "Waktu sholat terkait atau 'test'"
-        string track_slot "tarhiim | adzan_regular | adzan_subuh"
+        string track_slot "tarhiim | adzan_regular | adzan_subuh | doa_adzan"
         string source_type "bundled | custom_idb | stream_https"
         string started_at "ISO timestamp"
     }
 
     CUSTOM_AUDIO_FILES {
-        string slot PK "tarhiim | adzan_regular | adzan_subuh"
+        string slot PK "tarhiim | adzan_regular | adzan_subuh | doa_adzan"
         string file_name "Nama file asli pengguna"
         string mime_type "audio/mpeg | audio/ogg | audio/wav"
         number size_bytes "Ukuran file"
@@ -80,7 +80,7 @@ erDiagram
 | Entitas | Aturan Bisnis Wajib |
 | :--- | :--- |
 | `USER_SETTINGS.tarhiim_rules` | `subuh`: selalu aktif dengan jeda tetap `10` menit. `dzuhur`, `ashar`, `maghrib`: aktif/nonaktif dengan rentang `5` sampai `10` menit. `isya`: selalu nonaktif (`0` / `enabled: false`). |
-| `USER_SETTINGS.audio_prefs` | Setiap slot (`tarhiim`, `adzan_regular`, `adzan_subuh`) mendukung mode `bundled` (audio bawaan lokal), `stream_https` (URL HTTPS dengan fallback ke `bundled`), atau `custom_idb` (file dari `IndexedDB`). |
+| `USER_SETTINGS.audio_prefs` | Setiap slot (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) mendukung mode `bundled` (audio bawaan lokal), `stream_https` (URL HTTPS dengan fallback ke `bundled`), atau `custom_idb` (file dari `IndexedDB`). |
 | `DAILY_PRAYER_SCHEDULE.source` | Prioritas utama `API_MYQURAN` / `API_KEMENAG`. Jika timeout atau offline, otomatis terisi `OFFLINE_ADHAN` menggunakan metode Kemenag RI. |
 | `CUSTOM_AUDIO_FILES.size_bytes` | Dibatasi aman (misal maksimal 15 MB per file) agar performa pembacaan `IndexedDB` tetap ringan. |
 

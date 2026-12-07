@@ -60,6 +60,8 @@ sequenceDiagram
         end
         OF-->>SW: "Kirim status PLAYING"
         SW->>ST: "Simpan AudioPlaybackState (is_playing = true)"
+        OF-->>SW: "Jika Adzan selesai alami -> kirim OFFSCREEN_AUDIO_ENDED"
+        SW->>OF: "Otomatis kirim PLAY_AUDIO (slot = doa_adzan)"
     end
     POP->>SW: "Pengguna klik tombol Hentikan Suara"
     SW->>OF: "Kirim pesan STOP_AUDIO"

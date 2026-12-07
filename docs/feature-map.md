@@ -75,7 +75,7 @@ graph TD
 | `Halaman Options` | Mengatur kota/koordinat, koreksi menit (+/-), jeda Tarhiim (5–10 menit Dzuhur/Ashar/Maghrib; tetap 10 menit Subuh; mati untuk Isya), dan sumber audio. | MVP |
 | `Mesin Jadwal Hibrida` | Mengambil jadwal resmi dari API online dan otomatis beralih ke kalkulator lokal Kemenag RI saat offline. | MVP |
 | `Penjadwal Alarm (SW)` | Menjaga jadwal tetap akurat memakai `chrome.alarms` tanpa menyimpan state di variabel sementara. | MVP |
-| `Pemutar Audio (Offscreen)` | Memutar Sholawat Tarhiim, Adzan Reguler, dan Adzan Subuh di latar belakang dari file bawaan, unggahan pribadi, atau URL streaming. | MVP |
+| `Pemutar Audio (Offscreen)` | Memutar Sholawat Tarhiim, Adzan Reguler, Adzan Subuh, dan Doa Setelah Adzan otomatis setelah Adzan selesai dari file bawaan, unggahan pribadi, atau URL streaming. | MVP |
 
 ### B. Entitas Data (Penyimpanan Lokal Browser)
 | Entitas | Lokasi Simpan | Menyimpan Apa? | Atribut Kunci |

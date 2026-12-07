@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "project": "Tadzkira",
+  "executionMode": "autopilot",
+  "createdAt": "2026-12-07T16:08:27.000Z",
+  "updatedAt": "2026-12-07T16:54:27.103Z",
+  "lastCompleted": {
+    "ref": "alarm-audio/auto-putar-doa-setelah-adzan",
+    "phase": 2,
+    "layer": "backend",
+    "feature": "alarm-audio",
+    "at": "2026-12-07T16:54:27.102Z"
+  },
+  "features": [
+    {
+      "id": "fondasi",
+      "name": "Fondasi Proyek Ekstensi Manifest V3 & Kontrak Data",
+      "phase": 1,
+      "description": "Setup Vite, React, TypeScript, Tailwind v4, Manifest V3, aset ikon/audio awal, serta tipe data dan konstanta bersama."
+    },
+    {
+      "id": "ui-ekstensi",
+      "name": "Antarmuka Popup Minimalis & Halaman Pengaturan Options",
+      "phase": 2,
+      "description": "Tampilan popup jadwal 5 waktu, hitung mundur, kontrol audio cepat, Doa Setelah Adzan, dan halaman pengaturan lengkap."
+    },
+    {
+      "id": "jadwal-hibrida",
+      "name": "Mesin Jadwal Sholat Hibrida, Aturan Tarhiim, & Penyimpanan Lokal",
+      "phase": 2,
+      "description": "Integrasi API MyQuran, cadangan kalkulator lokal Kemenag RI (adhan), aturan Tarhiim, chrome.storage.local, dan IndexedDB."
+    },
+    {
+      "id": "alarm-audio",
+      "name": "Service Worker Alarms, Offscreen Audio Engine, & Integrasi UI",
+      "phase": 2,
+      "description": "Service Worker stateless dengan chrome.alarms, Offscreen Document pemutar audio hibrida, serta koneksi penuh ke UI."
+    },
+    {
+      "id": "verifikasi",
+      "name": "Pengujian Unit, Audit Manifest V3, & Build Produksi",
+      "phase": 2,
+      "description": "Unit test Vitest, typecheck, lint, build produksi dist/, dan audit struktur Manifest V3 siap Load unpacked."
+    }
+  ],
+  "tasks": [
+    {
+      "ref": "fondasi/setup-proyek-mv3",
+      "title": "Setup proyek Vite + React + Tailwind v4 + Manifest V3 & aset awal",
+      "feature": "fondasi",
+      "phase": 1,
+      "layer": "infra",
+      "position": 1,
+      "status": "done",
+      "description": "Buat konfigurasi package.json, tsconfig, vite.config.ts, eslint, vitest, manifest.json MV3 izin minimal, dan generator aset ikon PNG (16/48/128) serta 3 file audio lokal WAV bawaan.",
+      "dependsOn": [],
+      "acceptanceCriteria": [
+        "npm install di apps/browser-extension berhasil tanpa error",
+        "Ikon PNG 16x16, 48x48, 128x128 dan 3 audio WAV bawaan terbuat dan non-kosong",
+        "manifest.json hanya memakai izin alarms, storage, offscreen dan host_permissions api.myquran.com"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:09:00.536Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:10:12.672Z",
+          "action": "complete",
+          "note": "npm install sukses (218 paket), 3 ikon PNG (16/48/128) & 3 audio WAV terbuat, manifest.json MV3 valid"
+        }
+      ],
+      "startedAt": "2026-12-07T16:09:00.535Z",
+      "completedAt": "2026-12-07T16:10:12.671Z"
+    },
+    {
+      "ref": "fondasi/kontrak-tipe-konstanta",
+      "title": "Buat kontrak tipe data, konstanta, pesan MV3, dan Doa Setelah Adzan",
+      "feature": "fondasi",
+      "phase": 1,
+      "layer": "infra",
+      "position": 2,
+      "status": "done",
+      "description": "Implementasikan src/shared/types.ts, constants.ts, messages.ts, dan doaAdzan.ts termasuk default aturan Tarhiim dan preset kota Indonesia.",
+      "dependsOn": [
+        "fondasi/setup-proyek-mv3"
+      ],
+      "acceptanceCriteria": [
+        "Seluruh tipe UserSettings, DailyPrayerSchedule, AudioPlaybackState, dan pesan runtime terdefinisi kuat",
+        "Default Tarhiim menetapkan Subuh=10 menit, Dzuhur/Ashar/Maghrib=7 menit (rentang 5-10), dan Isya nonaktif",
+        "Teks Doa Setelah Adzan (Arab, Latin, arti) tersedia lengkap"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:10:25.984Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:10:53.935Z",
+          "action": "complete",
+          "note": "Kontrak tipe, konstanta aturan Tarhiim, pesan runtime MV3, dan Doa Setelah Adzan terbuat dan lolos typecheck"
+        }
+      ],
+      "startedAt": "2026-12-07T16:10:25.983Z",
+      "completedAt": "2026-12-07T16:10:53.934Z"
+    },
+    {
+      "ref": "ui-ekstensi/bangun-popup-minimalis",
+      "title": "Bangun tampilan Popup minimalis, kontrol audio cepat, & Doa Setelah Adzan",
+      "feature": "ui-ekstensi",
+      "phase": 2,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Buat styles.css Tailwind v4 semantic tokens dan UI popup.html + App.tsx menampilkan kota, tanggal Masehi/Hijriah, jadwal 5 waktu, hitung mundur, kontrol audio cepat, dan Doa Setelah Adzan.",
+      "dependsOn": [
+        "fondasi/kontrak-tipe-konstanta"
+      ],
+      "acceptanceCriteria": [
+        "Popup menampilkan jadwal 5 waktu, sholat berikutnya tersorot, dan hitung mundur live",
+        "Kontrol audio cepat menyediakan status aktif, tombol Hentikan suara, dan slider volume",
+        "Panel Doa Setelah Adzan tampil rapi tanpa notifikasi desktop atau badge toolbar"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:11:11.570Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:11:20.475Z",
+          "action": "complete",
+          "note": "Popup minimalis selesai (jadwal 5 waktu, hitung mundur, kontrol audio cepat, Doa Setelah Adzan) dan lolos typecheck"
+        }
+      ],
+      "startedAt": "2026-12-07T16:11:11.569Z",
+      "completedAt": "2026-12-07T16:11:20.474Z"
+    },
+    {
+      "ref": "ui-ekstensi/bangun-halaman-pengaturan",
+      "title": "Bangun halaman Options lokasi, koreksi menit, aturan Tarhiim, & audio",
+      "feature": "ui-ekstensi",
+      "phase": 2,
+      "layer": "frontend",
+      "position": 2,
+      "status": "done",
+      "description": "Buat options.html + App.tsx untuk pencarian kota & koordinat fallback, koreksi menit (-15..+15), aturan Tarhiim terkunci Subuh/Isya & fleksibel Dzuhur/Ashar/Maghrib, mute per waktu, serta manajemen 3 slot audio.",
+      "dependsOn": [
+        "ui-ekstensi/bangun-popup-minimalis"
+      ],
+      "acceptanceCriteria": [
+        "Aturan Tarhiim Subuh terkunci 10 menit dan Isya terkunci nonaktif pada UI",
+        "Dzuhur, Ashar, Maghrib mendukung toggle aktif dan pilihan 5 sampai 10 menit",
+        "Tersedia opsi sumber Bawaan Lokal, Streaming HTTPS, Unggah File (maks 15 MB), dan tombol Uji Putar"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:11:20.577Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:11:48.536Z",
+          "action": "complete",
+          "note": "Halaman Options selesai (lokasi/koordinat, koreksi menit, aturan Tarhiim terkunci Subuh 10m & Isya off, 3 slot audio) dan lolos typecheck"
+        }
+      ],
+      "startedAt": "2026-12-07T16:11:20.576Z",
+      "completedAt": "2026-12-07T16:11:48.536Z"
+    },
+    {
+      "ref": "jadwal-hibrida/mesin-jadwal-storage",
+      "title": "Implementasikan mesin jadwal hibrida, aturan Tarhiim, & storage lokal",
+      "feature": "jadwal-hibrida",
+      "phase": 2,
+      "layer": "backend",
+      "position": 1,
+      "status": "done",
+      "description": "Implementasikan src/core/storage.ts, audioStorage.ts (IndexedDB), tarhiimRules.ts, dan prayerSchedule.ts (API MyQuran v2 + fallback adhan Kemenag RI).",
+      "dependsOn": [
+        "fondasi/kontrak-tipe-konstanta"
+      ],
+      "acceptanceCriteria": [
+        "API MyQuran v2 dipanggil dengan timeout aman dan fallback otomatis ke adhan Kemenag RI saat gagal/offline",
+        "Normalisasi aturan Tarhiim selalu menegakkan Subuh=10 menit, Dzuhur/Ashar/Maghrib=5..10 menit, Isya=nonaktif",
+        "IndexedDB menyimpan/mengambil Blob audio pribadi dengan validasi tipe MIME dan batas 15 MB"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:11:48.642Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:12:34.970Z",
+          "action": "complete",
+          "note": "Modul tarhiimRules, storage (chrome.storage.local), audioStorage (IndexedDB), dan prayerSchedule (MyQuran v2 + fallback adhan Kemenag RI) selesai & lolos typecheck"
+        }
+      ],
+      "startedAt": "2026-12-07T16:11:48.641Z",
+      "completedAt": "2026-12-07T16:12:34.969Z"
+    },
+    {
+      "ref": "alarm-audio/service-worker-dan-offscreen",
+      "title": "Implementasikan Service Worker chrome.alarms & Offscreen Audio Engine",
+      "feature": "alarm-audio",
+      "phase": 2,
+      "layer": "backend",
+      "position": 2,
+      "status": "done",
+      "description": "Implementasikan src/offscreen/offscreen.ts (pemutar audio tunggal lokal/IndexedDB/HTTPS fallback) dan src/background/index.ts (Service Worker stateless async/await).",
+      "dependsOn": [
+        "jadwal-hibrida/mesin-jadwal-storage"
+      ],
+      "acceptanceCriteria": [
+        "Service Worker stateless tanpa global state, listener top-level sinkron, dan 100% async/await",
+        "chrome.alarms menjadwalkan event Tarhiim, Adzan (Subuh khusus vs Reguler), dan refresh harian",
+        "Offscreen Document menghentikan audio sebelumnya sebelum memutar audio baru dan fallback ke lokal jika stream gagal"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:12:35.072Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:13:42.348Z",
+          "action": "complete",
+          "note": "Service Worker stateless (chrome.alarms, async/await) & Offscreen Audio Engine (lokal/IndexedDB/HTTPS fallback) selesai & lolos typecheck"
+        }
+      ],
+      "startedAt": "2026-12-07T16:12:35.071Z",
+      "completedAt": "2026-12-07T16:13:42.347Z"
+    },
+    {
+      "ref": "alarm-audio/integrasi-ui-nyata",
+      "title": "Hubungkan Popup & Options ke Service Worker dan IndexedDB nyata",
+      "feature": "alarm-audio",
+      "phase": 2,
+      "layer": "backend",
+      "position": 3,
+      "status": "done",
+      "description": "Buat src/shared/runtimeClient.ts dan sambungkan Popup serta Options ke Service Worker messaging dan IndexedDB sehingga seluruh fitur bekerja end-to-end.",
+      "dependsOn": [
+        "ui-ekstensi/bangun-popup-minimalis",
+        "ui-ekstensi/bangun-halaman-pengaturan",
+        "alarm-audio/service-worker-dan-offscreen"
+      ],
+      "acceptanceCriteria": [
+        "Popup menampilkan data jadwal nyata dari storage/Service Worker dan kontrol volume/hentikan bekerja langsung",
+        "Options menyimpan pengaturan, mencari kota online/preset, mengunggah/menghapus file di IndexedDB, dan memicu resync alarm",
+        "Typecheck lulus tanpa error pada seluruh file UI dan core"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:13:42.448Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:14:29.223Z",
+          "action": "complete",
+          "note": "Popup & Options terhubung penuh ke Service Worker messaging, chrome.storage.onChanged, dan IndexedDB; lolos typecheck"
+        }
+      ],
+      "startedAt": "2026-12-07T16:13:42.447Z",
+      "completedAt": "2026-12-07T16:14:29.222Z"
+    },
+    {
+      "ref": "verifikasi/unit-test-dan-build-mv3",
+      "title": "Tulis unit test Vitest, jalankan typecheck/lint, & verifikasi build dist/",
+      "feature": "verifikasi",
+      "phase": 2,
+      "layer": "infra",
+      "position": 1,
+      "status": "done",
+      "description": "Tambahkan unit test deterministik untuk tarhiimRules, prayerSchedule (online & fallback), serta validasi audio, lalu jalankan seluruh cek dan audit output dist/.",
+      "dependsOn": [
+        "alarm-audio/integrasi-ui-nyata"
+      ],
+      "acceptanceCriteria": [
+        "npm run typecheck, npm run lint, npm test, dan npm run build seluruhnya lulus tanpa error",
+        "dist/manifest.json valid MV3 dan semua aset ikon, audio, HTML, serta JS tersedia di dist/",
+        "Tidak ada inline script di HTML dist/ dan tidak ada izin di luar alarms, storage, offscreen"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:14:29.331Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:15:22.675Z",
+          "action": "complete",
+          "note": "Seluruh unit test Vitest (21/21), typecheck, lint, build dist/, dan audit Manifest V3 lulus 100%"
+        }
+      ],
+      "startedAt": "2026-12-07T16:14:29.330Z",
+      "completedAt": "2026-12-07T16:15:22.675Z"
+    },
+    {
+      "ref": "alarm-audio/auto-putar-doa-setelah-adzan",
+      "title": "Putar otomatis audio Doa Setelah Adzan setelah Adzan selesai",
+      "feature": "alarm-audio",
+      "phase": 2,
+      "layer": "backend",
+      "position": 4,
+      "status": "done",
+      "description": "Tambahkan slot audio doa_adzan beserta aset bawaan, rantai event Offscreen ended -> Service Worker -> putar doa_adzan, pembaruan UI Options & Popup, unit test, serta pembaruan dokumen.",
+      "dependsOn": [
+        "verifikasi/unit-test-dan-build-mv3"
+      ],
+      "acceptanceCriteria": [
+        "AudioSlot mendukung slot doa_adzan lengkap dengan audio bawaan doa-setelah-adzan.wav, streaming HTTPS, dan unggah file pribadi IndexedDB",
+        "Saat adzan_regular atau adzan_subuh selesai alami (ended), Service Worker otomatis memutar doa_adzan; tidak terpicu saat Stop manual atau selesai tarhiim/doa_adzan",
+        "npm run typecheck, npm run lint, npm test, dan npm run build lulus serta dist/audio/doa-setelah-adzan.wav tersedia"
+      ],
+      "log": [
+        {
+          "at": "2026-12-07T16:53:08.813Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-07T16:54:27.103Z",
+          "action": "complete",
+          "note": "Slot audio doa_adzan, chaining otomatis pasca Adzan selesai, UI Popup/Options, unit test (26/26), build dist/, dan dokumentasi lulus verifikasi"
+        }
+      ],
+      "startedAt": "2026-12-07T16:53:08.813Z",
+      "completedAt": "2026-12-07T16:54:27.102Z"
+    }
+  ]
+}

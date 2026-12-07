@@ -26,10 +26,10 @@ npm run build
 - **Stateless Service Worker:** Dilarang menyimpan state di variabel global `background/`; seluruh jadwal dan status wajib dibaca/ditulis via `chrome.storage.local`.
 - **Penjadwalan:** Gunakan `chrome.alarms` (bukan `setTimeout`/`setInterval`).
 - **Audio Latar Belakang:** Putar seluruh audio lewat `chrome.offscreen` (`src/offscreen/`), berkomunikasi dengan Service Worker melalui `chrome.runtime.sendMessage` dan selalu gunakan `async/await` (jangan `.then()`).
-- **Aturan Tarhiim & Adzan:**
-  - Subuh: Tarhiim tepat `10` menit sebelum Adzan, lalu Adzan Subuh khusus (*Assholatu khoirum minannaum*).
-  - Dzuhur, Ashar, Maghrib: Tarhiim fleksibel `5–10` menit sebelum Adzan, lalu Adzan Reguler.
-  - Isya: Tanpa Tarhiim, langsung Adzan Reguler.
+- **Aturan Tarhiim, Adzan, & Doa:**
+  - Subuh: Tarhiim tepat `10` menit sebelum Adzan, lalu Adzan Subuh khusus (*Assholatu khoirum minannaum*), lalu otomatis putar Doa Setelah Adzan.
+  - Dzuhur, Ashar, Maghrib: Tarhiim fleksibel `5–10` menit sebelum Adzan, lalu Adzan Reguler, lalu otomatis putar Doa Setelah Adzan.
+  - Isya: Tanpa Tarhiim, langsung Adzan Reguler, lalu otomatis putar Doa Setelah Adzan.
 - **UI Minimalis Tahap 1:** Popup menampilkan jadwal 5 waktu, hitung mundur, kontrol audio cepat, dan Doa Setelah Adzan. Tanpa notifikasi desktop dan tanpa badge angka di ikon toolbar.
 - **Izin Minimal:** Cukup `alarms`, `storage`, `offscreen`, dan `host_permissions` spesifik domain API jadwal sholat (atau audio stream resmi yang dikonfigurasi).
 

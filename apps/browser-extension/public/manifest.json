@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Tadzkira — Pengingat Sholat & Adzan",
+  "short_name": "Tadzkira",
+  "version": "0.1.0",
+  "description": "Pengingat jadwal sholat 5 waktu, Sholawat Tarhiim, Adzan Subuh dan Reguler untuk Chrome dan Edge.",
+  "permissions": ["alarms", "storage", "offscreen"],
+  "host_permissions": ["https://api.myquran.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Tadzkira",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_page": "src/options/options.html",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
