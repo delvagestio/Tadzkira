@@ -1,60 +1,61 @@
 # GEMINI.md — Tadzkira
 
-> Kontrak ringkas untuk AI coding agent. Baca dokumen di *On-Demand Index* **hanya** saat relevan dengan task aktif agar hemat token.
+> Concise engineering contract for AI coding agents. Load documents from the *On-Demand Knowledge Index* **only** when required for the active task to preserve context budget.
 
-## 1. Ringkasan Proyek & Tech Stack
-- **Aplikasi:** Tadzkira — pengingat ibadah pribadi. Tahap 1 fokus pada ekstensi Chrome & Edge (jadwal sholat, Sholawat Tarhiim, Adzan); Tahap 2 aplikasi mobile Android `.apk` (Al-Qur'an Tajweed, Doa, Amaliah TQN PP Suryalaya, Maulid Nabi S.A.W., Sholat Sunnah amanat Abah Anom).
-- **Stack Tahap 1 (`apps/browser-extension/`):** TypeScript, React, Tailwind CSS v4, Vite (build Manifest V3), `adhan` (cadangan hitung lokal Kemenag RI), `chrome.alarms`, `chrome.offscreen`, `chrome.storage.local`, `IndexedDB`, Vitest.
+## 1. Project Summary & Tech Stack
+- **Application:** Tadzkira — personal worship reminder ecosystem. **Phase 1** focuses on a Chrome & Edge browser extension (daily prayer schedules, Sholawat Tarhiim, Adzan); **Phase 2** focuses on an Android mobile `.apk` (Al-Qur'an Tajweed, daily *Doa*, Amaliah TQN PP Suryalaya, Maulid Nabi S.A.W., and Sholat Sunnah guided by *Abah Anom*).
+- **Phase 1 Stack (`apps/browser-extension/`):** TypeScript, React, Tailwind CSS v4, Vite (Manifest V3 multi-entry build), `adhan` (offline Kemenag RI calculation fallback), `chrome.alarms`, `chrome.offscreen`, `chrome.storage.local`, `IndexedDB`, Vitest, ESLint.
 
 ## 2. Build, Test & Lint Commands
-Perintah berikut berlaku di dalam `apps/browser-extension/` (aktif setelah scaffolding proyek dibuat):
+Run the following commands inside `apps/browser-extension/`:
+
 ```bash
 # Install dependencies
 npm install
 
-# Jalankan mode pengembangan (build watch untuk Load unpacked)
+# Run continuous watch build for local Load unpacked development
 npm run dev
 
-# Cek tipe, lint, unit test, dan build produksi sebelum menandai task selesai
+# Run typechecking, linting, unit tests, and production build before marking tasks done
 npm run typecheck
 npm run lint
 npm test
 npm run build
 ```
 
-## 3. Konvensi Arsitektur & Standar Manifest V3
-- **Stateless Service Worker:** Dilarang menyimpan state di variabel global `background/`; seluruh jadwal dan status wajib dibaca/ditulis via `chrome.storage.local`.
-- **Penjadwalan:** Gunakan `chrome.alarms` (bukan `setTimeout`/`setInterval`).
-- **Audio Latar Belakang:** Putar seluruh audio lewat `chrome.offscreen` (`src/offscreen/`), berkomunikasi dengan Service Worker melalui `chrome.runtime.sendMessage` dan selalu gunakan `async/await` (jangan `.then()`).
-- **Aturan Tarhiim, Adzan, & Doa:**
-  - Subuh: Tarhiim tepat `10` menit sebelum Adzan, lalu Adzan Subuh khusus (*Assholatu khoirum minannaum*), lalu otomatis putar Doa Setelah Adzan.
-  - Dzuhur, Ashar, Maghrib: Tarhiim fleksibel `5–10` menit sebelum Adzan, lalu Adzan Reguler, lalu otomatis putar Doa Setelah Adzan.
-  - Isya: Tanpa Tarhiim, langsung Adzan Reguler, lalu otomatis putar Doa Setelah Adzan.
-- **UI Minimalis Tahap 1:** Popup menampilkan jadwal 5 waktu, hitung mundur, kontrol audio cepat, dan Doa Setelah Adzan. Tanpa notifikasi desktop dan tanpa badge angka di ikon toolbar.
-- **Izin Minimal:** Cukup `alarms`, `storage`, `offscreen`, dan `host_permissions` spesifik domain API jadwal sholat (atau audio stream resmi yang dikonfigurasi).
+## 3. Architecture & Manifest V3 Conventions
+- **Stateless Service Worker:** Never store mutable state in global variables inside `src/background/`; persist and read all schedules, settings, and playback states via `chrome.storage.local`.
+- **Scheduling:** Always use `chrome.alarms` (never `setTimeout` or `setInterval`).
+- **Background Audio:** Play all audio inside `chrome.offscreen` (`src/offscreen/`), communicating with the Service Worker through `chrome.runtime.sendMessage` using `async/await` (avoid `.then()` chains).
+- **Deterministic Tarhiim, Adzan & Doa Rules:**
+  - **Subuh:** Sholawat Tarhiim locked at `10` minutes before Adzan, followed by dedicated *Adzan Subuh* (*Assholatu khoirum minannaum*), then automatic playback of *Doa Setelah Adzan*.
+  - **Dzuhur, Ashar, Maghrib:** Sholawat Tarhiim configurable `5–10` minutes before Adzan, followed by *Adzan Reguler*, then automatic playback of *Doa Setelah Adzan*.
+  - **Isya:** No Sholawat Tarhiim, directly *Adzan Reguler*, then automatic playback of *Doa Setelah Adzan*.
+- **Minimalist Phase 1 UI:** Popup displays 5 daily prayer times, live countdown + prayer cycle progress rail, quick audio controls, 1-tap mute, and *Doa Setelah Adzan*. Zero desktop notifications (`chrome.notifications`) and zero numeric toolbar badges (`chrome.action.setBadgeText`).
+- **Minimal Permissions:** Restrict manifest permissions strictly to `alarms`, `storage`, `offscreen`, and `host_permissions` scoped only to the official prayer schedule API domain (`https://api.myquran.com/*`).
 
-## 4. Guardrails ("Jangan Lakukan Ini")
-- ❌ **Aturan Mutlak Referensi TQN PP Suryalaya:** Untuk materi Amaliah TQN PP Suryalaya dan amanat Abah Anom (Tahap 2), **HANYA** ambil referensi resmi dari Pondok Pesantren Suryalaya. Dilarang mengambil referensi dari tempat lain.
-- ❌ Jangan mengerjakan fitur di luar ruang lingkup Tahap 1 pada `docs/PRD.md` (patuhi bagian **Non-Goals**).
-- ❌ Jangan mengubah tech stack, library utama, atau struktur monorepo tanpa izin eksplisit pengguna.
-- ❌ Jangan hardcode API key, kredensial, atau data akun; jangan ubah skema/data akun atau autentikasi tanpa izin eksplisit pengguna.
-- ❌ Jangan membuat `AGENTS.md` atau `CLAUDE.md` — gunakan `GEMINI.md` ini sebagai satu-satunya kontrak root.
-- ❌ Jangan membaca semua file `docs/` sekaligus; muat hanya dokumen yang dibutuhkan task aktif.
+## 4. Guardrails ("Do Not Do This")
+- **Absolute TQN PP Suryalaya Source Authority:** For all *Amaliah TQN PP Suryalaya* and *Abah Anom* materials (Phase 2), source **ONLY** from official **Pondok Pesantren Suryalaya** references. Do not mix external or unverified sources.
+- Do not build features outside Phase 1 scope defined in `docs/PRD.md` (strictly enforce the **Non-Goals** section).
+- Do not alter the tech stack, primary libraries, or monorepo structure without explicit user approval.
+- Do not hardcode API keys, credentials, or account data; never modify account schemas, user data, or authentication flows without explicit user approval.
+- Do not create `AGENTS.md` or `CLAUDE.md` — keep `GEMINI.md` as the sole root AI contract.
+- Do not read all `docs/` files upfront; load only the documents needed for the active task.
 
 ## 5. On-Demand Knowledge Index
-- `docs/README.md` — Indeks pusat dokumentasi produk, urutan baca, dan tata kelola (hub dokumentasi).
-- `docs/PRD.md` — Tujuan, peta jalan 3 tahap, skenario fitur, acceptance criteria, dan Non-Goals.
-- `docs/ERD.md` — Skema penyimpanan lokal Tahap 1 (`chrome.storage.local` + `IndexedDB`) dan ERD konseptual Tahap 2.
-- `docs/feature-map.md` — Peta visual Modul Fitur, Entitas Data, dan Integrasi Eksternal.
-- `docs/architecture.md` — Alur teknis Manifest V3, Offscreen Audio Engine, dan matriks izin.
-- `docs/prompt-guide.md` — Prompt bertahap siap pakai untuk membangun ekstensi Tahap 1.
-- `apps/browser-extension/README.md` — Struktur kode ekstensi dan cara memuat `dist/` di Chrome/Edge.
-- `apps/mobile/README.md` — Ringkasan cakupan Tahap 2 mobile `.apk`.
+- `docs/README.md` — Master documentation hub, reading order, and governance registry.
+- `docs/PRD.md` — Product vision, 3-phase roadmap, acceptance criteria, Non-Goals, and milestones.
+- `docs/ERD.md` — Phase 1 browser-local storage schema (`chrome.storage.local` + `IndexedDB`) and Phase 2 conceptual ERD.
+- `docs/feature-map.md` — Visual 3-element traceability map across Feature Modules, Data Entities, and Integrations.
+- `docs/architecture.md` — Manifest V3 runtime architecture, Service Worker/Offscreen audio flows, and permissions matrix.
+- `docs/prompt-guide.md` — Phased engineering prompts and Phase 2 kickoff guide.
+- `apps/browser-extension/README.md` — Phase 1 extension package layout, scripts, and Chrome/Edge loading instructions.
+- `apps/mobile/README.md` — Phase 2 mobile `.apk` scope summary and entry gate.
 
 ## 6. Active Agent Skills
-Muat skill berikut secara *on-demand* sesuai task yang dikerjakan:
-- `chrome-extensions` — Saat menyusun `manifest.json`, Service Worker, Offscreen Document, dan messaging MV3.
-- `frontend-tailwind` — Saat membangun UI `popup/` dan `options/`.
-- `clean-code` & `security-basics` — Saat menulis logika `core/`, validasi URL audio streaming, dan penyimpanan lokal.
-- `unit-testing` — Saat menulis tes untuk kalkulasi jadwal hibrida dan aturan Tarhiim.
-- `local-prd-kanban` — Saat memecah `docs/PRD.md` menjadi papan task `.kanban/` sebelum koding.
+Load these skills on demand according to the active task:
+- `chrome-extensions` — When editing `manifest.json`, Service Worker, Offscreen Document, and MV3 messaging.
+- `frontend-tailwind` — When building or styling `src/popup/` and `src/options/`.
+- `clean-code` & `security-basics` — When writing `src/core/` logic, validating HTTPS stream URLs, and managing local persistence.
+- `unit-testing` — When writing deterministic unit tests for hybrid schedules and Tarhiim rules.
+- `local-prd-kanban` — When breaking down `docs/PRD.md` into `.kanban/` boards before implementation.

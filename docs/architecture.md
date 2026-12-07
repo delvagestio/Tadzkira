@@ -108,7 +108,7 @@ sequenceDiagram
         OF-->>SW: "On Adzan natural end -> emit OFFSCREEN_AUDIO_ENDED"
         SW->>OF: "Auto-dispatch PLAY_AUDIO (slot = doa_adzan)"
     end
-    POP->>SW: "User clicks Hentikan Suara"
+    POP->>SW: "User clicks Stop Audio"
     SW->>OF: "Send STOP_AUDIO"
     OF-->>SW: "Stop playback and reset IDLE"
     SW->>ST: "Persist AudioPlaybackState (isPlaying = false)"

@@ -68,13 +68,13 @@ While working on a laptop or desktop browser, daily prayer times are easily miss
   - [ ] Live end-to-end background alarm trigger verification across Chrome and Microsoft Edge while the popup is closed.
 
 ### Feature 3: Hybrid 4-Slot Audio Engine & Quick Controls
-- **User Flow:** In **Options**, user configures each of the 4 slots (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) to use bundled offline audio, a custom uploaded file, or an HTTPS stream URL, and runs **Uji Putar** (Test Play) -> during playback, user adjusts global volume or stops audio immediately from the popup or options.
+- **User Flow:** In **Options**, user configures each of the 4 slots (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) to use bundled offline audio, a custom uploaded file, or an HTTPS stream URL, and runs **Test Play** -> during playback, user adjusts global volume or stops audio immediately from the popup or options.
 - **Acceptance Criteria:**
   - [x] Ships 4 offline bundled `.wav` reminder tracks in `public/audio/` (`tarhiim.wav`, `adzan-regular.wav`, `adzan-subuh.wav`, `doa-setelah-adzan.wav`).
   - [x] Supports personal file uploads (`.mp3`, `.ogg`, `.wav`, `.webm`, max `15 MB` per slot) validated by `validateCustomAudioFile` and stored in `IndexedDB` (`tadzkira-audio-db`).
   - [x] Validates streaming URLs strictly via `https:` (`validateHttpsAudioUrl`) with automatic local fallback to `bundled` audio if playback fails.
   - [x] Global volume slider (`0–100%`) persists in `UserSettings` and updates active/subsequent playback.
-  - [x] **Hentikan** (Stop) button in the popup dispatches `STOP_AUDIO` to halt `Offscreen Document` playback immediately.
+  - [x] **Stop** button in the popup dispatches `STOP_AUDIO` to halt `Offscreen Document` playback immediately.
 
 ### Feature 4: Minimalist Popup & Doa Setelah Adzan
 - **User Flow:** Clicking the Tadzkira toolbar icon opens the `400px` popup showing today's schedule, real-time countdown + live **Prayer Cycle Progress Rail**, active playback status banner, quick audio/mute controls, and the full **Doa Setelah Adzan** reference card.
@@ -108,7 +108,7 @@ flowchart TD
 To keep Phase 1 fast, serene, and compliant with minimal-permission store reviews, the following are **intentionally excluded**:
 - **No Desktop Push Notifications (`chrome.notifications`):** Phase 1 relies purely on scheduled audio cues and the popup view.
 - **No Toolbar Icon Badge Counters (`chrome.action.setBadgeText`):** Keeps the browser toolbar clean and free of numeric clutter.
-- **No Phase 2 Worship Content in Extension:** Al-Qur'an Tajweed, daily *Doa* library, *Amaliah TQN PP Suryalaya* (*Dzikir Harian*, *Khataman*, *Manaqib*), *Maulid Nabi S.A.W.*, and *Sholat Sunnah* amanat Abah Anom belong strictly to **Phase 2 Mobile `.apk`**.
+- **No Phase 2 Worship Content in Extension:** Al-Qur'an Tajweed, daily *Doa* library, *Amaliah TQN PP Suryalaya* (*Dzikir Harian*, *Khataman*, *Manaqib*), *Maulid Nabi S.A.W.*, and *Sholat Sunnah* guided by Abah Anom belong strictly to **Phase 2 Mobile `.apk`**.
 - **No User Accounts, Login, or Backend Database:** Phase 1 runs 100% locally in browser storage.
 - **No Web Page Script Injection (`content_scripts` / `<all_urls>`):** Zero access to third-party tabs or browsing activity.
 
