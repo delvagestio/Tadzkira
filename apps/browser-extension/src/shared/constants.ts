@@ -1,7 +1,7 @@
 import type {
   AudioPreferencesMap,
   AudioSlot,
-  CitySearchResult,
+  GeoCoordinates,
   PrayerName,
   TarhiimRulesMap,
   UserSettings,
@@ -45,9 +45,16 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const DAILY_REFRESH_ALARM = "tadzkira_daily_refresh";
+export const LOCATION_REFRESH_ALARM = "tadzkira_location_refresh";
+export const LOCATION_REFRESH_PERIOD_MINUTES = 60;
+export const LOCATION_SHIFT_THRESHOLD_KM = 5;
+export const INDONESIA_LABEL_MAX_DISTANCE_KM = 150;
 
-export const MIN_OFFSET_MINUTES = -15;
-export const MAX_OFFSET_MINUTES = 15;
+export const DEFAULT_JAKARTA_COORDS: GeoCoordinates = {
+  latitude: -6.2088,
+  longitude: 106.8456,
+};
+
 export const MIN_TARHIIM_FLEX_MINUTES = 5;
 export const MAX_TARHIIM_FLEX_MINUTES = 10;
 export const SUBUH_TARHIIM_MINUTES = 10;
@@ -62,21 +69,6 @@ export const ALLOWED_AUDIO_MIME_TYPES = [
   "audio/wave",
   "audio/webm",
 ] as const;
-
-export const PRESET_INDONESIA_CITIES: readonly (CitySearchResult & {
-  latitude: number;
-  longitude: number;
-})[] = [
-  { id: "1301", name: "KOTA JAKARTA", latitude: -6.2088, longitude: 106.8456 },
-  { id: "1219", name: "KOTA BANDUNG", latitude: -6.9175, longitude: 107.6191 },
-  { id: "1225", name: "KOTA TASIKMALAYA", latitude: -7.3274, longitude: 108.2207 },
-  { id: "1218", name: "KAB. TASIKMALAYA", latitude: -7.3506, longitude: 108.1077 },
-  { id: "1433", name: "KOTA SEMARANG", latitude: -6.9667, longitude: 110.4167 },
-  { id: "1505", name: "KOTA YOGYAKARTA", latitude: -7.7956, longitude: 110.3695 },
-  { id: "1638", name: "KOTA SURABAYA", latitude: -7.2575, longitude: 112.7521 },
-  { id: "0228", name: "KOTA MEDAN", latitude: 3.5952, longitude: 98.6722 },
-  { id: "2622", name: "KOTA MAKASSAR", latitude: -5.1477, longitude: 119.4327 },
-];
 
 export const DEFAULT_TARHIIM_RULES: TarhiimRulesMap = {
   subuh: { enabled: true, minutesBefore: SUBUH_TARHIIM_MINUTES, locked: true },
@@ -94,20 +86,17 @@ export const DEFAULT_AUDIO_PREFS: AudioPreferencesMap = {
 };
 
 export function createDefaultSettings(): UserSettings {
+  const nowIso = new Date().toISOString();
   return {
     id: "default",
     location: {
-      cityId: "1301",
-      cityName: "KOTA JAKARTA",
-      latitude: -6.2088,
-      longitude: 106.8456,
-    },
-    offsetMinutes: {
-      subuh: 0,
-      dzuhur: 0,
-      ashar: 0,
-      maghrib: 0,
-      isya: 0,
+      latitude: DEFAULT_JAKARTA_COORDS.latitude,
+      longitude: DEFAULT_JAKARTA_COORDS.longitude,
+      displayLabel: "Sekitar Kota Jakarta Pusat",
+      nearestCityName: "Kota Jakarta Pusat",
+      distanceKm: 0,
+      source: "default",
+      updatedAt: nowIso,
     },
     tarhiimRules: structuredClone(DEFAULT_TARHIIM_RULES),
     muteMap: {
@@ -119,6 +108,6 @@ export function createDefaultSettings(): UserSettings {
     },
     volume: 0.8,
     audioPrefs: structuredClone(DEFAULT_AUDIO_PREFS),
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso,
   };
 }

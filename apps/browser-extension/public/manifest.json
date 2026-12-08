@@ -4,8 +4,7 @@
   "short_name": "Tadzkira",
   "version": "0.1.0",
   "description": "Pengingat jadwal sholat 5 waktu, Sholawat Tarhiim, Adzan Subuh dan Reguler untuk Chrome dan Edge.",
-  "permissions": ["alarms", "storage", "offscreen"],
-  "host_permissions": ["https://api.myquran.com/*"],
+  "permissions": ["alarms", "storage", "offscreen", "geolocation"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

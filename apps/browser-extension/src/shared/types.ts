@@ -8,7 +8,14 @@ export type AudioSlot =
 
 export type AudioSourceType = "bundled" | "stream_https" | "custom_idb";
 
-export type ScheduleSource = "API_MYQURAN" | "OFFLINE_ADHAN";
+export type ScheduleSource = "OFFLINE_ADHAN";
+
+export type LocationSource = "geolocation" | "cached" | "default";
+
+export interface GeoCoordinates {
+  latitude: number;
+  longitude: number;
+}
 
 export interface TarhiimRule {
   enabled: boolean;
@@ -17,8 +24,6 @@ export interface TarhiimRule {
 }
 
 export type TarhiimRulesMap = Record<PrayerName, TarhiimRule>;
-
-export type PrayerNumberMap = Record<PrayerName, number>;
 
 export type PrayerBooleanMap = Record<PrayerName, boolean>;
 
@@ -31,16 +36,19 @@ export interface AudioSlotPreference {
 export type AudioPreferencesMap = Record<AudioSlot, AudioSlotPreference>;
 
 export interface LocationPreference {
-  cityId: string;
-  cityName: string;
   latitude: number;
   longitude: number;
+  displayLabel: string;
+  nearestCityName: string;
+  distanceKm: number;
+  source: LocationSource;
+  updatedAt: string;
+  lastError?: string;
 }
 
 export interface UserSettings {
   id: "default";
   location: LocationPreference;
-  offsetMinutes: PrayerNumberMap;
   tarhiimRules: TarhiimRulesMap;
   muteMap: PrayerBooleanMap;
   volume: number;
@@ -52,8 +60,9 @@ export type PrayerTimesMap = Record<PrayerName, string>;
 
 export interface DailyPrayerSchedule {
   dateKey: string;
-  cityId: string;
-  cityName: string;
+  locationLabel: string;
+  latitude: number;
+  longitude: number;
   hijriDate: string;
   source: ScheduleSource;
   times: PrayerTimesMap;
@@ -77,13 +86,6 @@ export interface AudioPlaybackState {
   sourceType: AudioSourceType | null;
   errorMessage?: string;
   startedAt: string | null;
-}
-
-export interface CitySearchResult {
-  id: string;
-  name: string;
-  latitude?: number;
-  longitude?: number;
 }
 
 export interface CustomAudioMetadata {

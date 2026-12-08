@@ -1,7 +1,5 @@
-import {
-  getOrFetchDailySchedule,
-  searchMyQuranCities,
-} from "../core/prayerSchedule";
+import { buildLocationPreference, hasLocationShifted } from "../core/location";
+import { getOrComputeDailySchedule } from "../core/prayerSchedule";
 import {
   IDLE_PLAYBACK_STATE,
   getPlaybackState,
@@ -15,12 +13,15 @@ import { buildDailyAlarmPlan, getFollowUpAudioSlot } from "../core/tarhiimRules"
 import {
   BUNDLED_AUDIO_PATHS,
   DAILY_REFRESH_ALARM,
+  LOCATION_REFRESH_ALARM,
+  LOCATION_REFRESH_PERIOD_MINUTES,
 } from "../shared/constants";
 import type { RuntimeMessage, RuntimeResponse } from "../shared/messages";
 import type {
   AudioPlaybackState,
   AudioSlot,
   DashboardState,
+  GeoCoordinates,
   PrayerName,
   UserSettings,
 } from "../shared/types";
@@ -48,9 +49,12 @@ async function ensureOffscreenDocument(): Promise<void> {
   try {
     await chrome.offscreen.createDocument({
       url: OFFSCREEN_DOCUMENT_PATH,
-      reasons: [chrome.offscreen.Reason.AUDIO_PLAYBACK],
+      reasons: [
+        chrome.offscreen.Reason.AUDIO_PLAYBACK,
+        chrome.offscreen.Reason.GEOLOCATION,
+      ],
       justification:
-        "Memutar Sholawat Tarhiim, Adzan Reguler, dan Adzan Subuh di latar belakang.",
+        "Memutar Sholawat Tarhiim, Adzan, Doa Setelah Adzan, dan membaca geolokasi berkala di latar belakang.",
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -63,9 +67,22 @@ async function ensureOffscreenDocument(): Promise<void> {
 async function clearPrayerAlarms(): Promise<void> {
   const allAlarms = await chrome.alarms.getAll();
   for (const alarm of allAlarms) {
-    if (alarm.name.startsWith("tadzkira_")) {
+    if (
+      alarm.name.startsWith("tadzkira_") &&
+      alarm.name !== LOCATION_REFRESH_ALARM &&
+      alarm.name !== DAILY_REFRESH_ALARM
+    ) {
       await chrome.alarms.clear(alarm.name);
     }
+  }
+}
+
+async function ensureLocationRefreshAlarm(): Promise<void> {
+  const existing = await chrome.alarms.get(LOCATION_REFRESH_ALARM);
+  if (!existing) {
+    await chrome.alarms.create(LOCATION_REFRESH_ALARM, {
+      periodInMinutes: LOCATION_REFRESH_PERIOD_MINUTES,
+    });
   }
 }
 
@@ -73,7 +90,7 @@ async function syncScheduleAndAlarms(options?: {
   forceRefresh?: boolean;
 }): Promise<DashboardState> {
   const settings = await getUserSettings();
-  const schedule = await getOrFetchDailySchedule(settings, {
+  const schedule = await getOrComputeDailySchedule(settings, {
     forceRefresh: options?.forceRefresh ?? false,
   });
   const alarmPlan = buildDailyAlarmPlan(schedule, settings, Date.now());
@@ -85,6 +102,7 @@ async function syncScheduleAndAlarms(options?: {
   await chrome.alarms.create(DAILY_REFRESH_ALARM, {
     when: getNextMidnightRefreshMs(),
   });
+  await ensureLocationRefreshAlarm();
 
   await saveScheduledAlarms(alarmPlan);
   const playback = await getPlaybackState();
@@ -95,6 +113,81 @@ async function syncScheduleAndAlarms(options?: {
     alarms: alarmPlan,
     playback,
   };
+}
+
+async function requestOffscreenGeolocation(): Promise<GeoCoordinates> {
+  await ensureOffscreenDocument();
+  const response = (await chrome.runtime.sendMessage({
+    type: "OFFSCREEN_GET_GEOLOCATION",
+  } satisfies RuntimeMessage)) as RuntimeResponse<GeoCoordinates> | undefined;
+
+  if (!response?.ok) {
+    throw new Error(response?.error || "Gagal membaca lokasi perangkat.");
+  }
+  return response.data;
+}
+
+async function refreshLocationAndSync(options?: {
+  forceRecalculate?: boolean;
+  coords?: GeoCoordinates;
+  error?: string;
+}): Promise<DashboardState> {
+  const settings = await getUserSettings();
+
+  let coords: GeoCoordinates | null = options?.coords ?? null;
+  let geoError = options?.error;
+
+  if (!coords && !geoError) {
+    try {
+      coords = await requestOffscreenGeolocation();
+    } catch (err) {
+      geoError =
+        err instanceof Error ? err.message : "Gagal membaca lokasi perangkat.";
+    }
+  }
+
+  if (coords) {
+    const shifted = hasLocationShifted(
+      settings.location.latitude,
+      settings.location.longitude,
+      coords.latitude,
+      coords.longitude
+    );
+    const shouldRecalc = Boolean(
+      options?.forceRecalculate || shifted || settings.location.source === "default"
+    );
+
+    const nextLocation = shouldRecalc
+      ? buildLocationPreference(coords.latitude, coords.longitude, {
+          source: "geolocation",
+        })
+      : {
+          ...settings.location,
+          source: "geolocation" as const,
+          updatedAt: new Date().toISOString(),
+          lastError: undefined,
+        };
+
+    await saveUserSettings({
+      ...settings,
+      location: nextLocation,
+    });
+
+    return await syncScheduleAndAlarms({ forceRefresh: shouldRecalc });
+  }
+
+  await saveUserSettings({
+    ...settings,
+    location: {
+      ...settings.location,
+      source: settings.location.source === "geolocation" ? "cached" : settings.location.source,
+      lastError: geoError || "Gagal membaca lokasi perangkat.",
+    },
+  });
+
+  return await syncScheduleAndAlarms({
+    forceRefresh: Boolean(options?.forceRecalculate),
+  });
 }
 
 async function triggerAudioPlayback(
@@ -181,6 +274,12 @@ async function updateAudioVolume(rawVolume: number): Promise<UserSettings> {
 async function handleAlarmFired(alarm: chrome.alarms.Alarm): Promise<void> {
   if (alarm.name === DAILY_REFRESH_ALARM) {
     await syncScheduleAndAlarms({ forceRefresh: true });
+    await refreshLocationAndSync({ forceRecalculate: false });
+    return;
+  }
+
+  if (alarm.name === LOCATION_REFRESH_ALARM) {
+    await refreshLocationAndSync({ forceRecalculate: false });
     return;
   }
 
@@ -216,12 +315,16 @@ async function handleRuntimeMessage(
       return { ok: true, data: state };
     }
     case "REFRESH_SCHEDULE": {
-      const state = await syncScheduleAndAlarms({ forceRefresh: true });
+      const state = await refreshLocationAndSync({ forceRecalculate: true });
       return { ok: true, data: state };
     }
-    case "SEARCH_CITIES": {
-      const cities = await searchMyQuranCities(message.keyword);
-      return { ok: true, data: cities };
+    case "SYNC_LOCATION": {
+      const state = await refreshLocationAndSync({
+        forceRecalculate: message.forceRecalculate,
+        coords: message.coords,
+        error: message.error,
+      });
+      return { ok: true, data: state };
     }
     case "PLAY_TEST_AUDIO": {
       const playback = await triggerAudioPlayback(message.slot, "test");
@@ -263,13 +366,17 @@ async function handleRuntimeMessage(
 // Daftarkan seluruh listener secara sinkron pada level teratas Service Worker
 chrome.runtime.onInstalled.addListener(() => {
   void (async () => {
+    await ensureLocationRefreshAlarm();
     await syncScheduleAndAlarms({ forceRefresh: true });
+    await refreshLocationAndSync({ forceRecalculate: false });
   })();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   void (async () => {
+    await ensureLocationRefreshAlarm();
     await syncScheduleAndAlarms({ forceRefresh: false });
+    await refreshLocationAndSync({ forceRecalculate: false });
   })();
 });
 
@@ -281,7 +388,8 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, sendResp
   if (
     message.type === "OFFSCREEN_PLAY_AUDIO" ||
     message.type === "OFFSCREEN_STOP_AUDIO" ||
-    message.type === "OFFSCREEN_SET_VOLUME"
+    message.type === "OFFSCREEN_SET_VOLUME" ||
+    message.type === "OFFSCREEN_GET_GEOLOCATION"
   ) {
     return false;
   }

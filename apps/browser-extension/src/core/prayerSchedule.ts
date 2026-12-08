@@ -1,40 +1,11 @@
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from "adhan";
-import { PRAYER_ORDER, PRESET_INDONESIA_CITIES } from "../shared/constants";
 import type {
-  CitySearchResult,
   DailyPrayerSchedule,
   PrayerTimesMap,
   UserSettings,
 } from "../shared/types";
+import { hasLocationShifted } from "./location";
 import { getCachedPrayerSchedule, saveCachedPrayerSchedule } from "./storage";
-import { applyMinuteOffset } from "./tarhiimRules";
-
-const MYQURAN_BASE_URL = "https://api.myquran.com/v2/sholat";
-const API_TIMEOUT_MS = 6000;
-
-interface MyQuranScheduleResponse {
-  status?: boolean;
-  data?: {
-    id?: string;
-    lokasi?: string;
-    jadwal?: {
-      subuh?: string;
-      dzuhur?: string;
-      ashar?: string;
-      maghrib?: string;
-      isya?: string;
-      date?: string;
-    };
-  };
-}
-
-interface MyQuranCityResponse {
-  status?: boolean;
-  data?: Array<{
-    id?: string;
-    lokasi?: string;
-  }>;
-}
 
 export function formatDateKey(date: Date): string {
   const year = date.getFullYear();
@@ -65,17 +36,9 @@ function formatClockHHmm(date: Date): string {
   return `${hh}:${mm}`;
 }
 
-export function applySettingsOffsets(
-  baseTimes: PrayerTimesMap,
-  settings: UserSettings
-): PrayerTimesMap {
-  const adjusted = { ...baseTimes };
-  for (const prayer of PRAYER_ORDER) {
-    adjusted[prayer] = applyMinuteOffset(baseTimes[prayer], settings.offsetMinutes[prayer]);
-  }
-  return adjusted;
-}
-
+/**
+ * Compute daily 5-time prayer schedule 100% offline using Kemenag RI / MABIMS parameters.
+ */
 export function calculateOfflinePrayerSchedule(
   settings: UserSettings,
   date: Date = new Date()
@@ -94,7 +57,7 @@ export function calculateOfflinePrayerSchedule(
   params.adjustments.isha = 2;
 
   const times = new PrayerTimes(coordinates, date, params);
-  const rawTimes: PrayerTimesMap = {
+  const prayerTimes: PrayerTimesMap = {
     subuh: formatClockHHmm(times.fajr),
     dzuhur: formatClockHHmm(times.dhuhr),
     ashar: formatClockHHmm(times.asr),
@@ -104,142 +67,45 @@ export function calculateOfflinePrayerSchedule(
 
   return {
     dateKey: formatDateKey(date),
-    cityId: settings.location.cityId,
-    cityName: settings.location.cityName,
+    locationLabel: settings.location.displayLabel,
+    latitude: settings.location.latitude,
+    longitude: settings.location.longitude,
     hijriDate: formatHijriDate(date),
     source: "OFFLINE_ADHAN",
-    times: applySettingsOffsets(rawTimes, settings),
+    times: prayerTimes,
     fetchedAt: new Date().toISOString(),
   };
 }
 
-export async function fetchOnlinePrayerSchedule(
+/**
+ * Return cached schedule when valid for today and within the 5 km threshold, otherwise compute offline.
+ */
+export async function getOrComputeDailySchedule(
   settings: UserSettings,
-  date: Date = new Date(),
-  fetchImpl: typeof fetch = fetch
+  options?: { date?: Date; forceRefresh?: boolean }
 ): Promise<DailyPrayerSchedule> {
-  const dateKey = formatDateKey(date);
-  const url = `${MYQURAN_BASE_URL}/jadwal/${encodeURIComponent(settings.location.cityId)}/${dateKey}`;
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
-
-  try {
-    const response = await fetchImpl(url, { signal: controller.signal });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const json = (await response.json()) as MyQuranScheduleResponse;
-    const jadwal = json.data?.jadwal;
-
-    if (
-      !json.status ||
-      !jadwal?.subuh ||
-      !jadwal.dzuhur ||
-      !jadwal.ashar ||
-      !jadwal.maghrib ||
-      !jadwal.isya
-    ) {
-      throw new Error("Respons API jadwal sholat tidak lengkap.");
-    }
-
-    const baseTimes: PrayerTimesMap = {
-      subuh: jadwal.subuh,
-      dzuhur: jadwal.dzuhur,
-      ashar: jadwal.ashar,
-      maghrib: jadwal.maghrib,
-      isya: jadwal.isya,
-    };
-
-    return {
-      dateKey,
-      cityId: json.data?.id || settings.location.cityId,
-      cityName: json.data?.lokasi || settings.location.cityName,
-      hijriDate: formatHijriDate(date),
-      source: "API_MYQURAN",
-      times: applySettingsOffsets(baseTimes, settings),
-      fetchedAt: new Date().toISOString(),
-    };
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-export async function getOrFetchDailySchedule(
-  settings: UserSettings,
-  options?: {
-    date?: Date;
-    forceRefresh?: boolean;
-    fetchImpl?: typeof fetch;
-  }
-): Promise<DailyPrayerSchedule> {
-  const date = options?.date ?? new Date();
-  const dateKey = formatDateKey(date);
+  const targetDate = options?.date ?? new Date();
+  const dateKey = formatDateKey(targetDate);
 
   if (!options?.forceRefresh) {
     const cached = await getCachedPrayerSchedule();
     if (
       cached &&
       cached.dateKey === dateKey &&
-      cached.cityId === settings.location.cityId
+      cached.source === "OFFLINE_ADHAN" &&
+      cached.locationLabel === settings.location.displayLabel &&
+      !hasLocationShifted(
+        cached.latitude,
+        cached.longitude,
+        settings.location.latitude,
+        settings.location.longitude
+      )
     ) {
       return cached;
     }
   }
 
-  let schedule: DailyPrayerSchedule;
-  try {
-    schedule = await fetchOnlinePrayerSchedule(settings, date, options?.fetchImpl);
-  } catch {
-    schedule = calculateOfflinePrayerSchedule(settings, date);
-  }
-
-  await saveCachedPrayerSchedule(schedule);
-  return schedule;
-}
-
-export async function searchMyQuranCities(
-  keyword: string,
-  fetchImpl: typeof fetch = fetch
-): Promise<CitySearchResult[]> {
-  const clean = keyword.trim();
-  if (!clean) {
-    return [...PRESET_INDONESIA_CITIES];
-  }
-
-  const presetMatches = PRESET_INDONESIA_CITIES.filter((c) =>
-    c.name.toLowerCase().includes(clean.toLowerCase())
-  );
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
-
-  try {
-    const url = `${MYQURAN_BASE_URL}/kota/cari/${encodeURIComponent(clean)}`;
-    const response = await fetchImpl(url, { signal: controller.signal });
-    if (!response.ok) {
-      return presetMatches;
-    }
-    const json = (await response.json()) as MyQuranCityResponse;
-    if (!json.status || !Array.isArray(json.data)) {
-      return presetMatches;
-    }
-
-    const mapped: CitySearchResult[] = [];
-    for (const item of json.data.slice(0, 20)) {
-      if (!item.id || !item.lokasi) continue;
-      const presetCoord = PRESET_INDONESIA_CITIES.find((p) => p.id === item.id);
-      mapped.push({
-        id: item.id,
-        name: item.lokasi,
-        latitude: presetCoord?.latitude,
-        longitude: presetCoord?.longitude,
-      });
-    }
-    return mapped.length > 0 ? mapped : presetMatches;
-  } catch {
-    return presetMatches;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const computed = calculateOfflinePrayerSchedule(settings, targetDate);
+  await saveCachedPrayerSchedule(computed);
+  return computed;
 }

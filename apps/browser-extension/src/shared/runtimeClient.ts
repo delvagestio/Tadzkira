@@ -1,7 +1,5 @@
-import {
-  getOrFetchDailySchedule,
-  searchMyQuranCities,
-} from "../core/prayerSchedule";
+import { buildLocationPreference, hasLocationShifted } from "../core/location";
+import { getOrComputeDailySchedule } from "../core/prayerSchedule";
 import {
   IDLE_PLAYBACK_STATE,
   getPlaybackState,
@@ -9,13 +7,12 @@ import {
   getUserSettings,
   saveUserSettings,
 } from "../core/storage";
-import { PRESET_INDONESIA_CITIES } from "./constants";
 import type { RuntimeMessage, RuntimeResponse } from "./messages";
 import type {
   AudioPlaybackState,
   AudioSlot,
-  CitySearchResult,
   DashboardState,
+  GeoCoordinates,
   UserSettings,
 } from "./types";
 
@@ -43,7 +40,7 @@ export async function getDashboardState(): Promise<DashboardState> {
     });
   }
   const settings = await getUserSettings();
-  const schedule = await getOrFetchDailySchedule(settings);
+  const schedule = await getOrComputeDailySchedule(settings);
   const alarms = await getScheduledAlarms();
   const playback = await getPlaybackState();
   return { settings, schedule, alarms, playback };
@@ -59,7 +56,7 @@ export async function saveExtensionSettings(
     });
   }
   const saved = await saveUserSettings(settings);
-  const schedule = await getOrFetchDailySchedule(saved, { forceRefresh: true });
+  const schedule = await getOrComputeDailySchedule(saved, { forceRefresh: true });
   return {
     settings: saved,
     schedule,
@@ -75,7 +72,7 @@ export async function refreshPrayerSchedule(): Promise<DashboardState> {
     });
   }
   const settings = await getUserSettings();
-  const schedule = await getOrFetchDailySchedule(settings, { forceRefresh: true });
+  const schedule = await getOrComputeDailySchedule(settings, { forceRefresh: true });
   return {
     settings,
     schedule,
@@ -84,18 +81,63 @@ export async function refreshPrayerSchedule(): Promise<DashboardState> {
   };
 }
 
-export async function searchCities(keyword: string): Promise<CitySearchResult[]> {
+export async function syncDeviceLocation(options?: {
+  forceRecalculate?: boolean;
+  coords?: GeoCoordinates;
+  error?: string;
+}): Promise<DashboardState> {
   if (hasExtensionMessaging()) {
-    return await sendRuntimeMessage<CitySearchResult[]>({
-      type: "SEARCH_CITIES",
-      keyword,
+    return await sendRuntimeMessage<DashboardState>({
+      type: "SYNC_LOCATION",
+      forceRecalculate: options?.forceRecalculate,
+      coords: options?.coords,
+      error: options?.error,
     });
   }
-  try {
-    return await searchMyQuranCities(keyword);
-  } catch {
-    return [...PRESET_INDONESIA_CITIES];
+
+  const settings = await getUserSettings();
+  let nextSettings = settings;
+  let shouldRecalc = Boolean(options?.forceRecalculate);
+
+  if (options?.coords) {
+    const shifted = hasLocationShifted(
+      settings.location.latitude,
+      settings.location.longitude,
+      options.coords.latitude,
+      options.coords.longitude
+    );
+    shouldRecalc = shouldRecalc || shifted || settings.location.source === "default";
+    const nextLocation = shouldRecalc
+      ? buildLocationPreference(options.coords.latitude, options.coords.longitude, {
+          source: "geolocation",
+        })
+      : {
+          ...settings.location,
+          source: "geolocation" as const,
+          updatedAt: new Date().toISOString(),
+          lastError: undefined,
+        };
+    nextSettings = await saveUserSettings({ ...settings, location: nextLocation });
+  } else if (options?.error) {
+    nextSettings = await saveUserSettings({
+      ...settings,
+      location: {
+        ...settings.location,
+        source: settings.location.source === "geolocation" ? "cached" : settings.location.source,
+        lastError: options.error,
+      },
+    });
   }
+
+  const schedule = await getOrComputeDailySchedule(nextSettings, {
+    forceRefresh: shouldRecalc,
+  });
+  return {
+    settings: nextSettings,
+    schedule,
+    alarms: await getScheduledAlarms(),
+    playback: await getPlaybackState(),
+  };
 }
 
 export async function playTestAudio(slot: AudioSlot): Promise<AudioPlaybackState> {

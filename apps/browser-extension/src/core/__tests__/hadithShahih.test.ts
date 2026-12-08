@@ -74,13 +74,19 @@ describe("hadithShahih", () => {
     );
 
     const perNarrator = new Array<number>(dataset.narrators.length).fill(0);
+    let longSummaryCount = 0;
     for (const [narratorIdx, number, text] of dataset.items) {
       expect(narratorIdx).toBeGreaterThanOrEqual(0);
       expect(narratorIdx).toBeLessThan(dataset.narrators.length);
       expect(number).toBeGreaterThan(0);
       expect(text.trim().length).toBeGreaterThanOrEqual(30);
+      if (text.length > 250) {
+        longSummaryCount += 1;
+      }
       perNarrator[narratorIdx] += 1;
     }
+
+    expect(longSummaryCount).toBeGreaterThan(1000);
 
     for (const count of perNarrator) {
       expect(count).toBeGreaterThan(0);

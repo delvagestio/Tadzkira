@@ -1,8 +1,6 @@
 import {
   DEFAULT_TARHIIM_RULES,
-  MAX_OFFSET_MINUTES,
   MAX_TARHIIM_FLEX_MINUTES,
-  MIN_OFFSET_MINUTES,
   MIN_TARHIIM_FLEX_MINUTES,
   PRAYER_ORDER,
   SUBUH_TARHIIM_MINUTES,
@@ -11,11 +9,13 @@ import {
 import type {
   AudioSlot,
   DailyPrayerSchedule,
+  LocationSource,
   PrayerName,
   ScheduledAlarmMeta,
   TarhiimRulesMap,
   UserSettings,
 } from "../shared/types";
+import { buildLocationPreference } from "./location";
 
 export function clampNumber(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min;
@@ -50,31 +50,38 @@ export function normalizeTarhiimRules(
   };
 }
 
+function normalizeLocationSource(rawSource: unknown): LocationSource {
+  if (rawSource === "geolocation" || rawSource === "cached" || rawSource === "default") {
+    return rawSource;
+  }
+  return "cached";
+}
+
 export function normalizeSettings(input?: Partial<UserSettings>): UserSettings {
   const defaults = createDefaultSettings();
-  const offsetMinutes = { ...defaults.offsetMinutes };
-  for (const prayer of PRAYER_ORDER) {
-    const rawOffset = input?.offsetMinutes?.[prayer] ?? defaults.offsetMinutes[prayer];
-    offsetMinutes[prayer] = clampNumber(
-      Math.round(rawOffset),
-      MIN_OFFSET_MINUTES,
-      MAX_OFFSET_MINUTES
-    );
-  }
+  const rawLat = input?.location?.latitude;
+  const rawLon = input?.location?.longitude;
+  const hasValidCoords =
+    typeof rawLat === "number" &&
+    Number.isFinite(rawLat) &&
+    rawLat >= -90 &&
+    rawLat <= 90 &&
+    typeof rawLon === "number" &&
+    Number.isFinite(rawLon) &&
+    rawLon >= -180 &&
+    rawLon <= 180;
+
+  const location = hasValidCoords
+    ? buildLocationPreference(rawLat, rawLon, {
+        source: normalizeLocationSource(input?.location?.source),
+        updatedAt: input?.location?.updatedAt || defaults.location.updatedAt,
+        lastError: input?.location?.lastError,
+      })
+    : defaults.location;
 
   return {
     id: "default",
-    location: {
-      cityId: input?.location?.cityId || defaults.location.cityId,
-      cityName: input?.location?.cityName || defaults.location.cityName,
-      latitude: Number.isFinite(input?.location?.latitude)
-        ? Number(input?.location?.latitude)
-        : defaults.location.latitude,
-      longitude: Number.isFinite(input?.location?.longitude)
-        ? Number(input?.location?.longitude)
-        : defaults.location.longitude,
-    },
-    offsetMinutes,
+    location,
     tarhiimRules: normalizeTarhiimRules(input?.tarhiimRules),
     muteMap: {
       ...defaults.muteMap,
@@ -98,22 +105,6 @@ export function normalizeSettings(input?: Partial<UserSettings>): UserSettings {
     },
     updatedAt: input?.updatedAt || new Date().toISOString(),
   };
-}
-
-export function applyMinuteOffset(timeHHmm: string, offsetMinutes: number): string {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(timeHHmm.trim());
-  if (!match) return timeHHmm;
-  const baseHours = Number(match[1]);
-  const baseMinutes = Number(match[2]);
-  const safeOffset = clampNumber(
-    Math.round(offsetMinutes),
-    MIN_OFFSET_MINUTES,
-    MAX_OFFSET_MINUTES
-  );
-  const totalMinutes = (baseHours * 60 + baseMinutes + safeOffset + 1440) % 1440;
-  const hh = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
-  const mm = String(totalMinutes % 60).padStart(2, "0");
-  return `${hh}:${mm}`;
 }
 
 export function parseDateKeyAndTimeMs(dateKey: string, timeHHmm: string): number {

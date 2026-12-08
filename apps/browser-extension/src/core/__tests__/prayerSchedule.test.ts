@@ -4,80 +4,69 @@ import {
   validateCustomAudioFile,
   validateHttpsAudioUrl,
 } from "../audioStorage";
+import { buildLocationPreference } from "../location";
 import {
   calculateOfflinePrayerSchedule,
-  fetchOnlinePrayerSchedule,
-  getOrFetchDailySchedule,
+  getOrComputeDailySchedule,
 } from "../prayerSchedule";
 
 describe("prayerSchedule & audio validation", () => {
-  it("mengambil jadwal resmi MyQuran dan menerapkan koreksi menit", async () => {
-    const settings = createDefaultSettings();
-    settings.offsetMinutes.subuh = 2;
-    settings.offsetMinutes.isya = -3;
-
-    const fakeFetch: typeof fetch = async () =>
-      new Response(
-        JSON.stringify({
-          status: true,
-          data: {
-            id: "1301",
-            lokasi: "KOTA JAKARTA",
-            jadwal: {
-              subuh: "04:15",
-              dzuhur: "11:52",
-              ashar: "15:14",
-              maghrib: "18:01",
-              isya: "19:16",
-            },
-          },
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      );
-
-    const result = await fetchOnlinePrayerSchedule(
-      settings,
-      new Date(2026, 11, 9),
-      fakeFetch
-    );
-
-    expect(result.source).toBe("API_MYQURAN");
-    expect(result.dateKey).toBe("2026-12-09");
-    expect(result.times).toEqual({
-      subuh: "04:17",
-      dzuhur: "11:52",
-      ashar: "15:14",
-      maghrib: "18:01",
-      isya: "19:13",
-    });
-  });
-
-  it("otomatis beralih ke kalkulator lokal Kemenag RI saat API gagal", async () => {
-    const settings = createDefaultSettings();
-    const failingFetch: typeof fetch = async () => {
-      throw new Error("Network down");
+  it("menghitung jadwal 5 waktu offline Kemenag RI yang valid untuk berbagai koordinat Indonesia", () => {
+    const jakartaSettings = createDefaultSettings();
+    const bekasiSettings = {
+      ...createDefaultSettings(),
+      location: buildLocationPreference(-6.2383, 106.9756),
+    };
+    const jayapuraSettings = {
+      ...createDefaultSettings(),
+      location: buildLocationPreference(-2.5916, 140.669),
     };
 
-    const result = await getOrFetchDailySchedule(settings, {
-      date: new Date(2026, 11, 10),
-      forceRefresh: true,
-      fetchImpl: failingFetch,
-    });
+    const targetDate = new Date(2026, 11, 8);
+    const jakarta = calculateOfflinePrayerSchedule(jakartaSettings, targetDate);
+    const bekasi = calculateOfflinePrayerSchedule(bekasiSettings, targetDate);
+    const jayapura = calculateOfflinePrayerSchedule(jayapuraSettings, targetDate);
 
-    expect(result.source).toBe("OFFLINE_ADHAN");
-    expect(result.dateKey).toBe("2026-12-10");
-    expect(result.times.subuh).toMatch(/^\d{2}:\d{2}$/);
-    expect(result.times.isya).toMatch(/^\d{2}:\d{2}$/);
+    for (const schedule of [jakarta, bekasi, jayapura]) {
+      expect(schedule.source).toBe("OFFLINE_ADHAN");
+      expect(schedule.dateKey).toBe("2026-12-08");
+      expect(schedule.times.subuh < schedule.times.dzuhur).toBe(true);
+      expect(schedule.times.dzuhur < schedule.times.ashar).toBe(true);
+      expect(schedule.times.ashar < schedule.times.maghrib).toBe(true);
+      expect(schedule.times.maghrib < schedule.times.isya).toBe(true);
+    }
+
+    expect(bekasi.locationLabel).toContain("Bekasi");
+    expect(jayapura.locationLabel).toContain("Jayapura");
   });
 
-  it("kalkulator lokal menghasilkan urutan waktu sholat harian yang valid", () => {
-    const settings = createDefaultSettings();
-    const schedule = calculateOfflinePrayerSchedule(settings, new Date(2026, 11, 8));
+  it("menggunakan cache ketika posisi tidak bergeser > 5 km dan menghitung ulang saat bergeser > 5 km", async () => {
+    const jakarta = createDefaultSettings();
+    const date = new Date(2026, 11, 10);
 
-    expect(schedule.times.subuh < schedule.times.dzuhur).toBe(true);
-    expect(schedule.times.dzuhur < schedule.times.ashar).toBe(true);
-    expect(schedule.times.ashar < schedule.times.maghrib).toBe(true);
-    expect(schedule.times.maghrib < schedule.times.isya).toBe(true);
+    const first = await getOrComputeDailySchedule(jakarta, {
+      date,
+      forceRefresh: true,
+    });
+
+    const minorShift = {
+      ...jakarta,
+      location: {
+        ...jakarta.location,
+        latitude: jakarta.location.latitude + 0.005,
+        longitude: jakarta.location.longitude + 0.005,
+      },
+    };
+    const cached = await getOrComputeDailySchedule(minorShift, { date });
+    expect(cached.fetchedAt).toBe(first.fetchedAt);
+
+    const bekasi = {
+      ...jakarta,
+      location: buildLocationPreference(-6.2383, 106.9756),
+    };
+    const recalculated = await getOrComputeDailySchedule(bekasi, { date });
+    expect(recalculated.locationLabel).toContain("Bekasi");
+    expect(recalculated.latitude).toBe(-6.2383);
   });
 
   it.each([

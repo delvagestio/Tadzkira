@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultSettings } from "../../shared/constants";
-import type { DailyPrayerSchedule } from "../../shared/types";
+import type { DailyPrayerSchedule, UserSettings } from "../../shared/types";
 import {
-  applyMinuteOffset,
   buildDailyAlarmPlan,
   getFollowUpAudioSlot,
   normalizeSettings,
@@ -47,17 +46,6 @@ describe("tarhiimRules", () => {
     });
   });
 
-  it.each([
-    { time: "04:30", offset: 0, expected: "04:30" },
-    { time: "04:30", offset: 5, expected: "04:35" },
-    { time: "04:30", offset: -10, expected: "04:20" },
-    { time: "04:30", offset: 40, expected: "04:45" },
-    { time: "04:30", offset: -40, expected: "04:15" },
-    { time: "00:05", offset: -10, expected: "23:55" },
-  ])("applyMinuteOffset($time, $offset) -> $expected", ({ time, offset, expected }) => {
-    expect(applyMinuteOffset(time, offset)).toBe(expected);
-  });
-
   it("menyusun rencana alarm harian sesuai aturan Tarhiim, Adzan Subuh khusus, dan mute", () => {
     const settings = createDefaultSettings();
     settings.tarhiimRules.dzuhur = { enabled: true, minutesBefore: 6, locked: false };
@@ -66,10 +54,11 @@ describe("tarhiimRules", () => {
 
     const schedule: DailyPrayerSchedule = {
       dateKey: "2026-12-08",
-      cityId: "1301",
-      cityName: "KOTA JAKARTA",
+      locationLabel: "Sekitar Kota Jakarta Pusat",
+      latitude: -6.2088,
+      longitude: 106.8456,
       hijriDate: "28 Jumadil Akhir 1448 H",
-      source: "API_MYQURAN",
+      source: "OFFLINE_ADHAN",
       times: {
         subuh: "04:20",
         dzuhur: "11:50",
@@ -116,8 +105,9 @@ describe("tarhiimRules", () => {
     const settings = createDefaultSettings();
     const schedule: DailyPrayerSchedule = {
       dateKey: "2026-12-08",
-      cityId: "1301",
-      cityName: "KOTA JAKARTA",
+      locationLabel: "Sekitar Kota Jakarta Pusat",
+      latitude: -6.2088,
+      longitude: 106.8456,
       hijriDate: "28 Jumadil Akhir 1448 H",
       source: "OFFLINE_ADHAN",
       times: {
@@ -168,5 +158,25 @@ describe("tarhiimRules", () => {
       sourceType: "bundled",
       streamUrl: "",
     });
+  });
+
+  it("normalizeSettings memigrasikan pengaturan lama berisi cityId dan offsetMinutes dengan aman", () => {
+    const legacy = {
+      id: "default",
+      location: {
+        cityId: "1219",
+        cityName: "KOTA BANDUNG",
+        latitude: -6.9175,
+        longitude: 107.6191,
+      },
+      offsetMinutes: { subuh: 5, dzuhur: -2, ashar: 0, maghrib: 1, isya: 0 },
+    } as unknown as Partial<UserSettings>;
+
+    const normalized = normalizeSettings(legacy);
+    expect(normalized.location.displayLabel).toContain("Bandung");
+    expect(normalized.location.latitude).toBe(-6.9175);
+    expect(normalized.location.longitude).toBe(107.6191);
+    expect("offsetMinutes" in normalized).toBe(false);
+    expect("cityId" in normalized.location).toBe(false);
   });
 });

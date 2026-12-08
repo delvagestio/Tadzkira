@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { RefreshSyncIcon, SettingsGearIcon } from "../shared/ActionIcons";
 import { PrayerMatClockIcon, PrayerPhaseIcon } from "../shared/PrayerIcons";
 import { TadzkiraLogo } from "../shared/TadzkiraLogo";
 import {
-  getHadithSlotIndex,
   loadShahihHadithDataset,
   loadShahihHadithDetail,
   selectShahihHadith,
@@ -11,6 +10,7 @@ import {
   type ShahihHadithDetail,
   type ShahihHadithItem,
 } from "../core/hadithShahih";
+import { requestBrowserGeolocation } from "../core/location";
 import {
   AUDIO_SLOT_LABELS,
   PRAYER_LABELS,
@@ -22,10 +22,10 @@ import { createInitialDashboardState } from "../shared/mockData";
 import {
   getDashboardState,
   playTestAudio,
-  refreshPrayerSchedule,
   saveExtensionSettings,
   setExtensionVolume,
   stopExtensionAudio,
+  syncDeviceLocation,
 } from "../shared/runtimeClient";
 import type {
   AudioPlaybackState,
@@ -49,15 +49,6 @@ function formatCountdown(diffMs: number): string {
   const minutes = Math.floor((totalSec % 3600) / 60);
   const seconds = totalSec % 60;
   return [hours, minutes, seconds].map((v) => String(v).padStart(2, "0")).join(":");
-}
-
-function formatCityTitle(name: string): string {
-  return name
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 function getPrayerCycle(
@@ -129,8 +120,12 @@ export function PopupApp() {
   const [largeArabic, setLargeArabic] = useState<boolean>(false);
   const [copiedDoa, setCopiedDoa] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [isRetryingLocation, setIsRetryingLocation] = useState<boolean>(false);
   const [refreshFeedback, setRefreshFeedback] = useState<"idle" | "success">("idle");
   const [hadithDataset, setHadithDataset] = useState<HadithDatasetPayload | null>(null);
+  const [isHadithExpanded, setIsHadithExpanded] = useState<boolean>(false);
+  const [frozenHadith, setFrozenHadith] = useState<ShahihHadithItem | null>(null);
+  const [isHadithOverflowing, setIsHadithOverflowing] = useState<boolean>(false);
   const [modalHadith, setModalHadith] = useState<ShahihHadithItem | null>(null);
   const [modalDetail, setModalDetail] = useState<ShahihHadithDetail | null>(null);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
@@ -144,6 +139,7 @@ export function PopupApp() {
   const copyTimerRef = useRef<number | null>(null);
   const copyHadithTimerRef = useRef<number | null>(null);
   const hadithDialogRef = useRef<HTMLDialogElement | null>(null);
+  const hadithTextRef = useRef<HTMLParagraphElement | null>(null);
   const lastNonZeroVolumeRef = useRef<number>(0.8);
 
   const showToast = (message: string) => {
@@ -157,6 +153,17 @@ export function PopupApp() {
     }, 2000);
   };
 
+  const syncPopupGeolocation = async (forceRecalculate: boolean): Promise<DashboardState> => {
+    try {
+      const coords = await requestBrowserGeolocation();
+      return await syncDeviceLocation({ forceRecalculate, coords });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Gagal membaca lokasi perangkat.";
+      return await syncDeviceLocation({ forceRecalculate, error: message });
+    }
+  };
+
   useEffect(() => {
     let mounted = true;
     void (async () => {
@@ -168,6 +175,14 @@ export function PopupApp() {
             lastNonZeroVolumeRef.current = state.settings.volume;
           }
           setLoadError("");
+        }
+        try {
+          const synced = await syncPopupGeolocation(false);
+          if (mounted) {
+            setDashboard(synced);
+          }
+        } catch {
+          // Pertahankan jadwal tersimpan jika sinkronisasi lokasi gagal
         }
       } catch (err) {
         if (mounted) {
@@ -266,10 +281,14 @@ export function PopupApp() {
     setRefreshFeedback("idle");
     setLoadError("");
     try {
-      const state = await refreshPrayerSchedule();
+      const state = await syncPopupGeolocation(true);
       setDashboard(state);
       setRefreshFeedback("success");
-      showToast("Jadwal sholat diperbarui");
+      showToast(
+        state.settings.location.lastError
+          ? "Jadwal disegarkan dari lokasi cadangan"
+          : "Lokasi dan jadwal diperbarui"
+      );
       refreshTimerRef.current = window.setTimeout(() => {
         setRefreshFeedback("idle");
         refreshTimerRef.current = null;
@@ -280,6 +299,24 @@ export function PopupApp() {
       );
     } finally {
       setIsRefreshing(false);
+    }
+  };
+
+  const handleRetryLocation = async () => {
+    setIsRetryingLocation(true);
+    setLoadError("");
+    try {
+      const state = await syncPopupGeolocation(false);
+      setDashboard(state);
+      if (!state.settings.location.lastError) {
+        showToast("Lokasi perangkat diperbarui");
+      }
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : "Gagal memperbarui lokasi perangkat."
+      );
+    } finally {
+      setIsRetryingLocation(false);
     }
   };
 
@@ -387,7 +424,10 @@ export function PopupApp() {
 
   const { settings, schedule, playback } = dashboard;
   const volumePercent = Math.round(settings.volume * 100);
-  const isOnline = schedule.source === "API_MYQURAN";
+  const hasGeoActive =
+    settings.location.source === "geolocation" && !settings.location.lastError;
+  const displayLocationLabel =
+    schedule.locationLabel || settings.location.displayLabel;
   const adzanPreviewSlot: AudioSlot =
     nextPrayer.prayer === "subuh" ? "adzan_subuh" : "adzan_regular";
   const isPlayingTarhiim = Boolean(
@@ -403,14 +443,51 @@ export function PopupApp() {
   const nextPrayerIndex = PRAYER_ORDER.indexOf(nextPrayer.prayer);
   const activeCount = PRAYER_ORDER.filter((p) => !settings.muteMap[p]).length;
   const nowMs = now.getTime();
-  const hadithSlot = getHadithSlotIndex(nowMs);
   const currentHadith = useMemo(
     () => selectShahihHadith(hadithDataset, nowMs),
     [hadithDataset, nowMs]
   );
+  const displayedHadith =
+    isHadithExpanded && frozenHadith ? frozenHadith : currentHadith;
+
+  useLayoutEffect(() => {
+    if (isHadithExpanded) {
+      return;
+    }
+    const el = hadithTextRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const node = hadithTextRef.current;
+      if (!node) return;
+      setIsHadithOverflowing(node.scrollHeight > node.clientHeight + 1);
+    };
+
+    const rafId = window.requestAnimationFrame(measure);
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measure);
+      observer.observe(el);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
+  }, [displayedHadith.index, displayedHadith.text, isHadithExpanded]);
+
+  const handleExpandHadith = () => {
+    setFrozenHadith(currentHadith);
+    setIsHadithExpanded(true);
+  };
+
+  const handleCollapseHadith = () => {
+    setIsHadithExpanded(false);
+    setFrozenHadith(null);
+  };
 
   const handleOpenHadithModal = async () => {
-    const snapshot = currentHadith;
+    const snapshot = displayedHadith;
     setModalHadith(snapshot);
     setCopiedHadith(false);
 
@@ -482,12 +559,10 @@ export function PopupApp() {
                   <span
                     aria-hidden="true"
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      isOnline ? "bg-accent" : "bg-gold"
+                      hasGeoActive ? "bg-accent" : "bg-gold"
                     }`}
                   />
-                  <span className="truncate">
-                    {isOnline ? "MyQuran" : "Offline Kemenag RI"}
-                  </span>
+                  <span className="truncate">Offline Kemenag RI</span>
                 </div>
               </div>
             </div>
@@ -545,7 +620,7 @@ export function PopupApp() {
           <button
             type="button"
             onClick={handleOpenOptions}
-            title="Ubah lokasi kota di Settings"
+            title="Lihat status lokasi otomatis di Settings"
             className="tadzkira-press group flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-left hover:border-accent/40 hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <div className="min-w-0">
@@ -566,7 +641,7 @@ export function PopupApp() {
                   <circle cx="8" cy="6.4" r="1.4" fill="currentColor" />
                 </svg>
                 <span className="truncate text-xs font-semibold text-text">
-                  {formatCityTitle(schedule.cityName)}
+                  {displayLocationLabel}
                 </span>
               </div>
               <p className="mt-0.5 truncate pl-5 text-[11px] text-muted">
@@ -589,6 +664,32 @@ export function PopupApp() {
             </svg>
           </button>
         </header>
+
+        {settings.location.lastError ? (
+          <div
+            role="status"
+            className="flex items-start justify-between gap-2.5 rounded-xl border border-gold/40 bg-gold-soft px-3 py-2 text-[11.5px] leading-snug text-text"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-text">
+                {settings.location.source === "cached"
+                  ? "Lokasi otomatis gagal; memakai lokasi terakhir tersimpan."
+                  : "Lokasi otomatis gagal; memakai lokasi bawaan Jakarta."}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted">
+                {settings.location.lastError}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleRetryLocation()}
+              disabled={isRetryingLocation}
+              className="tadzkira-press shrink-0 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-text hover:border-accent hover:text-accent disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {isRetryingLocation ? "Memuat..." : "Coba lagi"}
+            </button>
+          </div>
+        ) : null}
 
         {loadError ? (
           <div
@@ -667,8 +768,8 @@ export function PopupApp() {
           </div>
 
           <div
-            key={hadithSlot}
-            title={`${currentHadith.text} (${currentHadith.narrator} No. ${currentHadith.number})`}
+            key={displayedHadith.index}
+            title={`${displayedHadith.text} (${displayedHadith.narrator} No. ${displayedHadith.number})`}
             className="tadzkira-hadith-fade relative mt-3 border-t border-[var(--hero-border)] pt-2.5"
           >
             <div className="flex items-start gap-2">
@@ -686,34 +787,120 @@ export function PopupApp() {
                 <path d="M8 4.2V13.4" />
               </svg>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-3 text-[11.5px] leading-relaxed text-[var(--hero-text)]">
-                  “{currentHadith.text}”
-                </p>
+                {isHadithExpanded ? (
+                  <div className="max-h-[160px] overflow-y-auto scroll-smooth pr-1">
+                    <p className="text-[11.5px] leading-relaxed text-[var(--hero-text)]">
+                      “{displayedHadith.text}”
+                    </p>
+                  </div>
+                ) : (
+                  <p
+                    ref={hadithTextRef}
+                    className="line-clamp-3 text-[11.5px] leading-relaxed text-[var(--hero-text)]"
+                  >
+                    “{displayedHadith.text}”
+                  </p>
+                )}
+
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[var(--hero-muted)]">
                   <span className="font-semibold text-[var(--hero-bar)]">
-                    {currentHadith.narrator} · No. {currentHadith.number}
+                    {displayedHadith.narrator} · No. {displayedHadith.number}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleOpenHadithModal()}
-                    className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
-                  >
-                    <span>Tampilkan semua</span>
-                    <svg
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
-                      className="h-3 w-3 shrink-0"
-                    >
-                      <path
-                        d="M6 3.5L10.5 8L6 12.5"
-                        stroke="currentColor"
-                        strokeWidth={1.75}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {isHadithExpanded ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleCollapseHadith}
+                          aria-expanded={true}
+                          className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
+                        >
+                          <span>Tutup</span>
+                          <svg
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                            className="h-3 w-3 shrink-0 rotate-180"
+                          >
+                            <path
+                              d="M4 6L8 10L12 6"
+                              stroke="currentColor"
+                              strokeWidth={1.75}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenHadithModal()}
+                          className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
+                        >
+                          <span>Tampilkan semua</span>
+                          <svg
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                            className="h-3 w-3 shrink-0"
+                          >
+                            <path
+                              d="M6 3.5L10.5 8L6 12.5"
+                              stroke="currentColor"
+                              strokeWidth={1.75}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      </>
+                    ) : isHadithOverflowing ? (
+                      <button
+                        type="button"
+                        onClick={handleExpandHadith}
+                        aria-expanded={false}
+                        className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
+                      >
+                        <span>Selengkapnya</span>
+                        <svg
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          aria-hidden="true"
+                          className="h-3 w-3 shrink-0"
+                        >
+                          <path
+                            d="M4 6L8 10L12 6"
+                            stroke="currentColor"
+                            strokeWidth={1.75}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleOpenHadithModal()}
+                        className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
+                      >
+                        <span>Tampilkan semua</span>
+                        <svg
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          aria-hidden="true"
+                          className="h-3 w-3 shrink-0"
+                        >
+                          <path
+                            d="M6 3.5L10.5 8L6 12.5"
+                            stroke="currentColor"
+                            strokeWidth={1.75}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

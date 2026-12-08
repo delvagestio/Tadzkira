@@ -9,12 +9,14 @@ export function createInitialDashboardState(): DashboardState {
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
 
+  const settings = createDefaultSettings();
   return {
-    settings: createDefaultSettings(),
+    settings,
     schedule: {
       dateKey,
-      cityId: "1301",
-      cityName: "KOTA JAKARTA",
+      locationLabel: settings.location.displayLabel,
+      latitude: settings.location.latitude,
+      longitude: settings.location.longitude,
       hijriDate: "Memuat kalender Hijriah...",
       source: "OFFLINE_ADHAN",
       times: {

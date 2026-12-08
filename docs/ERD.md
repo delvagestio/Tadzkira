@@ -1,7 +1,7 @@
 # Entity Relationship & Storage Schema — Tadzkira
 
 **Document Control**
-- **Version:** 1.1
+- **Version:** 1.2
 - **Owner:** Delva Gestio
 - **Scope:** Part A (Phase 1 Browser-Local Storage) & Part B (Phase 2 Conceptual Relational ERD)
 - **Last Updated:** 2026-12-08
@@ -29,15 +29,14 @@ Phase 1 partitions persistence across two standard Chromium storage APIs:
 ```mermaid
 erDiagram
     USER_SETTINGS ||--o{ CUSTOM_AUDIO_FILES : "references by slot"
-    USER_SETTINGS ||--|| DAILY_PRAYER_SCHEDULE : "provides location and offsets"
+    USER_SETTINGS ||--|| DAILY_PRAYER_SCHEDULE : "provides device coordinates"
     DAILY_PRAYER_SCHEDULE ||--o{ SCHEDULED_ALARM_META : "generates daily alarms"
     SCHEDULED_ALARM_META ||--o| AUDIO_PLAYBACK_STATE : "triggers active playback"
     CUSTOM_AUDIO_FILES ||--o| AUDIO_PLAYBACK_STATE : "streams blob when custom_idb"
 
     USER_SETTINGS {
         string id PK "Always 'default' (key: tadzkira_user_settings)"
-        object location "cityId, cityName, latitude, longitude"
-        object offsetMinutes "Per-prayer calibration (-15..+15 min)"
+        object location "latitude, longitude, displayLabel, nearestCityName, distanceKm, source, updatedAt, lastError"
         object tarhiimRules "Subuh=10 locked; Dzuhur/Ashar/Maghrib=5..10; Isya=off locked"
         object muteMap "Per-prayer boolean mute status"
         number volume "Global playback gain 0.0..1.0"
@@ -47,10 +46,11 @@ erDiagram
 
     DAILY_PRAYER_SCHEDULE {
         string dateKey PK "YYYY-MM-DD (key: tadzkira_daily_schedule)"
-        string cityId "MyQuran city ID"
-        string cityName "Display city name"
+        string locationLabel "Sekitar <City> or coordinate string"
+        number latitude "Coordinates used for adhan calculation"
+        number longitude "Coordinates used for adhan calculation"
         string hijriDate "Formatted Hijri date"
-        string source "API_MYQURAN | OFFLINE_ADHAN"
+        string source "Always 'OFFLINE_ADHAN'"
         object times "subuh, dzuhur, ashar, maghrib, isya (HH:mm)"
         string fetchedAt "ISO timestamp"
     }
@@ -89,9 +89,9 @@ erDiagram
 | Entity / Key | Enforced Business Rule (`src/core/` & `src/shared/`) |
 | :--- | :--- |
 | `USER_SETTINGS.tarhiimRules` | `subuh`: permanently `enabled: true, minutesBefore: 10, locked: true`. `dzuhur`, `ashar`, `maghrib`: toggleable `enabled`, clamped `5..10` min (default `7`). `isya`: permanently `enabled: false, minutesBefore: 0, locked: true`. |
-| `USER_SETTINGS.offsetMinutes` | Integer calibration clamped to `[-15, +15]` minutes per prayer. |
+| `USER_SETTINGS.location` | Stores valid finite `latitude`/`longitude` from `navigator.geolocation` (fallback to last saved coordinates or Jakarta `-6.2088, 106.8456`), offline Haversine `nearestCityName`/`distanceKm` from 514 Indonesian regencies/cities (`displayLabel` = `Sekitar <City>` if `<= 150 km`, else coordinate string), `source` (`geolocation` \| `cached` \| `default`), `updatedAt`, and optional `lastError`. Recalculates schedule/alarms only when shift `> 5 km`. Normalization ignores legacy `cityId` and `offsetMinutes` fields during v1.2 migration. |
 | `USER_SETTINGS.audioPrefs` | Each of the 4 slots (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) selects `bundled`, `stream_https` (validated `https:` URL with automatic fallback to `bundled`), or `custom_idb`. |
-| `DAILY_PRAYER_SCHEDULE.source` | Uses `"API_MYQURAN"` when online fetch succeeds; automatically falls back to `"OFFLINE_ADHAN"` (`adhan` Kemenag RI calculation). |
+| `DAILY_PRAYER_SCHEDULE.source` | Always `"OFFLINE_ADHAN"` (`adhan` Kemenag RI calculation with `+2` min *ihtiyati* computed directly from `USER_SETTINGS.location` coordinates). |
 | `CUSTOM_AUDIO_FILES` | Accepts non-empty `.mp3`, `.ogg`, `.wav`, or `.webm` files (`MAX_CUSTOM_AUDIO_BYTES = 15 MB`) stored in `IndexedDB` (`tadzkira-audio-db` / `custom_audio_files`). |
 
 ---

@@ -4,7 +4,7 @@
 
 ## 1. Project Summary & Tech Stack
 - **Application:** Tadzkira — personal worship reminder ecosystem. **Phase 1** focuses on a Chrome & Edge browser extension (daily prayer schedules, Sholawat Tarhiim, Adzan); **Phase 2** focuses on an Android mobile `.apk` (Al-Qur'an Tajweed, daily *Doa*, Amaliah TQN PP Suryalaya, Maulid Nabi S.A.W., and Sholat Sunnah guided by *Abah Anom*).
-- **Phase 1 Stack (`apps/browser-extension/`):** TypeScript, React, Tailwind CSS v4, Vite (Manifest V3 multi-entry build), `adhan` (offline Kemenag RI calculation fallback), `chrome.alarms`, `chrome.offscreen`, `chrome.storage.local`, `IndexedDB`, Vitest, ESLint.
+- **Phase 1 Stack (`apps/browser-extension/`):** TypeScript, React, Tailwind CSS v4, Vite (Manifest V3 multi-entry build), `adhan` (100% offline Kemenag RI prayer calculation from device coordinates), `navigator.geolocation`, `chrome.alarms`, `chrome.offscreen`, `chrome.storage.local`, `IndexedDB`, Vitest, ESLint.
 
 ## 2. Build, Test & Lint Commands
 Run the following commands inside `apps/browser-extension/`:
@@ -26,13 +26,13 @@ npm run build
 ## 3. Architecture & Manifest V3 Conventions
 - **Stateless Service Worker:** Never store mutable state in global variables inside `src/background/`; persist and read all schedules, settings, and playback states via `chrome.storage.local`.
 - **Scheduling:** Always use `chrome.alarms` (never `setTimeout` or `setInterval`).
-- **Background Audio:** Play all audio inside `chrome.offscreen` (`src/offscreen/`), communicating with the Service Worker through `chrome.runtime.sendMessage` using `async/await` (avoid `.then()` chains).
+- **Background Audio & Geolocation:** Execute all audio playback and periodic geolocation updates (every 60 minutes) inside a single `chrome.offscreen` document (`src/offscreen/`) using combined `AUDIO_PLAYBACK` and `GEOLOCATION` reasons so location refreshes never interrupt active playback; recalculate schedules and alarms only when coordinates shift by `> 5 km`, communicating with the Service Worker through `chrome.runtime.sendMessage` using `async/await` (avoid `.then()` chains).
 - **Deterministic Tarhiim, Adzan & Doa Rules:**
   - **Subuh:** Sholawat Tarhiim locked at `10` minutes before Adzan, followed by dedicated *Adzan Subuh* (*Assholatu khoirum minannaum*), then automatic playback of *Doa Setelah Adzan*.
   - **Dzuhur, Ashar, Maghrib:** Sholawat Tarhiim configurable `5–10` minutes before Adzan, followed by *Adzan Reguler*, then automatic playback of *Doa Setelah Adzan*.
   - **Isya:** No Sholawat Tarhiim, directly *Adzan Reguler*, then automatic playback of *Doa Setelah Adzan*.
-- **Minimalist Phase 1 UI:** Popup displays 5 daily prayer times, live countdown + prayer cycle progress rail, quick audio controls, 1-tap mute, and *Doa Setelah Adzan*. Zero desktop notifications (`chrome.notifications`) and zero numeric toolbar badges (`chrome.action.setBadgeText`).
-- **Minimal Permissions:** Restrict manifest permissions strictly to `alarms`, `storage`, `offscreen`, and `host_permissions` scoped only to the official prayer schedule API domain (`https://api.myquran.com/*`).
+- **Minimalist Phase 1 UI:** Popup displays automatic device location (nearest regency/city label matched offline from a local 514 Indonesian regency/city dataset, with fallback to last saved coordinates or Jakarta plus a warning banner and **Coba lagi** button), 5 daily prayer times, live countdown + prayer cycle progress rail, rotating 5-minute Shahih Hadith card with inline **Selengkapnya** expansion for hadiths exceeding `3` lines (max height `160px` smooth scroll, pauses 5-minute rotation while open, reveals **Tutup** + **Tampilkan semua** modal with LPMQ Arabic, Latin, and full Indonesian text; short hadiths show **Tampilkan semua** directly), quick audio controls, 1-tap mute, and *Doa Setelah Adzan*. Zero desktop notifications (`chrome.notifications`) and zero numeric toolbar badges (`chrome.action.setBadgeText`).
+- **Minimal Permissions:** Restrict manifest permissions strictly to `alarms`, `storage`, `offscreen`, and `geolocation` with zero `host_permissions` (MyQuran API removed).
 
 ## 4. Guardrails ("Do Not Do This")
 - **Absolute TQN PP Suryalaya Source Authority:** For all *Amaliah TQN PP Suryalaya* and *Abah Anom* materials (Phase 2), source **ONLY** from official **Pondok Pesantren Suryalaya** references. Do not mix external or unverified sources.
@@ -57,5 +57,6 @@ Load these skills on demand according to the active task:
 - `chrome-extensions` — When editing `manifest.json`, Service Worker, Offscreen Document, and MV3 messaging.
 - `frontend-tailwind` — When building or styling `src/popup/` and `src/options/`.
 - `clean-code` & `security-basics` — When writing `src/core/` logic, validating HTTPS stream URLs, and managing local persistence.
-- `unit-testing` — When writing deterministic unit tests for hybrid schedules and Tarhiim rules.
+- `unit-testing` — When writing deterministic unit tests for offline schedules, geolocation distance/label matching, Hadith extraction, and Tarhiim rules.
 - `local-prd-kanban` — When breaking down `docs/PRD.md` into `.kanban/` boards before implementation.
+- `bikinpakeai`, `bikinpakeai-workflow`, `bikinpakeai-kanban`, `bikinpakeai-automation` — When syncing project context and executing Kanban tasks via BikinPakeAI CLI.

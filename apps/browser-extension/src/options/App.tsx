@@ -1,36 +1,35 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   deleteCustomAudioFile,
   saveCustomAudioFile,
   validateHttpsAudioUrl,
 } from "../core/audioStorage";
+import { requestBrowserGeolocation } from "../core/location";
 import {
   AUDIO_SLOT_LABELS,
-  MAX_OFFSET_MINUTES,
   MAX_TARHIIM_FLEX_MINUTES,
-  MIN_OFFSET_MINUTES,
   MIN_TARHIIM_FLEX_MINUTES,
   PRAYER_LABELS,
   PRAYER_ORDER,
-  PRESET_INDONESIA_CITIES,
   STORAGE_KEYS,
   createDefaultSettings,
 } from "../shared/constants";
-import { RefreshSyncIcon, SettingsGearIcon } from "../shared/ActionIcons";
+import { RefreshSyncIcon } from "../shared/ActionIcons";
+import { TadzkiraLogo } from "../shared/TadzkiraLogo";
 import {
   getDashboardState,
   playTestAudio,
   refreshPrayerSchedule,
   saveExtensionSettings,
-  searchCities,
   setExtensionVolume,
   stopExtensionAudio,
+  syncDeviceLocation,
 } from "../shared/runtimeClient";
 import type {
   AudioPlaybackState,
   AudioSlot,
   AudioSourceType,
-  CitySearchResult,
+  LocationSource,
   PrayerName,
   UserSettings,
 } from "../shared/types";
@@ -49,33 +48,48 @@ const AUDIO_SLOT_SUBTITLES: Record<AudioSlot, string> = {
   doa_adzan: "Diputar otomatis setelah setiap Adzan selesai",
 };
 
+const LOCATION_SOURCE_LABELS: Record<LocationSource, string> = {
+  geolocation: "Lokasi perangkat aktif",
+  cached: "Koordinat terakhir tersimpan",
+  default: "Lokasi bawaan Jakarta",
+};
+
 function clamp(val: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, val));
 }
 
-function formatCityTitle(name: string): string {
-  return name
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+function formatUpdatedTime(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) {
+    return "-";
+  }
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(parsed);
 }
 
 export function OptionsApp() {
+  const formId = useId();
+  const baseId = useId();
+  const volumeInputId = `${baseId}-volume`;
+
   const [settings, setSettings] = useState<UserSettings>(() => createDefaultSettings());
-  const [cityQuery, setCityQuery] = useState<string>("");
-  const [cityResults, setCityResults] = useState<CitySearchResult[]>(() => [
-    ...PRESET_INDONESIA_CITIES,
-  ]);
-  const [isSearchingCity, setIsSearchingCity] = useState<boolean>(false);
+  const [isRefreshingLocation, setIsRefreshingLocation] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isDirty, setIsDirty] = useState<boolean>(false);
+  const isDirtyRef = useRef<boolean>(false);
+  const lastNonZeroVolumeRef = useRef<number>(0.8);
+  const urlInputRefs = useRef<Partial<Record<AudioSlot, HTMLInputElement | null>>>({});
   const [playback, setPlayback] = useState<AudioPlaybackState | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [slotErrors, setSlotErrors] = useState<Partial<Record<AudioSlot, string>>>({});
+
+  useEffect(() => {
+    isDirtyRef.current = isDirty;
+  }, [isDirty]);
 
   useEffect(() => {
     let mounted = true;
@@ -85,6 +99,9 @@ export function OptionsApp() {
         if (mounted) {
           setSettings(state.settings);
           setPlayback(state.playback);
+          if (state.settings.volume > 0) {
+            lastNonZeroVolumeRef.current = state.settings.volume;
+          }
           setIsDirty(false);
         }
       } catch (err) {
@@ -105,6 +122,20 @@ export function OptionsApp() {
       if (areaName !== "local") return;
       if (changes[STORAGE_KEYS.PLAYBACK]?.newValue) {
         setPlayback(changes[STORAGE_KEYS.PLAYBACK].newValue as AudioPlaybackState);
+      }
+      if (changes[STORAGE_KEYS.SETTINGS]?.newValue) {
+        const nextStored = changes[STORAGE_KEYS.SETTINGS].newValue as UserSettings;
+        if (nextStored.volume > 0) {
+          lastNonZeroVolumeRef.current = nextStored.volume;
+        }
+        if (!isDirtyRef.current) {
+          setSettings(nextStored);
+        } else {
+          setSettings((prev) => ({
+            ...prev,
+            location: nextStored.location,
+          }));
+        }
       }
     };
     if (hasStorageEvents) {
@@ -145,9 +176,7 @@ export function OptionsApp() {
         setSettings(state.settings);
       }
       setPlayback(state.playback);
-      setStatusMessage(
-        `Jadwal sholat disegarkan (${state.schedule.source === "API_MYQURAN" ? "Online MyQuran" : "Cadangan Offline Kemenag RI"}).`
-      );
+      setStatusMessage("Jadwal sholat disegarkan menggunakan kalkulasi Offline Kemenag RI.");
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Gagal menyegarkan jadwal sholat."
@@ -157,49 +186,39 @@ export function OptionsApp() {
     }
   };
 
-  const handleCitySearch = async () => {
+  const handleRefreshLocation = async () => {
     setErrorMessage("");
-    setIsSearchingCity(true);
+    setStatusMessage("");
+    setIsRefreshingLocation(true);
     try {
-      const results = await searchCities(cityQuery);
-      setCityResults(results);
-      if (results.length === 0) {
-        setStatusMessage("Kota tidak ditemukan. Silakan coba kata kunci lain.");
+      let state;
+      try {
+        const coords = await requestBrowserGeolocation();
+        state = await syncDeviceLocation({ forceRecalculate: true, coords });
+      } catch (geoErr) {
+        const geoMessage =
+          geoErr instanceof Error ? geoErr.message : "Gagal membaca lokasi perangkat.";
+        state = await syncDeviceLocation({ forceRecalculate: false, error: geoMessage });
+      }
+      setSettings((prev) => ({
+        ...prev,
+        location: state.settings.location,
+      }));
+      setPlayback(state.playback);
+      if (state.settings.location.lastError) {
+        setErrorMessage(state.settings.location.lastError);
+      } else {
+        setStatusMessage(
+          `Lokasi perangkat diperbarui: ${state.settings.location.displayLabel}.`
+        );
       }
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Gagal mencari kota.");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Gagal memperbarui lokasi perangkat."
+      );
     } finally {
-      setIsSearchingCity(false);
+      setIsRefreshingLocation(false);
     }
-  };
-
-  const handleSelectCity = (city: CitySearchResult) => {
-    setSettings((prev) => ({
-      ...prev,
-      location: {
-        cityId: city.id,
-        cityName: city.name,
-        latitude: city.latitude ?? prev.location.latitude,
-        longitude: city.longitude ?? prev.location.longitude,
-      },
-    }));
-    setIsDirty(true);
-    setErrorMessage("");
-    setStatusMessage(
-      `Kota dipilih: ${formatCityTitle(city.name)}. Klik Simpan pengaturan untuk menerapkan.`
-    );
-  };
-
-  const handleOffsetChange = (prayer: PrayerName, rawValue: number) => {
-    const safeVal = clamp(Math.round(rawValue || 0), MIN_OFFSET_MINUTES, MAX_OFFSET_MINUTES);
-    setSettings((prev) => ({
-      ...prev,
-      offsetMinutes: {
-        ...prev.offsetMinutes,
-        [prayer]: safeVal,
-      },
-    }));
-    setIsDirty(true);
   };
 
   const handleTarhiimToggle = (prayer: PrayerName, enabled: boolean) => {
@@ -278,6 +297,19 @@ export function OptionsApp() {
     setIsDirty(true);
   };
 
+  const handleStreamUrlBlur = (slot: AudioSlot) => {
+    const pref = settings.audioPrefs[slot];
+    if (pref.sourceType !== "stream_https" || !pref.streamUrl.trim()) {
+      return;
+    }
+    const check = validateHttpsAudioUrl(pref.streamUrl);
+    if (!check.valid) {
+      setSlotErrors((prev) => ({ ...prev, [slot]: check.reason }));
+    } else {
+      clearSlotError(slot);
+    }
+  };
+
   const handleFileUpload = async (
     slot: AudioSlot,
     event: ChangeEvent<HTMLInputElement>
@@ -342,6 +374,9 @@ export function OptionsApp() {
   };
 
   const handleVolumeChange = async (nextVolume: number) => {
+    if (nextVolume > 0) {
+      lastNonZeroVolumeRef.current = nextVolume;
+    }
     setSettings((prev) => ({ ...prev, volume: nextVolume }));
     try {
       const updated = await setExtensionVolume(nextVolume);
@@ -349,6 +384,15 @@ export function OptionsApp() {
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Gagal mengubah volume.");
     }
+  };
+
+  const handleToggleSpeakerMute = async () => {
+    const isCurrentlyMuted = settings.volume <= 0;
+    const targetVolume = isCurrentlyMuted
+      ? Math.max(0.2, lastNonZeroVolumeRef.current || 0.8)
+      : 0;
+    await handleVolumeChange(targetVolume);
+    setStatusMessage(isCurrentlyMuted ? "Volume audio dipulihkan." : "Volume audio dibisukan.");
   };
 
   const handleTestPlayback = async (slot: AudioSlot) => {
@@ -367,6 +411,7 @@ export function OptionsApp() {
         if (!check.valid) {
           setSlotErrors((prev) => ({ ...prev, [slot]: check.reason }));
           setErrorMessage(`${AUDIO_SLOT_LABELS[slot]}: ${check.reason}`);
+          urlInputRefs.current[slot]?.focus();
           return;
         }
       }
@@ -404,6 +449,7 @@ export function OptionsApp() {
       setErrorMessage(
         `${AUDIO_SLOT_LABELS[firstInvalidSlot]}: ${nextSlotErrors[firstInvalidSlot]}`
       );
+      urlInputRefs.current[firstInvalidSlot]?.focus();
       return;
     }
 
@@ -414,7 +460,7 @@ export function OptionsApp() {
       setSettings(state.settings);
       setIsDirty(false);
       setStatusMessage(
-        `Pengaturan tersimpan dan ${state.alarms.length} alarm hari ini disinkronkan (${state.schedule.source === "API_MYQURAN" ? "Online MyQuran" : "Cadangan Offline Kemenag RI"}).`
+        `Pengaturan tersimpan dan ${state.alarms.length} alarm hari ini disinkronkan (Offline Kemenag RI).`
       );
     } catch (err) {
       setErrorMessage(
@@ -425,66 +471,67 @@ export function OptionsApp() {
     }
   };
 
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void handleSave();
+  };
+
   const volumePercent = Math.round(settings.volume * 100);
+  const hasGeoActive =
+    settings.location.source === "geolocation" && !settings.location.lastError;
 
   return (
     <main className="min-h-screen bg-bg text-text">
-      <header className="sticky top-0 z-10 border-b border-border bg-bg">
-        <div className="mx-auto flex w-full max-w-[960px] flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <img
-              src="/icons/icon-16.svg"
-              alt=""
-              aria-hidden="true"
-              className="h-9 w-9 shrink-0 rounded-xl"
-            />
+      <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur-xs">
+        <div className="mx-auto flex w-full max-w-[880px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 md:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <TadzkiraLogo className="h-9 w-9 rounded-[10px]" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                  <SettingsGearIcon className="h-4 w-4" />
-                </span>
-                <h1 className="text-xl font-bold tracking-tight text-text">
+                <h1
+                  id="options-page-title"
+                  className="text-[17px] font-bold leading-tight tracking-tight text-text"
+                >
                   Pengaturan Tadzkira
                 </h1>
                 {isDirty ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold">
                     <span
                       aria-hidden="true"
-                      className="h-2 w-2 shrink-0 rounded-full bg-gold"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold"
                     />
                     <span>Belum disimpan</span>
                   </span>
                 ) : null}
               </div>
-              <p className="mt-0.5 truncate text-xs font-medium text-muted">
-                <span>{formatCityTitle(settings.location.cityName)} · Volume </span>
+              <p className="mt-0.5 truncate text-[11.5px] font-medium text-muted">
+                <span>{settings.location.displayLabel} · Volume </span>
                 <span className="font-mono tabular-nums">{volumePercent}%</span>
-                <span> · {activeTarhiimCount} waktu Tarhiim aktif</span>
+                <span> · {activeTarhiimCount} Tarhiim aktif</span>
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => void handleRefreshSchedule()}
               disabled={isRefreshing}
               aria-busy={isRefreshing}
-              title="Refresh jadwal sholat"
-              className="tadzkira-press group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-text hover:border-accent/45 hover:bg-accent-soft/70 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
+              className="tadzkira-press tadzkira-control group inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-text hover:border-accent/45 hover:bg-accent-soft/70 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
             >
               <RefreshSyncIcon
-                className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                   isRefreshing ? "animate-spin" : "group-hover:rotate-45"
                 }`}
               />
-              <span>{isRefreshing ? "Menyegarkan..." : "Refresh"}</span>
+              <span>{isRefreshing ? "Menyegarkan..." : "Refresh jadwal"}</span>
             </button>
             <button
-              type="button"
-              onClick={() => void handleSave()}
+              type="submit"
+              form={formId}
               disabled={isSaving || !isDirty}
-              className="tadzkira-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-accent bg-accent px-4 text-xs font-semibold text-accent-contrast hover:border-accent-hover hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
+              className="tadzkira-press tadzkira-control inline-flex items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3.5 text-xs font-semibold text-accent-contrast hover:border-accent-hover hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
             >
               <span>
                 {isSaving
@@ -498,11 +545,18 @@ export function OptionsApp() {
         </div>
       </header>
 
-      <div className="tadzkira-enter mx-auto flex w-full max-w-[960px] flex-col gap-6 px-4 py-5 md:px-6">
+      <form
+        id={formId}
+        aria-labelledby="options-page-title"
+        onSubmit={handleFormSubmit}
+        noValidate
+        className="tadzkira-enter mx-auto flex w-full max-w-[880px] flex-col gap-3.5 px-4 py-4 md:px-5"
+      >
         {statusMessage ? (
           <div
             role="status"
-            className="rounded-xl border border-accent bg-accent-soft px-4 py-3 text-sm font-medium text-accent"
+            aria-live="polite"
+            className="rounded-xl border border-accent/45 bg-accent-soft px-3.5 py-2 text-xs font-medium text-accent"
           >
             {statusMessage}
           </div>
@@ -511,7 +565,7 @@ export function OptionsApp() {
         {errorMessage ? (
           <div
             role="alert"
-            className="rounded-xl border border-danger bg-danger-soft px-4 py-3 text-sm font-medium text-danger"
+            className="rounded-xl border border-danger bg-danger-soft px-3.5 py-2 text-xs font-medium text-danger"
           >
             {errorMessage}
           </div>
@@ -519,144 +573,110 @@ export function OptionsApp() {
 
         <section
           aria-labelledby="options-location-title"
-          className="tadzkira-focus-scroll rounded-[20px] border border-border bg-surface p-4 shadow-xs md:p-6"
+          className="tadzkira-focus-scroll rounded-2xl border border-border bg-surface p-3.5 shadow-xs md:p-4"
         >
-          <h2
-            id="options-location-title"
-            className="text-lg font-bold tracking-tight text-text"
-          >
-            Lokasi dan Koordinat Cadangan Offline
-          </h2>
-          <p className="mt-1 text-xs text-muted">
-            <span>Kota aktif: </span>
-            <span className="font-semibold text-text">
-              {formatCityTitle(settings.location.cityName)}
-            </span>
-            <span> · ID </span>
-            <span className="font-mono tabular-nums">{settings.location.cityId}</span>
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="min-w-0 flex-1 basis-[260px]">
+              <h2
+                id="options-location-title"
+                className="text-[15px] font-bold tracking-tight text-text"
+              >
+                Lokasi Perangkat Otomatis
+              </h2>
+              <p className="mt-0.5 max-w-[65ch] text-[11.5px] leading-snug text-muted">
+                Offline Kemenag RI · sinkron otomatis tiap 60 menit saat berpindah lebih dari 5 km.
+              </p>
+            </div>
 
-          <div className="mt-4 flex flex-col gap-2 md:flex-row md:items-center">
-            <label htmlFor="city-search-input" className="sr-only">
-              Cari nama kota atau kabupaten
-            </label>
-            <input
-              id="city-search-input"
-              type="text"
-              value={cityQuery}
-              onChange={(e) => setCityQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  void handleCitySearch();
-                }
-              }}
-              placeholder="Cari nama kota atau kabupaten (mis. Bandung, Tasikmalaya)"
-              className="tadzkira-focus-scroll min-h-11 w-full min-w-0 flex-1 rounded-lg border border-border bg-bg px-3 py-2 text-base text-text focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-            />
             <button
               type="button"
-              onClick={() => void handleCitySearch()}
-              disabled={isSearchingCity}
-              className="tadzkira-press inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-text hover:border-border-strong hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
+              onClick={() => void handleRefreshLocation()}
+              disabled={isRefreshingLocation}
+              aria-busy={isRefreshingLocation}
+              className="tadzkira-press tadzkira-control inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent/35 bg-accent-soft px-3 text-xs font-semibold text-accent hover:border-accent hover:bg-accent hover:text-accent-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
             >
-              {isSearchingCity ? "Mencari..." : "Cari kota"}
+              <RefreshSyncIcon
+                className={`h-3.5 w-3.5 shrink-0 ${isRefreshingLocation ? "animate-spin" : ""}`}
+              />
+              <span>{isRefreshingLocation ? "Memperbarui..." : "Perbarui lokasi"}</span>
             </button>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {cityResults.map((city) => {
-              const selected = settings.location.cityId === city.id;
-              return (
-                <button
-                  key={city.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => handleSelectCity(city)}
-                  className={`tadzkira-focus-scroll inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-none active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    selected
-                      ? "border-accent bg-accent text-accent-contrast"
-                      : "border-border bg-bg text-text hover:border-border-strong hover:bg-surface-muted"
+          <div className="mt-3 grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-bg sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="px-3 py-2">
+              <p className="text-[11px] font-medium text-muted">Wilayah tampilan</p>
+              <p className="mt-0.5 truncate text-[13px] font-bold text-text">
+                {settings.location.displayLabel}
+              </p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-accent">
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                    hasGeoActive ? "bg-accent" : "bg-gold"
                   }`}
-                >
-                  {selected ? (
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 shrink-0"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  ) : null}
-                  <span>{formatCityTitle(city.name)}</span>
-                </button>
-              );
-            })}
+                />
+                <span className="truncate">{LOCATION_SOURCE_LABELS[settings.location.source]}</span>
+              </p>
+            </div>
+
+            <div className="px-3 py-2">
+              <p className="text-[11px] font-medium text-muted">Koordinat aktif</p>
+              <p className="mt-0.5 font-mono text-[13px] font-semibold text-text tabular-nums">
+                {settings.location.latitude.toFixed(4)}, {settings.location.longitude.toFixed(4)}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted tabular-nums">
+                ±{settings.location.distanceKm.toFixed(1)} km dari pusat kota terdekat
+              </p>
+            </div>
+
+            <div className="px-3 py-2">
+              <p className="text-[11px] font-medium text-muted">Pembaruan terakhir</p>
+              <p className="mt-0.5 text-[13px] font-semibold text-text tabular-nums">
+                {formatUpdatedTime(settings.location.updatedAt)}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted">Kalkulasi adhan Kemenag RI</p>
+            </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-4 md:grid-cols-2">
-            <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-              <span>Lintang (Latitude) untuk cadangan offline</span>
-              <input
-                type="number"
-                step="0.0001"
-                value={settings.location.latitude}
-                onChange={(e) => {
-                  setSettings((prev) => ({
-                    ...prev,
-                    location: { ...prev.location, latitude: Number(e.target.value) },
-                  }));
-                  setIsDirty(true);
-                }}
-                className="tadzkira-focus-scroll min-h-11 w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-base text-text tabular-nums focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-              />
-            </label>
-
-            <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-              <span>Bujur (Longitude) untuk cadangan offline</span>
-              <input
-                type="number"
-                step="0.0001"
-                value={settings.location.longitude}
-                onChange={(e) => {
-                  setSettings((prev) => ({
-                    ...prev,
-                    location: { ...prev.location, longitude: Number(e.target.value) },
-                  }));
-                  setIsDirty(true);
-                }}
-                className="tadzkira-focus-scroll min-h-11 w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-base text-text tabular-nums focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-              />
-            </label>
-          </div>
+          {settings.location.lastError ? (
+            <div
+              role="status"
+              className="mt-2.5 rounded-lg border border-gold/40 bg-gold-soft px-3 py-2 text-[11.5px] text-text"
+            >
+              <span className="font-semibold">Peringatan lokasi: </span>
+              <span>{settings.location.lastError}</span>
+            </div>
+          ) : null}
         </section>
 
         <section
           aria-labelledby="options-tarhiim-title"
-          className="tadzkira-focus-scroll rounded-[20px] border border-border bg-surface p-4 shadow-xs md:p-6"
+          className="tadzkira-focus-scroll rounded-2xl border border-border bg-surface p-3.5 shadow-xs md:p-4"
         >
-          <h2
-            id="options-tarhiim-title"
-            className="text-lg font-bold tracking-tight text-text"
-          >
-            Aturan Sholawat Tarhiim dan Koreksi Waktu
-          </h2>
-          <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-muted">
-            Subuh terkunci 10 menit sebelum Adzan Subuh khusus. Dzuhur, Ashar, dan Maghrib fleksibel 5 sampai 10 menit. Isya tanpa Tarhiim, dan Doa Setelah Adzan diputar otomatis setelah Adzan selesai.
-          </p>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2
+                id="options-tarhiim-title"
+                className="text-[15px] font-bold tracking-tight text-text"
+              >
+                Aturan Sholawat Tarhiim
+              </h2>
+              <p className="mt-0.5 max-w-[65ch] text-[11.5px] leading-snug text-muted">
+                Subuh terkunci 10 menit sebelum Adzan Subuh; Dzuhur, Ashar, dan Maghrib fleksibel 5 sampai 10 menit; Doa otomatis setelah Adzan selesai.
+              </p>
+            </div>
+            <span className="text-[11px] font-semibold text-muted tabular-nums">
+              {activeTarhiimCount} Tarhiim aktif
+            </span>
+          </div>
 
-          <div className="mt-4 border-t border-border">
+          <div className="mt-3 border-t border-border">
             <div
               aria-hidden="true"
-              className="hidden border-b border-border pb-2 pt-3 text-xs font-semibold text-muted lg:grid lg:grid-cols-[1.15fr_2fr_1.1fr_0.75fr] lg:gap-4"
+              className="hidden border-b border-border py-1.5 text-[11px] font-semibold text-muted sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)_auto] sm:gap-3"
             >
               <span>Waktu Sholat</span>
               <span>Sholawat Tarhiim</span>
-              <span>Koreksi Jadwal</span>
               <span>Audio</span>
             </div>
 
@@ -665,19 +685,25 @@ export function OptionsApp() {
                 const rule = settings.tarhiimRules[prayer];
                 const isSubuh = prayer === "subuh";
                 const isIsya = prayer === "isya";
+                const isMuted = settings.muteMap[prayer];
+                const enableId = `${baseId}-tarhiim-${prayer}`;
+                const minutesId = `${baseId}-minutes-${prayer}`;
+                const muteId = `${baseId}-mute-${prayer}`;
 
                 return (
                   <div
                     key={prayer}
-                    className="grid grid-cols-1 items-center gap-3 py-3 lg:grid-cols-[1.15fr_2fr_1.1fr_0.75fr] lg:gap-4"
+                    className={`grid grid-cols-1 items-center gap-2 py-2 transition-colors sm:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)_auto] sm:gap-3 ${
+                      isMuted ? "opacity-75" : "hover:bg-surface-elevated/70"
+                    }`}
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-text">
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <span className="text-[13.5px] font-bold text-text">
                         {PRAYER_LABELS[prayer]}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted">
-                        {isSubuh ? "Adzan Subuh Khusus" : "Adzan Reguler"}
-                      </p>
+                      </span>
+                      <span className="truncate text-[11px] text-muted">
+                        {isSubuh ? "Adzan Subuh" : "Adzan Reguler"}
+                      </span>
                     </div>
 
                     <div className="min-w-0">
@@ -704,55 +730,57 @@ export function OptionsApp() {
                           <span>Tanpa Sholawat Tarhiim</span>
                         </span>
                       ) : (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-text">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <label
+                            htmlFor={enableId}
+                            className="tadzkira-control-sm inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-text"
+                          >
                             <input
+                              id={enableId}
                               type="checkbox"
                               checked={rule.enabled}
                               onChange={(e) => handleTarhiimToggle(prayer, e.target.checked)}
-                              className="tadzkira-focus-scroll h-5 w-5 shrink-0 cursor-pointer accent-accent"
+                              className="tadzkira-focus-scroll h-4 w-4 shrink-0 cursor-pointer accent-accent"
                             />
                             <span>Aktifkan</span>
                           </label>
                           {rule.enabled ? (
-                            <select
-                              value={rule.minutesBefore}
-                              onChange={(e) =>
-                                handleTarhiimMinutes(prayer, Number(e.target.value))
-                              }
-                              aria-label={`Jeda Tarhiim ${PRAYER_LABELS[prayer]}`}
-                              className="tadzkira-focus-scroll min-h-11 w-auto min-w-[124px] rounded-lg border border-border bg-bg px-3 py-2 text-base text-text focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-                            >
-                              {[5, 6, 7, 8, 9, 10].map((m) => (
-                                <option key={m} value={m}>
-                                  {m} menit
-                                </option>
-                              ))}
-                            </select>
+                            <>
+                              <label htmlFor={minutesId} className="sr-only">
+                                Jeda Tarhiim {PRAYER_LABELS[prayer]}
+                              </label>
+                              <select
+                                id={minutesId}
+                                value={rule.minutesBefore}
+                                onChange={(e) =>
+                                  handleTarhiimMinutes(prayer, Number(e.target.value))
+                                }
+                                className="tadzkira-focus-scroll tadzkira-control-sm tadzkira-field w-auto min-w-[108px] rounded-md border border-border bg-bg px-2.5 py-1 text-xs font-semibold text-text tabular-nums focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                              >
+                                {[5, 6, 7, 8, 9, 10].map((m) => (
+                                  <option key={m} value={m}>
+                                    {m} menit
+                                  </option>
+                                ))}
+                              </select>
+                            </>
                           ) : null}
                         </div>
                       )}
                     </div>
 
-                    <label className="flex items-center gap-2 text-xs font-medium text-muted">
-                      <span>Koreksi</span>
+                    <label
+                      htmlFor={muteId}
+                      className={`tadzkira-control-sm inline-flex cursor-pointer items-center gap-2 text-xs font-medium ${
+                        isMuted ? "text-danger" : "text-text"
+                      }`}
+                    >
                       <input
-                        type="number"
-                        min={MIN_OFFSET_MINUTES}
-                        max={MAX_OFFSET_MINUTES}
-                        value={settings.offsetMinutes[prayer]}
-                        onChange={(e) => handleOffsetChange(prayer, Number(e.target.value))}
-                        className="tadzkira-focus-scroll min-h-11 w-20 rounded-lg border border-border bg-bg px-2 py-2 text-center font-mono text-base text-text tabular-nums focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-                      />
-                      <span>mnt</span>
-                    </label>
-
-                    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-text">
-                      <input
+                        id={muteId}
                         type="checkbox"
-                        checked={settings.muteMap[prayer]}
+                        checked={isMuted}
                         onChange={(e) => handleMuteToggle(prayer, e.target.checked)}
-                        className="tadzkira-focus-scroll h-5 w-5 shrink-0 cursor-pointer accent-accent"
+                        className="tadzkira-focus-scroll h-4 w-4 shrink-0 cursor-pointer accent-accent"
                       />
                       <span>Bisukan</span>
                     </label>
@@ -765,79 +793,157 @@ export function OptionsApp() {
 
         <section
           aria-labelledby="options-audio-title"
-          className="tadzkira-focus-scroll"
+          className="tadzkira-focus-scroll rounded-2xl border border-border bg-surface p-3.5 shadow-xs md:p-4"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0 flex-1 basis-[280px]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 basis-[250px]">
               <h2
                 id="options-audio-title"
-                className="text-lg font-bold tracking-tight text-text"
+                className="text-[15px] font-bold tracking-tight text-text"
               >
-                Sumber Audio Hibrida dan Volume Global
+                Sumber Audio & Volume Global
               </h2>
-              <p className="mt-1 max-w-[65ch] text-xs leading-relaxed text-muted">
-                Pilih audio bawaan offline, URL streaming HTTPS, atau unggah file audio pribadi maksimal 15 MB.
+              <p className="mt-0.5 max-w-[65ch] text-[11.5px] leading-snug text-muted">
+                Audio bawaan offline, URL streaming HTTPS, atau file pribadi maksimal 15 MB.
               </p>
             </div>
 
-            <label className="flex min-h-11 min-w-0 items-center gap-3 text-xs font-semibold text-muted">
-              <span>Volume</span>
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleToggleSpeakerMute()}
+                aria-label={
+                  volumePercent === 0 ? "Pulihkan volume audio" : "Bisukan volume audio"
+                }
+                aria-pressed={volumePercent === 0}
+                title={volumePercent === 0 ? "Pulihkan volume" : "Bisukan cepat"}
+                className="tadzkira-press tadzkira-control-sm inline-flex w-8 shrink-0 items-center justify-center rounded-md border border-border bg-bg text-muted hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {volumePercent === 0 ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-danger"
+                  >
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <line x1="22" x2="16" y1="9" y2="15" />
+                    <line x1="16" x2="22" y1="9" y2="15" />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5"
+                  >
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  </svg>
+                )}
+              </button>
+              <label htmlFor={volumeInputId} className="sr-only">
+                Volume global audio
+              </label>
               <input
+                id={volumeInputId}
                 type="range"
                 min={0}
                 max={100}
                 value={volumePercent}
                 onChange={(e) => void handleVolumeChange(Number(e.target.value) / 100)}
-                aria-label="Volume global audio"
-                className="tadzkira-focus-scroll h-6 w-36 flex-1 cursor-pointer accent-accent"
+                style={{
+                  background: `linear-gradient(to right, var(--accent) ${volumePercent}%, var(--surface-muted) ${volumePercent}%)`,
+                }}
+                className="tadzkira-slider tadzkira-focus-scroll w-32 sm:w-36"
               />
-              <span className="w-10 text-right font-mono text-xs font-semibold text-text tabular-nums">
+              <span className="w-9 text-right font-mono text-xs font-semibold text-text tabular-nums">
                 {volumePercent}%
               </span>
-            </label>
+            </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {AUDIO_SLOTS.map((slot) => {
               const pref = settings.audioPrefs[slot];
               const isPlayingThis = Boolean(
                 playback?.isPlaying && playback.trackSlot === slot
               );
               const slotError = slotErrors[slot] || "";
+              const urlId = `${baseId}-url-${slot}`;
+              const urlErrorId = `${baseId}-url-error-${slot}`;
+              const uploadId = `${baseId}-upload-${slot}`;
 
               return (
                 <article
                   key={slot}
-                  className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-xs"
+                  className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-bg/65 p-3"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1 basis-[180px]">
-                      <h3 className="text-sm font-bold text-text">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[13px] font-bold leading-snug text-text">
                         {AUDIO_SLOT_LABELS[slot]}
                       </h3>
-                      <p className="mt-0.5 text-xs text-muted">
+                      <p className="mt-0.5 text-[11px] leading-snug text-muted">
                         {AUDIO_SLOT_SUBTITLES[slot]}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void handleTestPlayback(slot)}
-                      className={`tadzkira-press inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border px-3 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      aria-pressed={isPlayingThis}
+                      aria-label={
+                        isPlayingThis
+                          ? `Hentikan uji ${AUDIO_SLOT_LABELS[slot]}`
+                          : `Uji putar ${AUDIO_SLOT_LABELS[slot]}`
+                      }
+                      className={`tadzkira-press tadzkira-control-sm inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${
                         isPlayingThis
                           ? "border-danger bg-danger text-danger-contrast hover:opacity-90 focus-visible:outline-danger"
-                          : "border-border bg-surface text-text hover:border-border-strong hover:bg-surface-muted focus-visible:outline-accent"
+                          : "border-border bg-surface text-text hover:border-accent/45 hover:bg-accent-soft/60 hover:text-accent focus-visible:outline-accent"
                       }`}
                     >
-                      {isPlayingThis ? "Hentikan uji" : "Uji putar"}
+                      {isPlayingThis ? (
+                        <svg
+                          viewBox="0 0 12 12"
+                          fill="currentColor"
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 shrink-0"
+                        >
+                          <rect x="2" y="2" width="8" height="8" rx="1.5" />
+                        </svg>
+                      ) : (
+                        <svg
+                          viewBox="0 0 12 12"
+                          fill="currentColor"
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 shrink-0"
+                        >
+                          <path d="M3 2.2L10 6L3 9.8V2.2Z" />
+                        </svg>
+                      )}
+                      <span>{isPlayingThis ? "Hentikan" : "Uji putar"}</span>
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div
+                    role="group"
+                    aria-label={`Sumber audio ${AUDIO_SLOT_LABELS[slot]}`}
+                    className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-surface p-0.5"
+                  >
                     {(
                       [
-                        { id: "bundled", label: "Bawaan Lokal" },
-                        { id: "stream_https", label: "Streaming HTTPS" },
-                        { id: "custom_idb", label: "Unggah Pribadi" },
+                        { id: "bundled", label: "Bawaan" },
+                        { id: "stream_https", label: "HTTPS" },
+                        { id: "custom_idb", label: "Unggah" },
                       ] as const
                     ).map((opt) => (
                       <button
@@ -845,10 +951,10 @@ export function OptionsApp() {
                         type="button"
                         aria-pressed={pref.sourceType === opt.id}
                         onClick={() => handleAudioSourceChange(slot, opt.id)}
-                        className={`tadzkira-focus-scroll inline-flex min-h-11 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition-none active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        className={`tadzkira-focus-scroll tadzkira-control-sm inline-flex items-center justify-center rounded-md px-2 text-[11.5px] font-semibold transition-none active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
                           pref.sourceType === opt.id
-                            ? "border-accent bg-accent-soft text-accent"
-                            : "border-border bg-bg text-muted hover:border-border-strong hover:bg-surface-muted hover:text-text"
+                            ? "bg-accent text-accent-contrast shadow-xs"
+                            : "text-muted hover:bg-surface-muted hover:text-text"
                         }`}
                       >
                         {opt.label}
@@ -858,28 +964,46 @@ export function OptionsApp() {
 
                   {pref.sourceType === "stream_https" ? (
                     <div className="flex flex-col gap-1">
+                      <label htmlFor={urlId} className="sr-only">
+                        URL streaming {AUDIO_SLOT_LABELS[slot]}
+                      </label>
                       <input
+                        ref={(node) => {
+                          urlInputRefs.current[slot] = node;
+                        }}
+                        id={urlId}
                         type="url"
                         value={pref.streamUrl}
+                        autoComplete="url"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        enterKeyHint="done"
                         aria-invalid={slotError ? "true" : "false"}
-                        aria-label={`URL streaming ${AUDIO_SLOT_LABELS[slot]}`}
+                        aria-describedby={slotError ? urlErrorId : undefined}
                         onChange={(e) => handleStreamUrlChange(slot, e.target.value)}
+                        onBlur={() => handleStreamUrlBlur(slot)}
                         placeholder="https://contoh-domain.com/audio/adzan.mp3"
-                        className={`tadzkira-focus-scroll min-h-11 w-full rounded-lg border px-3 py-2 text-base text-text focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+                        className={`tadzkira-focus-scroll tadzkira-control tadzkira-field w-full rounded-lg border px-2.5 py-1.5 text-xs text-text focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
                           slotError
                             ? "border-danger bg-danger-soft"
-                            : "border-border bg-bg"
+                            : "border-border bg-surface"
                         }`}
                       />
                       {slotError ? (
-                        <p className="text-xs font-medium text-danger">{slotError}</p>
+                        <p id={urlErrorId} className="text-[11px] font-medium text-danger">
+                          {slotError}
+                        </p>
                       ) : null}
                     </div>
                   ) : null}
 
                   {pref.sourceType === "custom_idb" ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="tadzkira-press tadzkira-focus-scroll relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-bg px-3 text-xs font-semibold text-text hover:border-accent hover:bg-surface-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+                      <label
+                        htmlFor={uploadId}
+                        className="tadzkira-press tadzkira-control-sm tadzkira-focus-scroll relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed border-border-strong bg-surface px-2.5 text-[11.5px] font-semibold text-text hover:border-accent hover:bg-surface-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+                      >
                         <svg
                           viewBox="0 0 24 24"
                           fill="none"
@@ -888,35 +1012,36 @@ export function OptionsApp() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           aria-hidden="true"
-                          className="h-4 w-4 shrink-0"
+                          className="h-3.5 w-3.5 shrink-0"
                         >
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                           <polyline points="17 8 12 3 7 8" />
                           <line x1="12" x2="12" y1="3" y2="15" />
                         </svg>
                         <span>
-                          {pref.customFileName ? "Ganti file audio" : "Pilih file audio"}
+                          {pref.customFileName ? "Ganti file" : "Pilih file audio"}
                         </span>
                         <input
+                          id={uploadId}
                           type="file"
                           accept=".mp3,.ogg,.wav,.webm,audio/*"
-                          aria-label={`Unggah file audio ${AUDIO_SLOT_LABELS[slot]}`}
                           onChange={(e) => void handleFileUpload(slot, e)}
                           className="sr-only"
                         />
                       </label>
 
                       {pref.customFileName ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold text-accent">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <span className="max-w-[180px] truncate text-[11.5px] font-semibold text-accent">
                             {pref.customFileName}
                           </span>
                           <button
                             type="button"
+                            aria-label={`Hapus file ${AUDIO_SLOT_LABELS[slot]}`}
                             onClick={() => void handleDeleteCustomFile(slot)}
-                            className="tadzkira-press inline-flex min-h-11 items-center justify-center rounded-lg border border-danger bg-surface px-3 text-xs font-semibold text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+                            className="tadzkira-press tadzkira-control-sm inline-flex items-center justify-center rounded-md border border-danger/50 bg-surface px-2.5 text-[11.5px] font-semibold text-danger hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
                           >
-                            Hapus file
+                            Hapus
                           </button>
                         </div>
                       ) : null}
@@ -927,7 +1052,7 @@ export function OptionsApp() {
             })}
           </div>
         </section>
-      </div>
+      </form>
     </main>
   );
 }

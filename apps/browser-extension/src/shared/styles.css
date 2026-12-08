@@ -10,6 +10,8 @@
 
 :root {
   color-scheme: light dark;
+  --control-size: 34px;
+  --control-size-sm: 30px;
   --bg: #f4f7f5;
   --surface: #ffffff;
   --surface-muted: #ebf1ec;
@@ -451,6 +453,39 @@
   .tadzkira-slider:active::-moz-range-thumb {
     transform: none;
   }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-size: 44px;
+    --control-size-sm: 44px;
+  }
+
+  .tadzkira-field {
+    font-size: max(1rem, 1em);
+  }
+}
+
+html {
+  scroll-padding-top: 72px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tadzkira-control {
+  min-block-size: var(--control-size);
+}
+
+.tadzkira-control-sm {
+  min-block-size: var(--control-size-sm);
 }
 
 body {

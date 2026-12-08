@@ -1,9 +1,11 @@
 import { getCustomAudioFile, validateHttpsAudioUrl } from "../core/audioStorage";
+import { requestBrowserGeolocation } from "../core/location";
 import type { RuntimeMessage, RuntimeResponse } from "../shared/messages";
 import type {
   AudioPlaybackState,
   AudioSlot,
   AudioSourceType,
+  GeoCoordinates,
   PrayerName,
 } from "../shared/types";
 
@@ -216,7 +218,8 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, sendResp
   if (
     message.type !== "OFFSCREEN_PLAY_AUDIO" &&
     message.type !== "OFFSCREEN_STOP_AUDIO" &&
-    message.type !== "OFFSCREEN_SET_VOLUME"
+    message.type !== "OFFSCREEN_SET_VOLUME" &&
+    message.type !== "OFFSCREEN_GET_GEOLOCATION"
   ) {
     return false;
   }
@@ -243,11 +246,17 @@ chrome.runtime.onMessage.addListener((message: RuntimeMessage, _sender, sendResp
         sendResponse({ ok: true, data: { volume: currentVolume } } satisfies RuntimeResponse<{
           volume: number;
         }>);
+        return;
+      }
+
+      if (message.type === "OFFSCREEN_GET_GEOLOCATION") {
+        const coords = await requestBrowserGeolocation(10_000);
+        sendResponse({ ok: true, data: coords } satisfies RuntimeResponse<GeoCoordinates>);
       }
     } catch (err) {
       sendResponse({
         ok: false,
-        error: err instanceof Error ? err.message : "Kesalahan pemutar audio.",
+        error: err instanceof Error ? err.message : "Kesalahan pemroses offscreen.",
       } satisfies RuntimeResponse<never>);
     }
   })();

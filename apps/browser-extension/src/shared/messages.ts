@@ -2,8 +2,8 @@ import type {
   AudioPlaybackState,
   AudioSlot,
   AudioSourceType,
-  CitySearchResult,
   DashboardState,
+  GeoCoordinates,
   PrayerName,
   UserSettings,
 } from "./types";
@@ -12,7 +12,12 @@ export type RuntimeMessage =
   | { type: "GET_DASHBOARD_STATE" }
   | { type: "SAVE_SETTINGS"; settings: UserSettings }
   | { type: "REFRESH_SCHEDULE" }
-  | { type: "SEARCH_CITIES"; keyword: string }
+  | {
+      type: "SYNC_LOCATION";
+      forceRecalculate?: boolean;
+      coords?: GeoCoordinates;
+      error?: string;
+    }
   | { type: "PLAY_TEST_AUDIO"; slot: AudioSlot }
   | { type: "STOP_AUDIO" }
   | { type: "SET_VOLUME"; volume: number }
@@ -27,6 +32,7 @@ export type RuntimeMessage =
     }
   | { type: "OFFSCREEN_STOP_AUDIO" }
   | { type: "OFFSCREEN_SET_VOLUME"; volume: number }
+  | { type: "OFFSCREEN_GET_GEOLOCATION" }
   | {
       type: "OFFSCREEN_AUDIO_STATUS";
       playback: AudioPlaybackState;
@@ -42,5 +48,4 @@ export type RuntimeResponse<T = unknown> =
   | { ok: false; error: string };
 
 export type DashboardResponse = RuntimeResponse<DashboardState>;
-export type CitySearchResponse = RuntimeResponse<CitySearchResult[]>;
 export type PlaybackResponse = RuntimeResponse<AudioPlaybackState>;
