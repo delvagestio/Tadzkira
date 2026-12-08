@@ -19,7 +19,7 @@ Verified directly against `apps/browser-extension/package.json` and `public/mani
 | **Build Pipeline** | Vite (`@vitejs/plugin-react` `^4.3.4`, `@tailwindcss/vite`) | Multi-entry bundling for `popup`, `options`, `offscreen`, and `background` into `dist/`. |
 | **Prayer Calculation** | MyQuran API v2 + `adhan` `^4.4.3` | Official Indonesian regional timetable online, paired with deterministic Kemenag RI local math offline. |
 | **Persistence** | `chrome.storage.local` + `IndexedDB` | Fast JSON state in `chrome.storage.local`; large binary user audio uploads (`<= 15 MB`) in `IndexedDB`. |
-| **Automated QA** | Vitest `^3.0.5` + ESLint `^10.16.0` | Fast unit testing for schedule fallback, Tarhiim constraints, Doa data, and static React hook linting. |
+| **Automated QA** | Vitest `^3.0.5` + ESLint `^10.16.0` | Fast unit testing for schedule fallback, Tarhiim constraints, 10k Hadith rotation, Doa data, and React hook linting. |
 
 ---
 
@@ -29,6 +29,10 @@ Verified directly against `apps/browser-extension/package.json` and `public/mani
 apps/browser-extension/
 ├── public/
 │   ├── manifest.json                 # Minimal-permission MV3 manifest
+│   ├── data/
+│   │   └── hadith-shahih.json        # Offline 10,000 verified Shahih Hadith JSON corpus
+│   ├── fonts/
+│   │   └── LPMQ-Isep-Misbah.woff2    # Official Kemenag RI mushaf Arabic font (offline bundled)
 │   ├── icons/
 │   │   ├── icon-16.svg               # Master vector artwork
 │   │   └── icon-{16,48,128}.png      # Rasterized toolbar & extension icons
@@ -38,7 +42,8 @@ apps/browser-extension/
 │       ├── adzan-subuh.wav
 │       └── doa-setelah-adzan.wav
 ├── scripts/
-│   └── generate-assets.mjs           # Asset generator script for icons & .wav placeholders
+│   ├── generate-assets.mjs           # Asset generator script for icons & .wav placeholders
+│   └── build-hadith-dataset.mjs      # Reproducible builder for public/data/hadith-shahih.json
 ├── src/
 │   ├── background/
 │   │   └── index.ts                  # Stateless MV3 Service Worker (alarms, sync, messaging)
@@ -56,16 +61,20 @@ apps/browser-extension/
 │   ├── core/
 │   │   ├── prayerSchedule.ts         # Hybrid MyQuran API + offline adhan Kemenag RI engine
 │   │   ├── tarhiimRules.ts           # Subuh 10m lock, Dzuhur/Ashar/Maghrib 5–10m, Isya off
+│   │   ├── hadithShahih.ts           # Deterministic 5-minute rotator & 10k Hadith loader
 │   │   ├── storage.ts                # chrome.storage.local typed persistence & alarm sync helpers
 │   │   ├── audioStorage.ts           # IndexedDB custom audio CRUD + file/HTTPS URL validation
-│   │   └── __tests__/                # doaAdzan.test.ts, prayerSchedule.test.ts, tarhiimRules.test.ts
+│   │   └── __tests__/                # doaAdzan, hadithShahih, prayerSchedule, tarhiimRules tests
 │   └── shared/
+│       ├── ActionIcons.tsx           # Refresh & settings vector icons
+│       ├── PrayerIcons.tsx           # Animated non-clickable prayer phase & clock icons
+│       ├── TadzkiraLogo.tsx          # Animated non-clickable Tadzkira SVG emblem
 │       ├── constants.ts              # Presets, defaults, bounds, storage keys
 │       ├── doaAdzan.ts               # Verified Arabic, Latin, and Indonesian Doa Setelah Adzan
 │       ├── messages.ts               # Typed MV3 runtime message protocol
 │       ├── mockData.ts               # Development preview fixture data
 │       ├── runtimeClient.ts          # Async/await chrome.runtime messaging wrapper for UI
-│       ├── styles.css                # Offline semantic design tokens & reduced-motion utilities
+│       ├── styles.css                # Offline LPMQ @font-face, design tokens & motion guards
 │       └── types.ts                  # Shared TypeScript interfaces
 ├── eslint.config.js
 ├── package.json

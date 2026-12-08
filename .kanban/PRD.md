@@ -69,4 +69,4 @@
 - **Background & Audio:** Stateless Service Worker (`chrome.alarms`) + Offscreen Document (`chrome.offscreen`)
 - **Local Persistence:** `chrome.storage.local` + `IndexedDB` (`tadzkira-audio-db`)
 - **External & Math:** MyQuran API v2 (`https://api.myquran.com/*`) + `adhan` (Kemenag RI fallback)
-- **Verification:** Vitest (28 passing tests across 3 suites), TypeScript (`tsc --noEmit`), ESLint
+- **Verification:** Vitest (31 passing tests across 4 suites), TypeScript (`tsc --noEmit`), ESLint

@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "LPMQ";
+  src: url("/fonts/LPMQ-Isep-Misbah.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
   --bg: #f4f7f5;
@@ -10,8 +18,8 @@
   --muted: #4a6156;
   --border: #d1ded6;
   --border-strong: #b3c7bc;
-  --accent: #0f5132;
-  --accent-hover: #0b3f26;
+  --accent: #12633d;
+  --accent-hover: #0d4e2f;
   --accent-soft: #e2f1e8;
   --accent-contrast: #ffffff;
   --gold: #8c5f0d;
@@ -19,6 +27,12 @@
   --danger: #b42318;
   --danger-soft: #fee4e2;
   --danger-contrast: #ffffff;
+  --hero-bg: #115736;
+  --hero-surface: rgba(255, 255, 255, 0.14);
+  --hero-border: rgba(255, 255, 255, 0.18);
+  --hero-text: #f7fbf8;
+  --hero-muted: rgba(247, 251, 248, 0.8);
+  --hero-bar: #f0c352;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +54,12 @@
     --danger: #f97066;
     --danger-soft: #3d1816;
     --danger-contrast: #1a0605;
+    --hero-bg: #103725;
+    --hero-surface: rgba(255, 255, 255, 0.08);
+    --hero-border: rgba(114, 214, 165, 0.22);
+    --hero-text: #f1f7f3;
+    --hero-muted: rgba(237, 244, 239, 0.74);
+    --hero-bar: #f0c352;
   }
 }
 
@@ -62,6 +82,13 @@
   --color-danger-soft: var(--danger-soft);
   --color-danger-contrast: var(--danger-contrast);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mushaf: "LPMQ", "LPMQ Isep Misbah", "Traditional Arabic", serif;
+}
+
+.tadzkira-mushaf-text {
+  font-family: var(--font-mushaf);
+  font-feature-settings: "liga" 1, "calt" 1;
+  font-kerning: normal;
 }
 
 @keyframes tadzkiraEnter {
@@ -95,14 +122,323 @@
   scroll-margin-top: 88px;
 }
 
+@keyframes tadzkiraPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.tadzkira-pulse {
+  animation: tadzkiraPulse 2s ease-in-out infinite;
+}
+
+@keyframes tadzkiraEq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.tadzkira-eq-bar {
+  transform-origin: bottom center;
+  animation: tadzkiraEq 760ms ease-in-out infinite;
+}
+
+@keyframes tadzkiraToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tadzkira-toast {
+  animation: tadzkiraToastIn 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes tadzkiraHadithFade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tadzkira-hadith-fade {
+  animation: tadzkiraHadithFade 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Decorative, non-clickable Tadzkira logo motion */
+@keyframes logoGlow {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes logoCrescentFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.35px);
+  }
+}
+
+@keyframes logoWavePulse {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.tadzkira-logo-shell {
+  cursor: default;
+  transition:
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tadzkira-logo-shell:hover {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 14px rgba(18, 99, 61, 0.26);
+}
+
+.tadzkira-logo-glow {
+  animation: logoGlow 4.5s ease-in-out infinite;
+}
+
+.tadzkira-logo-crescent {
+  animation: logoCrescentFloat 5s ease-in-out infinite;
+}
+
+.tadzkira-logo-wave-1 {
+  animation: logoWavePulse 2.8s ease-in-out infinite;
+}
+
+.tadzkira-logo-wave-2 {
+  animation: logoWavePulse 2.8s ease-in-out 550ms infinite;
+}
+
+/* Decorative, non-clickable prayer phase icon motion */
+@keyframes prayerRaysBreathe {
+  0%,
+  100% {
+    transform: translateY(0.4px);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-0.8px);
+    opacity: 1;
+  }
+}
+
+@keyframes prayerSunSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes prayerCloudDrift {
+  0%,
+  100% {
+    transform: translateX(-0.6px);
+  }
+  50% {
+    transform: translateX(0.8px);
+  }
+}
+
+@keyframes prayerSunsetDip {
+  0%,
+  100% {
+    transform: translateY(-0.4px);
+  }
+  50% {
+    transform: translateY(0.7px);
+  }
+}
+
+@keyframes prayerMoonSway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes prayerStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.prayer-phase-badge {
+  cursor: default;
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.prayer-phase-badge:hover {
+  transform: scale(1.07);
+  box-shadow: 0 2px 10px rgba(18, 99, 61, 0.18);
+}
+
+.prayer-icon-subuh-rays {
+  animation: prayerRaysBreathe 4.2s ease-in-out infinite;
+}
+
+.prayer-icon-dzuhur-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayerSunSpin 24s linear infinite;
+}
+
+.prayer-phase-badge:hover .prayer-icon-dzuhur-rays {
+  animation-duration: 8s;
+}
+
+.prayer-icon-ashar-sun {
+  animation: prayerRaysBreathe 4.8s ease-in-out infinite;
+}
+
+.prayer-icon-ashar-cloud {
+  animation: prayerCloudDrift 4.4s ease-in-out infinite;
+}
+
+.prayer-icon-maghrib-sun {
+  animation: prayerSunsetDip 4.4s ease-in-out infinite;
+}
+
+.prayer-icon-maghrib-wave {
+  animation: logoWavePulse 3.6s ease-in-out infinite;
+}
+
+.prayer-icon-isya-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayerMoonSway 5.5s ease-in-out infinite;
+}
+
+.prayer-icon-isya-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayerStarTwinkle 2.8s ease-in-out infinite;
+}
+
+.tadzkira-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.tadzkira-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: var(--surface);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 1px 3px rgba(16, 36, 27, 0.22);
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tadzkira-slider:hover::-webkit-slider-thumb,
+.tadzkira-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.tadzkira-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: var(--surface);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 1px 3px rgba(16, 36, 27, 0.22);
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tadzkira-slider:hover::-moz-range-thumb,
+.tadzkira-slider:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.tadzkira-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tadzkira-enter,
-  .tadzkira-press {
+  .tadzkira-press,
+  .tadzkira-pulse,
+  .tadzkira-eq-bar,
+  .tadzkira-toast,
+  .tadzkira-hadith-fade,
+  .tadzkira-logo-shell,
+  .tadzkira-logo-glow,
+  .tadzkira-logo-crescent,
+  .tadzkira-logo-wave-1,
+  .tadzkira-logo-wave-2,
+  .prayer-phase-badge,
+  .prayer-icon-subuh-rays,
+  .prayer-icon-dzuhur-rays,
+  .prayer-icon-ashar-sun,
+  .prayer-icon-ashar-cloud,
+  .prayer-icon-maghrib-sun,
+  .prayer-icon-maghrib-wave,
+  .prayer-icon-isya-moon,
+  .prayer-icon-isya-star,
+  .tadzkira-slider::-webkit-slider-thumb,
+  .tadzkira-slider::-moz-range-thumb {
     animation: none;
     transition: none;
   }
 
-  .tadzkira-press:active {
+  .tadzkira-press:active,
+  .tadzkira-logo-shell:hover,
+  .prayer-phase-badge:hover,
+  .tadzkira-slider:hover::-webkit-slider-thumb,
+  .tadzkira-slider:active::-webkit-slider-thumb,
+  .tadzkira-slider:hover::-moz-range-thumb,
+  .tadzkira-slider:active::-moz-range-thumb {
     transform: none;
   }
 }

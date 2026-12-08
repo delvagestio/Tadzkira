@@ -16,9 +16,11 @@ import {
   STORAGE_KEYS,
   createDefaultSettings,
 } from "../shared/constants";
+import { RefreshSyncIcon, SettingsGearIcon } from "../shared/ActionIcons";
 import {
   getDashboardState,
   playTestAudio,
+  refreshPrayerSchedule,
   saveExtensionSettings,
   searchCities,
   setExtensionVolume,
@@ -67,6 +69,7 @@ export function OptionsApp() {
     ...PRESET_INDONESIA_CITIES,
   ]);
   const [isSearchingCity, setIsSearchingCity] = useState<boolean>(false);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isDirty, setIsDirty] = useState<boolean>(false);
   const [playback, setPlayback] = useState<AudioPlaybackState | null>(null);
@@ -131,6 +134,27 @@ export function OptionsApp() {
       delete next[slot];
       return next;
     });
+  };
+
+  const handleRefreshSchedule = async () => {
+    setErrorMessage("");
+    setIsRefreshing(true);
+    try {
+      const state = await refreshPrayerSchedule();
+      if (!isDirty) {
+        setSettings(state.settings);
+      }
+      setPlayback(state.playback);
+      setStatusMessage(
+        `Jadwal sholat disegarkan (${state.schedule.source === "API_MYQURAN" ? "Online MyQuran" : "Cadangan Offline Kemenag RI"}).`
+      );
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Gagal menyegarkan jadwal sholat."
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   const handleCitySearch = async () => {
@@ -416,6 +440,9 @@ export function OptionsApp() {
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <SettingsGearIcon className="h-4 w-4" />
+                </span>
                 <h1 className="text-xl font-bold tracking-tight text-text">
                   Pengaturan Tadzkira
                 </h1>
@@ -438,6 +465,21 @@ export function OptionsApp() {
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleRefreshSchedule()}
+              disabled={isRefreshing}
+              aria-busy={isRefreshing}
+              title="Refresh jadwal sholat"
+              className="tadzkira-press group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-text hover:border-accent/45 hover:bg-accent-soft/70 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50"
+            >
+              <RefreshSyncIcon
+                className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                  isRefreshing ? "animate-spin" : "group-hover:rotate-45"
+                }`}
+              />
+              <span>{isRefreshing ? "Menyegarkan..." : "Refresh"}</span>
+            </button>
             <button
               type="button"
               onClick={() => void handleSave()}
