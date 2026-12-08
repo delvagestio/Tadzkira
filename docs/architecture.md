@@ -30,7 +30,8 @@ apps/browser-extension/
 ├── public/
 │   ├── manifest.json                 # Minimal-permission MV3 manifest
 │   ├── data/
-│   │   └── hadith-shahih.json        # Offline 10,000 verified Shahih Hadith JSON corpus
+│   │   ├── hadith-shahih.json        # Offline 10,000 verified Shahih Hadith preview index
+│   │   └── hadith-shards/            # 10 JSON shards (shard-0..9) holding full ID & Arabic matan
 │   ├── fonts/
 │   │   └── LPMQ-Isep-Misbah.woff2    # Official Kemenag RI mushaf Arabic font (offline bundled)
 │   ├── icons/
@@ -61,7 +62,7 @@ apps/browser-extension/
 │   ├── core/
 │   │   ├── prayerSchedule.ts         # Hybrid MyQuran API + offline adhan Kemenag RI engine
 │   │   ├── tarhiimRules.ts           # Subuh 10m lock, Dzuhur/Ashar/Maghrib 5–10m, Isya off
-│   │   ├── hadithShahih.ts           # Deterministic 5-minute rotator & 10k Hadith loader
+│   │   ├── hadithShahih.ts           # 5-minute rotator, shard loader & Arabic-Latin transliterator
 │   │   ├── storage.ts                # chrome.storage.local typed persistence & alarm sync helpers
 │   │   ├── audioStorage.ts           # IndexedDB custom audio CRUD + file/HTTPS URL validation
 │   │   └── __tests__/                # doaAdzan, hadithShahih, prayerSchedule, tarhiimRules tests

@@ -10,7 +10,7 @@ A single-codebase **Manifest V3** browser extension engineered for **Google Chro
 apps/browser-extension/
 ├── public/
 │   ├── manifest.json                 # Minimal MV3 permissions (alarms, storage, offscreen)
-│   ├── data/hadith-shahih.json       # Offline 10,000 verified Shahih Hadith JSON corpus
+│   ├── data/                         # Offline 10k Shahih Hadith index + 10 Arabic/ID shards
 │   ├── fonts/LPMQ-Isep-Misbah.woff2  # Official Kemenag RI mushaf font for Doa Setelah Adzan
 │   ├── icons/                        # Master icon-16.svg & rasterized PNGs (16, 48, 128 px)
 │   └── audio/                        # 4 bundled offline .wav placeholders
@@ -45,10 +45,10 @@ Run all commands inside `apps/browser-extension/`:
 | `npm run dev` | `vite build --watch` | Continuous MV3 build into `dist/` during development |
 | `npm run typecheck` | `tsc --noEmit` | Run strict TypeScript validation |
 | `npm run lint` | `eslint .` | Check code quality and React Hooks rules |
-| `npm test` | `vitest run` | Execute unit test suites (31 tests across 4 files) |
+| `npm test` | `vitest run` | Execute unit test suites (32 tests across 4 files) |
 | `npm run build` | `vite build` | Build production Manifest V3 bundle into `dist/` |
 | `npm run generate:assets` | `node scripts/generate-assets.mjs` | Regenerate icons (`16`, `48`, `128` px) and bundled `.wav` chimes |
-| `npm run build:hadith` | `node scripts/build-hadith-dataset.mjs` | Rebuild offline `hadith-shahih.json` (`10,000` verified Shahih hadiths) |
+| `npm run build:hadith` | `node scripts/build-hadith-dataset.mjs` | Rebuild offline `hadith-shahih.json` + Arabic/ID shards (`10,000` narrations) |
 
 ---
 

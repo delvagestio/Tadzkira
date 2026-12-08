@@ -78,7 +78,7 @@ graph TD
 
 | Module | Primary Responsibility | PRD Feature | Implementation |
 | :--- | :--- | :--- | :--- |
-| `Popup UI` | Displays today's 5 streamlined rows, live countdown rail, rotating 5-minute Shahih Hadith banner (from 10k offline corpus), 1-tap mute, audio controls, and LPMQ mushaf *Doa Setelah Adzan*. | Feature 4 | `src/popup/App.tsx` |
+| `Popup UI` | Displays today's 5 streamlined rows, live countdown rail, rotating 5-minute Shahih Hadith banner + **Tampilkan semua** Arabic/Latin/ID modal, 1-tap mute, audio controls, and LPMQ mushaf *Doa Setelah Adzan*. | Feature 4 | `src/popup/App.tsx` |
 | `Options UI` | Configures city search/presets, coordinates, `-15..+15` offsets, Tarhiim rules, and 2x2 audio slot sources with inline validation. | Feature 1 & 3 | `src/options/App.tsx` |
 | `Hybrid Schedule Engine` | Fetches MyQuran API v2 timetables and deterministically falls back to `adhan` Kemenag RI calculation offline. | Feature 1 | `src/core/prayerSchedule.ts` |
 | `Service Worker Scheduler` | Enforces Tarhiim rules (`tarhiimRules.ts`), registers `chrome.alarms` + daily refresh, and coordinates background playback without mutable globals. | Feature 2 | `src/background/index.ts` |
@@ -101,4 +101,4 @@ graph TD
 | `MyQuran API v2` | Fetches official Indonesian regional prayer schedules and city search results | None (public endpoint) | `host_permissions` restricted strictly to `https://api.myquran.com/*` |
 | `adhan` (Kemenag RI) | Computes prayer times offline when network or API fails | None (100% local math) | Zero external requests; deterministic unit test coverage |
 | `HTTPS Audio Stream` *(optional)* | Plays remote audio URLs configured per slot by user | None | Strict `https:` check; automatic fallback to bundled offline audio on failure |
-| `Bundled Audio & Reference Assets` | Provides 4 offline audio tracks (`*.wav`), Kemenag RI `LPMQ-Isep-Misbah.woff2` font, and `hadith-shahih.json` (10,000 verified narrations) | None (static extension files) | Packaged locally under `public/` with zero runtime network dependency |
+| `Bundled Audio & Reference Assets` | Provides 4 offline audio tracks (`*.wav`), Kemenag RI `LPMQ-Isep-Misbah.woff2` font, and `hadith-shahih.json` + 10 Arabic/Indonesian shards (10,000 narrations) | None (static extension files) | Packaged locally under `public/` with zero runtime network dependency |

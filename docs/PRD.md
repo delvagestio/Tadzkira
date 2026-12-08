@@ -4,7 +4,7 @@
 - **Version:** 1.1
 - **Product Owner:** Delva Gestio
 - **Current Phase:** Phase 1 — Chrome & Edge Browser Extension (Manifest V3)
-- **Status:** Core Implemented & Automated Checks Passed (`typecheck`, `lint`, `test` 31/31, `build`) | Live Browser Manual QA Pending
+- **Status:** Core Implemented & Automated Checks Passed (`typecheck`, `lint`, `test` 32/32, `build`) | Live Browser Manual QA Pending
 - **Last Updated:** 2026-12-08
 
 ---
@@ -42,7 +42,7 @@ While working on a laptop or desktop browser, daily prayer times are easily miss
 | **Offline Schedule Continuity** | 100% prayer calculation availability when MyQuran API is unreachable | Unit tests (`prayerSchedule.test.ts`) + offline QA |
 | **Tarhiim Rule Accuracy** | Subuh locked at 10m; Dzuhur/Ashar/Maghrib 5–10m; Isya locked OFF | Unit tests (`tarhiimRules.test.ts`) |
 | **Audio Chaining & Anti-Overlap** | Tarhiim stops cleanly before Adzan; `doa_adzan` plays automatically after Adzan ends | Offscreen worker architecture + manual QA |
-| **Static & Unit Gate** | Zero TypeScript errors, zero ESLint warnings/errors, 100% test pass rate | `npm run typecheck`, `lint`, `test`, `build` (Passed: 31/31) |
+| **Static & Unit Gate** | Zero TypeScript errors, zero ESLint warnings/errors, 100% test pass rate | `npm run typecheck`, `lint`, `test`, `build` (Passed: 32/32) |
 
 ---
 
@@ -77,12 +77,12 @@ While working on a laptop or desktop browser, daily prayer times are easily miss
   - [x] **Stop** button in the popup dispatches `STOP_AUDIO` to halt `Offscreen Document` playback immediately.
 
 ### Feature 4: Minimalist Popup, 5-Minute Shahih Hadith Banner & Mushaf Doa Setelah Adzan
-- **User Flow:** Clicking the Tadzkira toolbar icon opens the `400px` popup showing an animated non-clickable emblem, today's 5 streamlined prayer rows (animated non-clickable phase icons + 1-tap mute toggles), real-time countdown + clean **Prayer Cycle Progress Rail**, a rotating 5-minute **Shahih Hadith** card (`10,000` verified Indonesian narrations across Imam Bukhari, Imam Muslim, Imam At-Tirmidzi, Imam Abu Dawud, Imam An-Nasa'i, and Imam Ibnu Majah), quick audio controls, and the theme-harmonized **Doa Setelah Adzan** reader set in official Kemenag RI **LPMQ Isep Misbah** typography.
+- **User Flow:** Clicking the Tadzkira toolbar icon opens the `400px` popup showing an animated non-clickable emblem, today's 5 streamlined prayer rows (animated non-clickable phase icons + 1-tap mute toggles), real-time countdown + clean **Prayer Cycle Progress Rail**, a rotating 5-minute **Shahih Hadith** card (`10,000` verified narrations across Imam Bukhari, Imam Muslim, Imam At-Tirmidzi, Imam Abu Dawud, Imam An-Nasa'i, and Imam Ibnu Majah) with a **Tampilkan semua** modal displaying Arabic script, Latin transliteration, and full Indonesian translation, quick audio controls, and a proportional **Doa Setelah Adzan** reader set in official Kemenag RI **LPMQ Isep Misbah** typography.
 - **Acceptance Criteria:**
   - [x] Renders lightweight `400px` popup with today's 5 streamlined prayer rows, live countdown, clean Prayer Cycle Progress Rail, and animated non-clickable brand & phase icons.
-  - [x] Rotates verified Shahih Hadiths every 5 minutes offline from `public/data/hadith-shahih.json` (`10,000` narrations).
+  - [x] Rotates verified Shahih Hadiths every 5 minutes offline from `public/data/hadith-shahih.json` (`10,000` narrations) and opens a full **Tampilkan semua** dialog lazily loading sharded Arabic + Indonesian records with deterministic Latin transliteration.
   - [x] Displays active audio playback state (`AudioPlaybackState`) with 1-click stop and quick test triggers for Tarhiim / Adzan / Doa.
-  - [x] Renders **Doa Setelah Adzan** inside a warm mushaf card styled with the local Kemenag RI `LPMQ-Isep-Misbah.woff2` font (Arabic script, Latin transliteration, Indonesian translation, `A+/A-`, and Copy).
+  - [x] Renders **Doa Setelah Adzan** inside a clean proportional header and warm mushaf card styled with the local Kemenag RI `LPMQ-Isep-Misbah.woff2` font (Arabic script, Latin transliteration, Indonesian translation, `A+/A-`, and Copy).
   - [ ] Live visual & keyboard-accessibility inspection in Chrome and Edge `Load unpacked` window.
 
 ---
@@ -135,5 +135,5 @@ To keep Phase 1 fast, serene, and compliant with minimal-permission store review
 | **M3 — Alarms & Tarhiim Rules** | Deterministic Subuh/Dzuhur/Ashar/Maghrib/Isya rules + `chrome.alarms` scheduler | Completed | Verified via `tarhiimRules.test.ts` |
 | **M4 — Offscreen Audio Engine** | `chrome.offscreen` player, single-playback lock, `IndexedDB` uploads, HTTPS fallback, auto-`doa_adzan` | Completed | Core & unit tests verified |
 | **M5 — Popup & Options UI** | Refined UI parity across popup (`400px`) and Options (`isDirty`, inline validation, 2x2 audio grid) | Completed | Verified via `typecheck`, `lint`, `build` |
-| **M6a — Automated Quality Gates** | `npm run typecheck`, `npm run lint`, `npm test` (31/31), `npm run build` | Passed | Verified on `apps/browser-extension/` |
+| **M6a — Automated Quality Gates** | `npm run typecheck`, `npm run lint`, `npm test` (32/32), `npm run build` | Passed | Verified on `apps/browser-extension/` |
 | **M6b — Live Browser Manual QA** | `Load unpacked` smoke test in Chrome & Edge (real alarm firing, audio output, UI audit) | Pending | Sign-off gate before opening Phase 2 mobile work |

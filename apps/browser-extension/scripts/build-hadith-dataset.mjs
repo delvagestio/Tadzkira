@@ -1,50 +1,52 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = resolve(__dirname, "../public/data/hadith-shahih.json");
+const SHARDS_DIR = resolve(__dirname, "../public/data/hadith-shards");
 const TARGET_TOTAL = 10000;
+const SHARD_SIZE = 1000;
 const SHUFFLE_SEED = 20261208;
 
 const EDITIONS = [
   {
-    key: "ind-bukhari",
+    key: "bukhari",
     narrator: "HR. Imam Bukhari",
     narratorIdx: 0,
     quota: 3000,
     allShahih: true,
   },
   {
-    key: "ind-muslim",
+    key: "muslim",
     narrator: "HR. Imam Muslim",
     narratorIdx: 1,
     quota: 2500,
     allShahih: true,
   },
   {
-    key: "ind-tirmidhi",
+    key: "tirmidhi",
     narrator: "HR. Imam At-Tirmidzi",
     narratorIdx: 2,
     quota: 1300,
     allShahih: false,
   },
   {
-    key: "ind-abudawud",
+    key: "abudawud",
     narrator: "HR. Imam Abu Dawud",
     narratorIdx: 3,
     quota: 1200,
     allShahih: false,
   },
   {
-    key: "ind-nasai",
+    key: "nasai",
     narrator: "HR. Imam An-Nasa'i",
     narratorIdx: 4,
     quota: 1000,
     allShahih: false,
   },
   {
-    key: "ind-ibnmajah",
+    key: "ibnmajah",
     narrator: "HR. Imam Ibnu Majah",
     narratorIdx: 5,
     quota: 1000,
@@ -74,7 +76,7 @@ function cleanText(raw) {
     .trim();
 }
 
-function stripSanadAndShorten(rawText) {
+function stripSanadForPreview(rawText) {
   const normalized = cleanText(rawText);
   if (normalized.length < 35) {
     return "";
@@ -121,7 +123,6 @@ function stripSanadAndShorten(rawText) {
     return "";
   }
 
-  // Capitalize first letter cleanly
   matan = matan.charAt(0).toUpperCase() + matan.slice(1);
 
   if (matan.length > 210) {
@@ -151,19 +152,38 @@ function deterministicShuffle(arr, seed) {
   }
 }
 
+async function fetchJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed fetching ${url}: HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
 async function main() {
   const seenPrefixes = new Set();
   const poolsByBook = [];
 
   for (const ed of EDITIONS) {
-    const url = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${ed.key}.min.json`;
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error(`Failed fetching ${url}: HTTP ${res.status}`);
+    const indUrl = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ind-${ed.key}.min.json`;
+    const araUrl = `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-${ed.key}.min.json`;
+
+    const [indJson, araJson] = await Promise.all([
+      fetchJson(indUrl),
+      fetchJson(araUrl),
+    ]);
+
+    const arabicByNumber = new Map();
+    for (const ah of araJson.hadiths || []) {
+      const num = Number(ah.hadithnumber) || 0;
+      const arText = cleanText(ah.text);
+      if (num > 0 && /[\u0600-\u06FF]/.test(arText) && arText.length >= 15) {
+        arabicByNumber.set(num, arText);
+      }
     }
-    const json = await res.json();
+
     const candidates = [];
-    for (const h of json.hadiths || []) {
+    for (const h of indJson.hadiths || []) {
       if (!isVerifiedShahih(h, ed.allShahih)) {
         continue;
       }
@@ -171,19 +191,32 @@ async function main() {
       if (num <= 0) {
         continue;
       }
-      const cleaned = stripSanadAndShorten(h.text);
-      if (!cleaned) {
+      const arabicText = arabicByNumber.get(num);
+      if (!arabicText) {
         continue;
       }
-      const dedupKey = cleaned.toLowerCase().slice(0, 65);
+      const fullIndonesian = cleanText(h.text);
+      const preview = stripSanadForPreview(fullIndonesian);
+      if (!preview || fullIndonesian.length < 35) {
+        continue;
+      }
+      const dedupKey = preview.toLowerCase().slice(0, 65);
       if (seenPrefixes.has(dedupKey)) {
         continue;
       }
       seenPrefixes.add(dedupKey);
-      candidates.push([ed.narratorIdx, num, cleaned]);
+      candidates.push({
+        narratorIdx: ed.narratorIdx,
+        number: num,
+        preview,
+        fullIndonesian,
+        arabicText,
+      });
     }
     poolsByBook.push({ ed, candidates });
-    console.log(`${ed.narrator}: ${candidates.length} clean unique Shahih candidates`);
+    console.log(
+      `${ed.narrator}: ${candidates.length} clean unique Shahih candidates with Arabic matan`
+    );
   }
 
   const selected = [];
@@ -205,20 +238,55 @@ async function main() {
   const finalItems = selected.slice(0, TARGET_TOTAL);
   deterministicShuffle(finalItems, SHUFFLE_SEED);
 
+  const compactPreviewItems = finalItems.map((item) => [
+    item.narratorIdx,
+    item.number,
+    item.preview,
+  ]);
+
   const payload = {
-    version: 1,
-    total: finalItems.length,
+    version: 2,
+    total: compactPreviewItems.length,
+    shardSize: SHARD_SIZE,
     narrators: EDITIONS.map((e) => e.narrator),
-    items: finalItems,
+    items: compactPreviewItems,
   };
 
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
   writeFileSync(OUTPUT_PATH, JSON.stringify(payload), "utf8");
+
+  rmSync(SHARDS_DIR, { recursive: true, force: true });
+  mkdirSync(SHARDS_DIR, { recursive: true });
+
+  const shardCount = Math.ceil(finalItems.length / SHARD_SIZE);
+  let maxShardBytes = 0;
+  for (let s = 0; s < shardCount; s += 1) {
+    const start = s * SHARD_SIZE;
+    const chunk = finalItems
+      .slice(start, start + SHARD_SIZE)
+      .map((item) => [item.fullIndonesian, item.arabicText]);
+    const shardPath = resolve(SHARDS_DIR, `shard-${s}.json`);
+    const serialized = JSON.stringify(chunk);
+    maxShardBytes = Math.max(maxShardBytes, Buffer.byteLength(serialized, "utf8"));
+    writeFileSync(shardPath, serialized, "utf8");
+  }
+
   const counts = new Array(EDITIONS.length).fill(0);
   for (const item of finalItems) {
-    counts[item[0]] += 1;
+    counts[item.narratorIdx] += 1;
   }
-  console.log("Written", OUTPUT_PATH, "total:", finalItems.length, "byNarrator:", counts);
+  console.log(
+    "Written",
+    OUTPUT_PATH,
+    "+",
+    shardCount,
+    "shards. Total:",
+    finalItems.length,
+    "Max shard bytes:",
+    maxShardBytes,
+    "byNarrator:",
+    counts
+  );
 }
 
 main().catch((err) => {

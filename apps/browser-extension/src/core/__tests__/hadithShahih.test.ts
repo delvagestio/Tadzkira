@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -6,7 +6,9 @@ import {
   HADITH_ROTATION_INTERVAL_MS,
   getHadithSlotIndex,
   selectShahihHadith,
+  transliterateArabicToLatin,
   type HadithDatasetPayload,
+  type HadithShardTuple,
 } from "../hadithShahih";
 
 describe("hadithShahih", () => {
@@ -33,21 +35,33 @@ describe("hadithShahih", () => {
     const second = selectShahihHadith(null, t1);
     const wrapped = selectShahihHadith(null, tWrap);
 
-    expect(first).toEqual(FALLBACK_SHAHIH_HADITHS[0]);
-    expect(second).toEqual(FALLBACK_SHAHIH_HADITHS[1]);
+    expect(first).toEqual({ index: 0, ...FALLBACK_SHAHIH_HADITHS[0] });
+    expect(second).toEqual({ index: 1, ...FALLBACK_SHAHIH_HADITHS[1] });
     expect(wrapped).toEqual(first);
   });
 
-  it("bundles at least 10,000 verified Shahih hadiths across Bukhari, Muslim, Tirmidzi, and other Imams", () => {
-    const datasetPath = resolve(
-      __dirname,
-      "../../../public/data/hadith-shahih.json"
+  it("transliterates Arabic hadith matan cleanly without leaving Arabic glyphs", () => {
+    const latin = transliterateArabicToLatin(
+      "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى"
     );
+    expect(latin.length).toBeGreaterThan(20);
+    expect(/[\u0600-\u06FF]/.test(latin)).toBe(false);
+    expect(latin.toLowerCase()).toContain("bin-niyy");
+
+    const bless = transliterateArabicToLatin("صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ");
+    expect(bless.toLowerCase()).toContain("allâhu");
+    expect(/[\u0600-\u06FF]/.test(bless)).toBe(false);
+  });
+
+  it("bundles 10,000 verified Shahih hadiths and 10 Arabic+Indonesian shards across 6 Imams", () => {
+    const dataDir = resolve(__dirname, "../../../public/data");
+    const datasetPath = resolve(dataDir, "hadith-shahih.json");
     const raw = readFileSync(datasetPath, "utf8");
     const dataset = JSON.parse(raw) as HadithDatasetPayload;
 
     expect(dataset.total).toBeGreaterThanOrEqual(10000);
     expect(dataset.items.length).toBe(dataset.total);
+    expect(dataset.shardSize).toBe(1000);
     expect(dataset.narrators).toEqual(
       expect.arrayContaining([
         "HR. Imam Bukhari",
@@ -72,8 +86,22 @@ describe("hadithShahih", () => {
       expect(count).toBeGreaterThan(0);
     }
 
+    const expectedShards = Math.ceil(dataset.total / dataset.shardSize);
+    let shardTotal = 0;
+    for (let s = 0; s < expectedShards; s += 1) {
+      const shardFile = resolve(dataDir, "hadith-shards", `shard-${s}.json`);
+      expect(existsSync(shardFile)).toBe(true);
+      const shard = JSON.parse(readFileSync(shardFile, "utf8")) as HadithShardTuple[];
+      shardTotal += shard.length;
+      const sample = shard[0];
+      expect(sample[0].length).toBeGreaterThan(30);
+      expect(/[\u0600-\u06FF]/.test(sample[1])).toBe(true);
+    }
+    expect(shardTotal).toBe(dataset.total);
+
     const picked = selectShahihHadith(dataset, 5 * HADITH_ROTATION_INTERVAL_MS);
     expect(dataset.narrators).toContain(picked.narrator);
+    expect(picked.index).toBe(5);
     expect(picked.text.length).toBeGreaterThan(0);
   });
 });

@@ -5,8 +5,11 @@ import { TadzkiraLogo } from "../shared/TadzkiraLogo";
 import {
   getHadithSlotIndex,
   loadShahihHadithDataset,
+  loadShahihHadithDetail,
   selectShahihHadith,
   type HadithDatasetPayload,
+  type ShahihHadithDetail,
+  type ShahihHadithItem,
 } from "../core/hadithShahih";
 import {
   AUDIO_SLOT_LABELS,
@@ -128,12 +131,19 @@ export function PopupApp() {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [refreshFeedback, setRefreshFeedback] = useState<"idle" | "success">("idle");
   const [hadithDataset, setHadithDataset] = useState<HadithDatasetPayload | null>(null);
+  const [modalHadith, setModalHadith] = useState<ShahihHadithItem | null>(null);
+  const [modalDetail, setModalDetail] = useState<ShahihHadithDetail | null>(null);
+  const [modalLoading, setModalLoading] = useState<boolean>(false);
+  const [modalLargeArabic, setModalLargeArabic] = useState<boolean>(false);
+  const [copiedHadith, setCopiedHadith] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>("");
   const [loadError, setLoadError] = useState<string>("");
 
   const refreshTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const copyHadithTimerRef = useRef<number | null>(null);
+  const hadithDialogRef = useRef<HTMLDialogElement | null>(null);
   const lastNonZeroVolumeRef = useRef<number>(0.8);
 
   const showToast = (message: string) => {
@@ -215,6 +225,9 @@ export function PopupApp() {
       }
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
+      }
+      if (copyHadithTimerRef.current !== null) {
+        window.clearTimeout(copyHadithTimerRef.current);
       }
       if (hasStorageEvents) {
         chrome.storage.onChanged.removeListener(handleStorageChanged);
@@ -395,7 +408,64 @@ export function PopupApp() {
     () => selectShahihHadith(hadithDataset, nowMs),
     [hadithDataset, nowMs]
   );
-  const totalHadithCount = hadithDataset?.total ?? 10000;
+
+  const handleOpenHadithModal = async () => {
+    const snapshot = currentHadith;
+    setModalHadith(snapshot);
+    setCopiedHadith(false);
+
+    if (snapshot.fullText && snapshot.arabic && snapshot.latin) {
+      setModalDetail({
+        fullText: snapshot.fullText,
+        arabic: snapshot.arabic,
+        latin: snapshot.latin,
+      });
+      setModalLoading(false);
+    } else {
+      setModalDetail(null);
+      setModalLoading(true);
+    }
+
+    if (hadithDialogRef.current && !hadithDialogRef.current.open) {
+      hadithDialogRef.current.showModal();
+    }
+
+    if (!snapshot.fullText || !snapshot.arabic || !snapshot.latin) {
+      const detail = await loadShahihHadithDetail(hadithDataset, snapshot.index);
+      setModalDetail(detail);
+      setModalLoading(false);
+    }
+  };
+
+  const handleCloseHadithModal = () => {
+    if (hadithDialogRef.current?.open) {
+      hadithDialogRef.current.close();
+    }
+    setModalHadith(null);
+  };
+
+  const handleCopyHadith = async () => {
+    if (!modalHadith) return;
+    const parts: string[] = [];
+    if (modalDetail?.arabic) parts.push(modalDetail.arabic);
+    if (modalDetail?.latin) parts.push(modalDetail.latin);
+    parts.push(modalDetail?.fullText || modalHadith.text);
+    parts.push(`${modalHadith.narrator} · No. ${modalHadith.number}`);
+    try {
+      await navigator.clipboard.writeText(parts.join("\n\n"));
+      if (copyHadithTimerRef.current !== null) {
+        window.clearTimeout(copyHadithTimerRef.current);
+      }
+      setCopiedHadith(true);
+      showToast("Hadits disalin");
+      copyHadithTimerRef.current = window.setTimeout(() => {
+        setCopiedHadith(false);
+        copyHadithTimerRef.current = null;
+      }, 1500);
+    } catch {
+      setLoadError("Gagal menyalin hadits ke papan klip.");
+    }
+  };
 
   return (
     <main className="min-h-[540px] w-full bg-bg p-4 text-text">
@@ -623,9 +693,27 @@ export function PopupApp() {
                   <span className="font-semibold text-[var(--hero-bar)]">
                     {currentHadith.narrator} · No. {currentHadith.number}
                   </span>
-                  <span className="rounded-full bg-[var(--hero-surface)] px-2 py-0.5 font-medium">
-                    {totalHadithCount.toLocaleString("id-ID")} Hadits · 5 mnt
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenHadithModal()}
+                    className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
+                  >
+                    <span>Tampilkan semua</span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0"
+                    >
+                      <path
+                        d="M6 3.5L10.5 8L6 12.5"
+                        stroke="currentColor"
+                        strokeWidth={1.75}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -970,15 +1058,15 @@ export function PopupApp() {
             type="button"
             onClick={() => setShowDoa((prev) => !prev)}
             aria-expanded={isDoaExpanded}
-            className="tadzkira-press flex min-h-12 w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="tadzkira-press flex min-h-12 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
                 <svg
                   viewBox="0 0 16 16"
                   fill="none"
                   aria-hidden="true"
-                  className="h-4 w-4 shrink-0"
+                  className="h-4.5 w-4.5 shrink-0"
                 >
                   <path
                     d="M2.5 3.4C4.2 2.8 6.2 3 8 4.2C9.8 3 11.8 2.8 13.5 3.4V12.6C11.8 12 9.8 12.2 8 13.4C6.2 12.2 4.2 12 2.5 12.6V3.4Z"
@@ -995,19 +1083,14 @@ export function PopupApp() {
                   />
                 </svg>
               </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-[13px] font-bold text-text">
-                  <span>{DOA_SETELAH_ADZAN.title}</span>
-                  {isPlayingDoa ? (
-                    <span
-                      aria-hidden="true"
-                      className="tadzkira-pulse h-2 w-2 rounded-full bg-accent"
-                    />
-                  ) : null}
-                </span>
-                <span className="block truncate text-[11px] font-normal text-muted">
-                  Dibaca setelah adzan berkumandang
-                </span>
+              <span className="flex min-w-0 items-center gap-2 text-[15px] font-bold tracking-tight text-text">
+                <span className="truncate">{DOA_SETELAH_ADZAN.title}</span>
+                {isPlayingDoa ? (
+                  <span
+                    aria-hidden="true"
+                    className="tadzkira-pulse h-2 w-2 shrink-0 rounded-full bg-accent"
+                  />
+                ) : null}
               </span>
             </span>
 
@@ -1039,16 +1122,7 @@ export function PopupApp() {
           >
             <div className="overflow-hidden">
               <div className="border-t border-border bg-surface-elevated/60 p-3.5">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/25 bg-gold-soft px-2.5 py-0.5 text-[10.5px] font-semibold text-gold">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-gold"
-                    />
-                    <span>Mushaf Kemenag RI</span>
-                  </span>
-
-                  <div className="flex items-center gap-1.5">
+                <div className="mb-3 flex items-center justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setLargeArabic((prev) => !prev)}
@@ -1117,7 +1191,6 @@ export function PopupApp() {
                         </>
                       )}
                     </button>
-                  </div>
                 </div>
 
                 <div className="rounded-xl border border-gold/25 bg-gold-soft/55 px-3.5 py-3 dark:bg-surface">
@@ -1171,6 +1244,155 @@ export function PopupApp() {
             <span>{toastMessage}</span>
           </div>
         ) : null}
+
+        <dialog
+          ref={hadithDialogRef}
+          aria-labelledby="hadith-dialog-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            handleCloseHadithModal();
+          }}
+          onClick={(e) => {
+            if (e.target === hadithDialogRef.current) {
+              handleCloseHadithModal();
+            }
+          }}
+          className="tadzkira-dialog m-auto w-[min(92vw,420px)] max-h-[85vh] overflow-hidden rounded-2xl border border-border bg-surface p-0 text-text shadow-xl"
+        >
+          {modalHadith ? (
+            <div className="flex max-h-[85vh] flex-col">
+              <div className="flex items-center justify-between gap-2.5 border-b border-border bg-surface-elevated px-4 py-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent-soft text-accent">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0"
+                    >
+                      <path
+                        d="M2.5 3.4C4.2 2.8 6.2 3 8 4.2C9.8 3 11.8 2.8 13.5 3.4V12.6C11.8 12 9.8 12.2 8 13.4C6.2 12.2 4.2 12 2.5 12.6V3.4Z"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M8 4.2V13.4"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <h2
+                      id="hadith-dialog-title"
+                      className="truncate text-sm font-bold text-text"
+                    >
+                      Hadits Shahih
+                    </h2>
+                    <p className="truncate text-[11px] font-semibold text-gold">
+                      {modalHadith.narrator} · No. {modalHadith.number}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setModalLargeArabic((prev) => !prev)}
+                    aria-pressed={modalLargeArabic}
+                    title={modalLargeArabic ? "Perkecil teks Arab" : "Perbesar teks Arab"}
+                    className={`tadzkira-press rounded-lg border px-2 py-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      modalLargeArabic
+                        ? "border-accent bg-accent-soft text-accent"
+                        : "border-border bg-surface text-muted hover:border-border-strong hover:text-text"
+                    }`}
+                  >
+                    {modalLargeArabic ? "A-" : "A+"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyHadith()}
+                    title="Salin hadits"
+                    className={`tadzkira-press rounded-lg border px-2 py-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      copiedHadith
+                        ? "border-accent bg-accent-soft text-accent"
+                        : "border-border bg-surface text-muted hover:border-border-strong hover:text-text"
+                    }`}
+                  >
+                    {copiedHadith ? "Tersalin" : "Salin"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseHadithModal}
+                    aria-label="Tutup dialog hadits"
+                    className="tadzkira-press inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-surface text-muted hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                    >
+                      <path
+                        d="M4 4L12 12M12 4L4 12"
+                        stroke="currentColor"
+                        strokeWidth={1.75}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-3 overflow-y-auto p-4">
+                {modalLoading ? (
+                  <p className="text-xs text-muted">Memuat teks Arab dan Latin hadits...</p>
+                ) : null}
+
+                {modalDetail?.arabic ? (
+                  <div className="rounded-xl border border-gold/25 bg-gold-soft/55 px-3.5 py-3 dark:bg-surface-elevated">
+                    <p
+                      dir="rtl"
+                      lang="ar"
+                      className={`tadzkira-mushaf-text text-right text-text transition-all duration-150 ${
+                        modalLargeArabic
+                          ? "text-[24px] leading-[2.35]"
+                          : "text-[20px] leading-[2.25]"
+                      }`}
+                    >
+                      {modalDetail.arabic}
+                    </p>
+                  </div>
+                ) : null}
+
+                {modalDetail?.latin ? (
+                  <div>
+                    <p className="mb-1 text-[11px] font-semibold text-muted">
+                      Transliterasi Latin
+                    </p>
+                    <p className="text-xs italic leading-relaxed text-muted">
+                      {modalDetail.latin}
+                    </p>
+                  </div>
+                ) : null}
+
+                <div>
+                  <p className="mb-1 text-[11px] font-semibold text-accent">
+                    Terjemahan Lengkap
+                  </p>
+                  <div className="rounded-r-lg border-l-2 border-accent/60 bg-accent-soft/45 px-3 py-2.5">
+                    <p className="text-xs leading-relaxed text-text">
+                      {modalDetail?.fullText || modalHadith.text}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </dialog>
       </div>
     </main>
   );

@@ -59,7 +59,7 @@ Each audio slot (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) support
 - **HTTPS Streaming (`stream_https`):** Strict `https:` URL validation with automatic local fallback to `bundled` audio if the network stream fails or drops.
 
 ### 4. Distraction-Free Popup & Options UX
-- **Popup (`400px` wide):** Displays an animated non-clickable **Tadzkira** emblem, Gregorian and Hijri dates, next-prayer countdown + clean **Prayer Cycle Progress Rail**, a rotating 5-minute **Shahih Hadith** card drawn from an offline `10,000`-hadith corpus (`HR. Imam Bukhari`, `HR. Imam Muslim`, `HR. Imam At-Tirmidzi`, `HR. Imam Abu Dawud`, `HR. Imam An-Nasa'i`, `HR. Imam Ibnu Majah`), streamlined 5-prayer rows with animated non-clickable phase icons and 1-tap mute toggles, quick audio controls (global volume slider, 1-click stop, test Tarhiim/Adzan/Doa playback), and a theme-harmonized **Doa Setelah Adzan** reader set in the official Kemenag RI **LPMQ Isep Misbah** mushaf typeface.
+- **Popup (`400px` wide):** Displays an animated non-clickable **Tadzkira** emblem, Gregorian and Hijri dates, next-prayer countdown + clean **Prayer Cycle Progress Rail**, a rotating 5-minute **Shahih Hadith** card drawn from an offline `10,000`-hadith corpus (`HR. Imam Bukhari`, `HR. Imam Muslim`, `HR. Imam At-Tirmidzi`, `HR. Imam Abu Dawud`, `HR. Imam An-Nasa'i`, `HR. Imam Ibnu Majah`) with an interactive **Tampilkan semua** reader modal showing full Indonesian text, original Arabic script, and Latin transliteration, streamlined 5-prayer rows with animated non-clickable phase icons and 1-tap mute toggles, quick audio controls (global volume slider, 1-click stop, test Tarhiim/Adzan/Doa playback), and a streamlined, theme-harmonized **Doa Setelah Adzan** reader set in the official Kemenag RI **LPMQ Isep Misbah** mushaf typeface.
 - **Minimal-Intrusion Guarantee:** Intentionally omits desktop push notifications (`chrome.notifications`) and toolbar badge counters (`chrome.action.setBadgeText`).
 
 ---
@@ -92,7 +92,7 @@ Verified against `apps/browser-extension/package.json`:
 | **Styling** | Tailwind CSS (`@tailwindcss/vite`) | `^4.0.0` | Token-driven light/dark theme & responsive layout |
 | **Build Tool** | Vite (`@vitejs/plugin-react`) | `^4.3.4` | Multi-entry bundle (`popup`, `options`, `offscreen`, `background`) |
 | **Prayer Math** | `adhan` | `^4.4.3` | Offline Kemenag RI prayer time calculation fallback |
-| **Test Runner** | Vitest | `^3.0.5` | Deterministic unit tests (4 suites, 31 passing tests) |
+| **Test Runner** | Vitest | `^3.0.5` | Deterministic unit tests (4 suites, 32 passing tests) |
 | **Linter** | ESLint + `typescript-eslint` | `^10.16.0` / `^8.74.0` | Static code quality and React Hooks enforcement |
 
 ---
@@ -114,7 +114,7 @@ npm install
 # Quality verification gates
 npm run typecheck    # TypeScript check (tsc --noEmit)
 npm run lint         # ESLint across all modules
-npm test             # Vitest unit suites (4 suites, 31 tests)
+npm test             # Vitest unit suites (4 suites, 32 tests)
 npm run build        # Production MV3 bundle -> dist/
 ```
 
@@ -124,7 +124,7 @@ Additional development scripts in `apps/browser-extension/package.json`:
 | :--- | :--- | :--- |
 | `npm run dev` | `vite build --watch` | Continuous watch build outputting to `dist/` during local development |
 | `npm run generate:assets` | `node scripts/generate-assets.mjs` | Regenerates extension icons (`16`, `48`, `128` px) and offline placeholder `.wav` files |
-| `npm run build:hadith` | `node scripts/build-hadith-dataset.mjs` | Rebuilds the offline 10,000 verified Shahih Hadith JSON corpus (`public/data/hadith-shahih.json`) |
+| `npm run build:hadith` | `node scripts/build-hadith-dataset.mjs` | Rebuilds the offline 10,000 verified Shahih Hadith index and Arabic/Indonesian shards (`public/data/`) |
 
 ### Load Unpacked in Chrome or Edge
 
@@ -145,7 +145,7 @@ Tadzkira/
 │   ├── browser-extension/            # Phase 1: Chrome & Edge Manifest V3 extension
 │   │   ├── public/
 │   │   │   ├── manifest.json         # Minimal-permission MV3 manifest
-│   │   │   ├── data/                 # Offline 10,000 Shahih Hadith JSON dataset
+│   │   │   ├── data/                 # Offline 10k Shahih Hadith index & 10 Arabic/ID shards
 │   │   │   ├── fonts/                # Official Kemenag RI LPMQ Isep Misbah WOFF2 mushaf font
 │   │   │   ├── icons/                # icon-16.svg & rasterized PNGs (16, 48, 128)
 │   │   │   └── audio/                # Bundled offline .wav placeholders (4 slots)
