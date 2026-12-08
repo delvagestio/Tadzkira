@@ -1,7 +1,5 @@
 # Tadzkira
 
-> Personal worship reminder ecosystem engineered for precision, calm focus, and 100% offline reliability — starting with a lightweight Chrome & Edge Manifest V3 extension for daily prayers, Sholawat Tarhiim, Adzan, and Doa Setelah Adzan.
-
 ![Platform](https://img.shields.io/badge/Platform-Chrome%20%26%20Edge%20(MV3)-0f5132?style=flat-square)
 ![Phase 1 Status](https://img.shields.io/badge/Phase%201-Core%20Implemented%20%E2%80%A2%20Automated%20Checks%20Passed-198754?style=flat-square)
 ![Manual QA](https://img.shields.io/badge/Browser%20QA-Pending%20Manual%20Verification-b45309?style=flat-square)
