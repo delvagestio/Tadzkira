@@ -57,16 +57,16 @@
     "summary": "Pecahan data JSON shard ke-9 berisi 1.000 tuple [fullText, arabic] hadits shahih (indeks 9000 sampai 9999) untuk pemuatan teks lengkap bahasa Indonesia dan tulisan Arab secara offline."
   },
   "apps/browser-extension/public/manifest.json": {
-    "summary": "Konfigurasi Manifest V3 ekstensi Chrome dan Edge dengan izin minimal alarms, storage, offscreen, dan geolocation tanpa host_permissions, service worker background.js, popup, halaman options, serta ikon 16/48/128 piksel."
+    "summary": "Konfigurasi Manifest V3 ekstensi Chrome dan Edge dengan izin minimal alarms, storage, offscreen, dan geolocation, host_permissions tunggal ke api.myquran.com untuk sinkron jadwal sholat, service worker background.js, popup, halaman options, serta ikon 16/48/128 piksel."
   },
   "apps/browser-extension/README.md": {
-    "summary": "Dokumentasi aplikasi ekstensi Chrome dan Edge Tahap 1 v1.2 yang menjelaskan jadwal offline Kemenag RI dari geolokasi perangkat, dataset 514 kabupaten/kota, perintah build:cities, 30 unit test pada 5 berkas, serta langkah Load unpacked di browser."
+    "summary": "Dokumentasi aplikasi ekstensi Chrome dan Edge Tahap 1 v1.2 yang menjelaskan sinkronisasi online-first jadwal sholat via MyQuran (data Bimas Islam Kemenag RI) beserta fallback offline adhan, dataset 514 kabupaten/kota dengan ID kota MyQuran, perintah build:cities, 41 unit test pada 5 berkas, serta langkah Load unpacked di browser."
   },
   "apps/browser-extension/scripts/build-hadith-dataset.mjs": {
     "summary": "Skrip Node.js deterministik untuk mengekstrak matan sabda utuh tanpa rantai sanad panjang dan tanpa potongan 210 karakter melalui extractMatanSummary, mendukung pembaruan offline langsung dari 10 berkas shard lewat argumen --from-shards."
   },
   "apps/browser-extension/scripts/build-indonesia-cities.mjs": {
-    "summary": "Skrip Node.js untuk mengunduh dan memvalidasi 514 kabupaten serta kota Indonesia beserta koordinat pusatnya lalu menghasilkan modul src/shared/indonesiaCities.ts."
+    "summary": "Skrip Node.js untuk mengunduh 514 kabupaten/kota Indonesia beserta daftar kota MyQuran v2, mencocokkan ID kota MyQuran lewat normalisasi kunci serta alias wilayah khusus, dan menghasilkan modul tuple 4 elemen di src/shared/indonesiaCities.ts."
   },
   "apps/browser-extension/scripts/generate-assets.mjs": {
     "summary": "Skrip generator aset offline Node.js yang membuat gambar ikon PNG (16x16, 48x48, 128x128) dan empat berkas audio WAV bawaan (tarhiim.wav, adzan-regular.wav, adzan-subuh.wav, doa-setelah-adzan.wav) secara programatik.",
@@ -86,7 +86,7 @@
     ]
   },
   "apps/browser-extension/src/background/index.ts": {
-    "summary": "Service Worker Manifest V3 stateless yang menyinkronkan jadwal sholat offline, mengelola alarm harian, alarm geolokasi berkala 60 menit (LOCATION_REFRESH_ALARM), satu Offscreen Document gabungan AUDIO_PLAYBACK dan GEOLOCATION, serta penghitungan ulang jadwal bila posisi bergeser lebih dari 5 km."
+    "summary": "Service Worker Manifest V3 stateless yang menjalankan sinkronisasi jadwal sholat online-first via MyQuran dan fallback offline saat popup dibuka, browser startup, install, alarm harian, dan alarm geolokasi 60 menit melalui satu Offscreen Document gabungan AUDIO_PLAYBACK dan GEOLOCATION."
   },
   "apps/browser-extension/src/core/audioStorage.ts": {
     "summary": "Modul validasi sumber audio dan penyimpanan file audio pribadi berbasis IndexedDB pada database tadzkira-audio-db serta store custom_audio_files.",
@@ -112,13 +112,13 @@
     ]
   },
   "apps/browser-extension/src/core/hadithShahih.ts": {
-    "summary": "Modul pengelola 10.000 hadits shahih offline: memuat hadith-shahih.json, merotasi hadits tiap 5 menit (selectShahihHadith, getHadithSlotIndex), memuat shard detail (loadShahihHadithDetail), dan mentransliterasikan teks Arab ke Latin (transliterateArabicToLatin)."
+    "summary": "Modul pengelola 10.000 hadits shahih offline: memuat hadith-shahih.json, menyusun ringkasan kartu hadits via buildHadithSummary, merotasi hadits tiap 5 menit (selectShahihHadith, getHadithSlotIndex), memuat shard detail (loadShahihHadithDetail), dan mentransliterasikan teks Arab ke Latin."
   },
   "apps/browser-extension/src/core/location.ts": {
-    "summary": "Modul lokasi otomatis offline yang menghitung jarak Haversine (calculateDistanceKm), mencocokkan label 514 kabupaten dan kota Indonesia dalam radius 150 km (findNearestIndonesianCity, buildLocationPreference), mendeteksi pergeseran lebih dari 5 km (hasLocationShifted), dan membaca navigator.geolocation (requestBrowserGeolocation)."
+    "summary": "Modul lokasi otomatis offline yang menghitung jarak Haversine (calculateDistanceKm), mencocokkan label 514 kabupaten/kota Indonesia beserta ID kota MyQuran dalam radius 150 km (findNearestIndonesianCity, buildLocationPreference), mendeteksi geser di atas 5 km, dan membaca navigator.geolocation."
   },
   "apps/browser-extension/src/core/prayerSchedule.ts": {
-    "summary": "Mesin jadwal sholat 100% offline berbasis pustaka adhan standar Kemenag RI (MABIMS +2 menit ihtiyati) yang menghitung waktu sholat langsung dari koordinat perangkat dan memanfaatkan cache saat perpindahan berada di bawah 5 km."
+    "summary": "Mesin jadwal sholat online-first yang menyinkronkan 5 waktu sholat harian dari MyQuran API v2 (data Bimas Islam Kemenag RI) lewat kemenagCityId dan menjaga cache online pada hari yang sama, dengan fallback otomatis ke kalkulasi offline adhan Kemenag RI saat jaringan gagal atau di luar Indonesia."
   },
   "apps/browser-extension/src/core/storage.ts": {
     "summary": "Lapisan abstraksi penyimpanan lokal ekstensi yang membaca dan menulis UserSettings, DailyPrayerSchedule, ScheduledAlarmMeta, dan AudioPlaybackState via chrome.storage.local dengan fallback memori untuk unit test.",
@@ -144,13 +144,13 @@
     "summary": "Unit test Vitest yang memverifikasi kelengkapan teks Arab, transliterasi Latin, dan terjemahan Bahasa Indonesia pada konstanta DOA_SETELAH_ADZAN."
   },
   "apps/browser-extension/src/core/__tests__/hadithShahih.test.ts": {
-    "summary": "Suite unit test Vitest untuk menguji rotasi 5 menit, transliterasi Arab ke Latin, keutuhan 10.000 indeks hadits serta 10 shard, dan ketersediaan rangkuman matan panjang di atas 250 karakter."
+    "summary": "Suite unit test Vitest untuk menguji pembentukan ringkasan hadits (buildHadithSummary), rotasi 5 menit, transliterasi Arab ke Latin, keutuhan 10.000 indeks hadits serta 10 shard, dan ketersediaan rangkuman matan panjang di atas 250 karakter."
   },
   "apps/browser-extension/src/core/__tests__/location.test.ts": {
-    "summary": "Suite unit test Vitest untuk memverifikasi kelengkapan 514 kabupaten dan kota Indonesia, perhitungan jarak Haversine, pencocokan label wilayah atau koordinat luar negeri, dan deteksi pergeseran lebih dari 5 km."
+    "summary": "Suite unit test Vitest untuk memverifikasi kelengkapan 514 kabupaten/kota Indonesia beserta ID kota MyQuran 4 digit, perhitungan jarak Haversine, pencocokan label wilayah atau koordinat luar negeri, dan deteksi pergeseran lebih dari 5 km."
   },
   "apps/browser-extension/src/core/__tests__/prayerSchedule.test.ts": {
-    "summary": "Suite unit test Vitest untuk memverifikasi kalkulator offline Kemenag RI pada berbagai koordinat Indonesia, pemakaian cache versus hitung ulang di atas 5 km, validasi URL HTTPS, dan validasi berkas audio."
+    "summary": "Suite unit test Vitest dengan mocked fetch untuk menguji sinkronisasi jadwal sholat online MyQuran, cache hari yang sama tanpa penurunan ke offline, percobaan ulang setelah cache offline, fallback offline pada respons gagal atau galat HTTP, serta validasi URL HTTPS dan file audio."
   },
   "apps/browser-extension/src/core/__tests__/tarhiimRules.test.ts": {
     "summary": "Suite unit test Vitest untuk menguji penguncian aturan Tarhiim, getFollowUpAudioSlot ke doa_adzan, migrasi normalizeSettings dari data lama berisi cityId dan offsetMinutes, serta rencana alarm harian."
@@ -162,7 +162,7 @@
     "summary": "Worker di dalam Offscreen Document tunggal yang memutar audio (bawaan, streaming HTTPS dengan fallback, Blob IndexedDB) dan menangani permintaan OFFSCREEN_GET_GEOLOCATION tanpa memutus pemutaran audio yang sedang berjalan."
   },
   "apps/browser-extension/src/options/App.tsx": {
-    "summary": "Komponen antarmuka React halaman Pengaturan (OptionsApp) berdesain compact dan responsif dengan header TadzkiraLogo tunggal, form semantik, strip telemetri lokasi perangkat otomatis 3 segmen bersekat garis tipis, tabel aturan Tarhiim 5 baris rapat tanpa koreksi menit, pengatur volume plus tombol bisu cepat, dan 4 kartu sumber audio segmented bervalidasi HTTPS aksesibel."
+    "summary": "Komponen antarmuka React halaman Pengaturan (OptionsApp) berdesain compact dengan header TadzkiraLogo tunggal, strip telemetri lokasi otomatis beserta status sumber jadwal MyQuran Online atau Cadangan Offline Kemenag RI, tabel Tarhiim 5 baris, pengatur volume, dan 4 kartu sumber audio segmented."
   },
   "apps/browser-extension/src/options/main.tsx": {
     "summary": "Titik masuk React untuk halaman Pengaturan (Options) yang me-render komponen OptionsApp dan mengimpor stylesheet Tailwind bersama."
@@ -171,7 +171,7 @@
     "summary": "Berkas HTML root untuk halaman Pengaturan Tadzkira yang memuat skrip modul options/main.tsx."
   },
   "apps/browser-extension/src/popup/App.tsx": {
-    "summary": "Komponen antarmuka React Popup (PopupApp) ringkas dengan lokasi otomatis di bawah judul Tadzkira, tombol ikon Refresh dan Settings compact, tanggal Masehi dan Hijriyah sejajar header Jadwal Sholat, kartu Hadits Shahih dengan ekspansi inline Selengkapnya maksimal 160px plus Tutup serta dialog Tampilkan semua (mushaf LPMQ, teks Latin tanpa label, dan kotak Terjemahan), deck kontrol audio dua baris padat, dan bilah Doa Setelah Adzan compact dengan format kotak Terjemahan yang selaras."
+    "summary": "Komponen antarmuka React Popup (PopupApp) ringkas dengan geolokasi otomatis saat popup dibuka, tombol Refresh dan Settings compact, tanggal sejajar header Jadwal Sholat, kartu Hadits Shahih yang hanya menampilkan ringkasan hadits dengan satu tombol Tampilkan semua ke modal lengkap (mushaf LPMQ, teks Latin tanpa label, dan kotak Terjemahan), deck audio dua baris padat, serta bilah Doa Setelah Adzan selaras."
   },
   "apps/browser-extension/src/popup/main.tsx": {
     "summary": "Titik masuk React untuk jendela Popup ekstensi yang me-render komponen PopupApp dan mengimpor stylesheet Tailwind bersama."
@@ -183,19 +183,19 @@
     "summary": "Komponen ikon vektor SVG bergaya lineal untuk tombol aksi antarmuka ekstensi, yaitu SettingsGearIcon dan RefreshSyncIcon."
   },
   "apps/browser-extension/src/shared/constants.ts": {
-    "summary": "Pusat konstanta ekstensi mencakup urutan dan label 5 waktu sholat, jalur empat audio bawaan, kunci chrome.storage.local, alarm geolokasi 60 menit, ambang geser 5 km, koordinat bawaan Jakarta, batas radius label 150 km, serta createDefaultSettings."
+    "summary": "Pusat konstanta ekstensi mencakup urutan dan label 5 waktu sholat, base URL serta batas waktu sinkronisasi jadwal MyQuran (api.myquran.com), jalur audio bawaan, kunci penyimpanan, alarm 60 menit, ambang geser 5 km, koordinat serta ID kota bawaan Jakarta, dan createDefaultSettings."
   },
   "apps/browser-extension/src/shared/doaAdzan.ts": {
     "summary": "Menyimpan konstanta DOA_SETELAH_ADZAN yang berisi judul, teks Arab lengkap (termasuk lafaz sayyidina dan wad-darajatar rafiah), transliterasi Latin, dan terjemahan Bahasa Indonesia untuk ditampilkan di Popup."
   },
   "apps/browser-extension/src/shared/indonesiaCities.ts": {
-    "summary": "Dataset bundel offline berisi 514 tuple nama dan koordinat pusat kabupaten/kota Indonesia (INDONESIA_CITIES) untuk pencocokan label lokasi terdekat berbasis Haversine."
+    "summary": "Dataset bundel offline berisi 514 tuple 4 elemen [nama, lintang, bujur, kemenagCityId] untuk seluruh kabupaten/kota Indonesia (INDONESIA_CITIES) guna mencocokkan label lokasi terdekat dan ID kota MyQuran v2."
   },
   "apps/browser-extension/src/shared/messages.ts": {
     "summary": "Definisi union type RuntimeMessage dan RuntimeResponse untuk komunikasi MV3 antara Popup/Options, Service Worker latar, dan Offscreen Document termasuk SYNC_LOCATION, OFFSCREEN_GET_GEOLOCATION, dan OFFSCREEN_AUDIO_ENDED."
   },
   "apps/browser-extension/src/shared/mockData.ts": {
-    "summary": "Menyediakan fungsi createInitialDashboardState dengan locationLabel serta koordinat bawaan sebagai data awal sementara pada UI Popup sebelum respons Service Worker diterima."
+    "summary": "Menyediakan fungsi createInitialDashboardState dengan label lokasi, koordinat, dan kemenagCityId bawaan sebagai data awal sementara pada UI Popup sebelum respons Service Worker diterima."
   },
   "apps/browser-extension/src/shared/PrayerIcons.tsx": {
     "summary": "Komponen ikon vektor SVG non-klikabel dan beranimasi untuk header jadwal (PrayerMatClockIcon) serta lima fase waktu sholat harian (PrayerPhaseIcon)."
@@ -210,7 +210,7 @@
     "summary": "Komponen emblem SVG dekoratif beranimasi TadzkiraLogo bertema kubah hijau zamrud dan bulan sabit emas untuk header popup ekstensi."
   },
   "apps/browser-extension/src/shared/types.ts": {
-    "summary": "Kontrak tipe data TypeScript utama untuk ekstensi v1.2, mendefinisikan PrayerName, AudioSlot, AudioSourceType, LocationSource, GeoCoordinates, LocationPreference, ScheduleSource (OFFLINE_ADHAN), TarhiimRule, UserSettings, DailyPrayerSchedule, ScheduledAlarmMeta, AudioPlaybackState, dan DashboardState."
+    "summary": "Kontrak tipe data TypeScript utama untuk ekstensi v1.2, mendefinisikan LocationPreference dan DailyPrayerSchedule dengan kemenagCityId serta syncError, ScheduleSource (KEMENAG_ONLINE dan OFFLINE_ADHAN), TarhiimRule, UserSettings, ScheduledAlarmMeta, AudioPlaybackState, dan DashboardState."
   },
   "apps/browser-extension/tsconfig.json": {
     "summary": "Konfigurasi kompilator TypeScript mode strict untuk target ES2022 dan JSX React dengan tipe global chrome, node, dan vitest/globals."
@@ -225,16 +225,16 @@
     "summary": "Dokumentasi ringkasan ruang lingkup Tahap 2 untuk aplikasi Android (.apk) Tadzkira yang mencakup Al-Qur'an Tajweed, doa harian, Amaliah TQN PP Suryalaya, Maulid Nabi, sholat sunnah amanat Abah Anom, dan aturan mutlak sumber resmi PP Suryalaya."
   },
   "docs/architecture.md": {
-    "summary": "Dokumen arsitektur teknis Tahap 1 v1.2 yang merinci tech stack Manifest V3, struktur berkas ekstensi aktual, diagram sequence Service Worker ke satu Offscreen Document gabungan AUDIO_PLAYBACK dan GEOLOCATION (alarm 60 menit, ambang 5 km), serta matriks izin minimal dengan geolocation dan tanpa host_permissions."
+    "summary": "Dokumen arsitektur teknis Tahap 1 v1.2 yang merinci tech stack Manifest V3, alur sinkronisasi jadwal online-first via MyQuran dengan fallback offline adhan, diagram sequence Service Worker dan Offscreen Document gabungan, serta matriks izin minimal termasuk host_permissions api.myquran.com."
   },
   "docs/ERD.md": {
-    "summary": "Dokumen skema data Tadzkira v1.2 yang memetakan penyimpanan lokal Tahap 1 (chrome.storage.local tanpa offsetMinutes dan cityId, lokasi otomatis Haversine 514 kab/kota, sumber selalu OFFLINE_ADHAN, serta IndexedDB) dan menjaga ERD konseptual aplikasi mobile Tahap 2."
+    "summary": "Dokumen skema data Tadzkira v1.2 yang memetakan penyimpanan lokal Tahap 1 (chrome.storage.local dengan kemenagCityId, syncError, dan ScheduleSource KEMENAG_ONLINE atau OFFLINE_ADHAN, serta IndexedDB) dan menjaga ERD konseptual aplikasi mobile Tahap 2."
   },
   "docs/feature-map.md": {
-    "summary": "Peta visual arsitektur tiga elemen (Modul Fitur, Entitas Data, dan Integrasi) v1.2 untuk ekstensi Tahap 1 lengkap dengan diagram Mermaid dan matriks keterlacakan lokasi otomatis offline, label 514 kab/kota di src/shared/indonesiaCities.ts, serta kartu Hadits Selengkapnya."
+    "summary": "Peta visual arsitektur tiga elemen (Modul Fitur, Entitas Data, dan Integrasi) v1.2 lengkap dengan diagram Mermaid sinkronisasi MyQuran online-first, fallback offline adhan, pemetaan 514 ID kota di indonesiaCities.ts, dan kartu ringkasan hadits dengan modal Tampilkan semua."
   },
   "docs/PRD.md": {
-    "summary": "Dokumen Product Requirements Document (PRD) Tadzkira v1.2 yang menetapkan peta jalan 3 tahap, spesifikasi dan status selesai implementasi jadwal sholat offline Kemenag RI berbasis geolokasi 60 menit/5 km, penghapusan MyQuran dan koreksi menit, kartu Hadits Selengkapnya, Non-Goals, dan milestone M7."
+    "summary": "Dokumen Product Requirements Document (PRD) Tadzkira v1.2 yang menetapkan peta jalan 3 tahap, spesifikasi sinkronisasi online-first MyQuran (data Bimas Islam Kemenag RI) dengan fallback offline adhan, kartu ringkasan hadits dengan modal Tampilkan semua, 41 pengujian lulus, Non-Goals, dan status milestone M7."
   },
   "docs/prompt-guide.md": {
     "summary": "Panduan prompt bertahap untuk alur Vibe Coding mulai dari setup fondasi MV3, pembuatan UI mock, mesin jadwal hibrida, Service Worker dan Offscreen Audio, verifikasi build, hingga transisi ke Tahap 2."
@@ -243,9 +243,9 @@
     "summary": "Hub dokumentasi utama proyek Tadzkira yang memetakan audiens pembaca, registri status seluruh dokumen, urutan baca untuk Tahap 1 maupun Tahap 2, serta prinsip tata kelola sumber resmi PP Suryalaya."
   },
   "GEMINI.md": {
-    "summary": "Kontrak kerja utama agen AI pada repositori Tadzkira yang memuat tech stack v1.2 (adhan offline Kemenag RI dan navigator.geolocation), konvensi satu Offscreen Document untuk AUDIO_PLAYBACK dan GEOLOCATION, izin minimal tanpa host_permissions, guardrails TQN PP Suryalaya, dan daftar skill termasuk BikinPakeAI."
+    "summary": "Kontrak kerja utama agen AI pada repositori Tadzkira yang memuat tech stack v1.2 (sinkron online MyQuran dengan catatan pihak ketiga dan fallback offline adhan), satu Offscreen Document untuk AUDIO_PLAYBACK dan GEOLOCATION, izin minimal beserta host_permissions api.myquran.com, aturan kartu ringkasan hadits, dan guardrails TQN PP Suryalaya."
   },
   "README.md": {
-    "summary": "Dokumentasi proyek Tadzkira yang merangkum fitur Tahap 1 (jadwal hibrida, aturan Tarhiim, Adzan, Doa Setelah Adzan otomatis, dan UI responsif), arsitektur Manifest V3, panduan build dan Load unpacked, peta jalan 3 tahap, aturan referensi PP Suryalaya, dan struktur monorepo."
+    "summary": "Dokumentasi proyek Tadzkira yang merangkum fitur Tahap 1 (sinkron online-first MyQuran sebagai sumber pihak ketiga data Bimas Islam Kemenag RI dengan fallback offline adhan, aturan Tarhiim, Adzan, Doa Setelah Adzan otomatis, dan ringkasan hadits), arsitektur MV3, panduan build dan Load unpacked, peta jalan 3 tahap, dan aturan PP Suryalaya."
   }
 }
