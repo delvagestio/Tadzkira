@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "description": "Pengingat jadwal sholat 5 waktu, Sholawat Tarhiim, Adzan Subuh dan Reguler untuk Chrome dan Edge.",
   "permissions": ["alarms", "storage", "offscreen", "geolocation"],
+  "host_permissions": ["https://api.myquran.com/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

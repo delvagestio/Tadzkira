@@ -49,6 +49,8 @@ export const LOCATION_REFRESH_ALARM = "tadzkira_location_refresh";
 export const LOCATION_REFRESH_PERIOD_MINUTES = 60;
 export const LOCATION_SHIFT_THRESHOLD_KM = 5;
 export const INDONESIA_LABEL_MAX_DISTANCE_KM = 150;
+export const KEMENAG_API_BASE_URL = "https://api.myquran.com/v2/sholat";
+export const SCHEDULE_SYNC_TIMEOUT_MS = 6_000;
 
 export const DEFAULT_JAKARTA_COORDS: GeoCoordinates = {
   latitude: -6.2088,
@@ -94,6 +96,7 @@ export function createDefaultSettings(): UserSettings {
       longitude: DEFAULT_JAKARTA_COORDS.longitude,
       displayLabel: "Sekitar Kota Jakarta Pusat",
       nearestCityName: "Kota Jakarta Pusat",
+      kemenagCityId: "1301",
       distanceKm: 0,
       source: "default",
       updatedAt: nowIso,

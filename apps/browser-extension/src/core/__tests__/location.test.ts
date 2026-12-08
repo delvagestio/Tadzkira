@@ -8,9 +8,10 @@ import {
 } from "../location";
 
 describe("location", () => {
-  it("bundles all 514 Indonesian regencies and cities with valid coordinates", () => {
+  it("bundles all 514 Indonesian regencies and cities with valid coordinates and Kemenag RI IDs", () => {
     expect(INDONESIA_CITIES.length).toBe(514);
-    for (const [name, lat, lon] of INDONESIA_CITIES) {
+    for (const [name, lat, lon, kemenagCityId] of INDONESIA_CITIES) {
+      expect(kemenagCityId).toMatch(/^\d{4}$/);
       expect(name.trim().length).toBeGreaterThan(2);
       expect(Number.isFinite(lat)).toBe(true);
       expect(Number.isFinite(lon)).toBe(true);
@@ -43,9 +44,12 @@ describe("location", () => {
     const jakarta = buildLocationPreference(-6.2088, 106.8456);
     expect(jakarta.displayLabel.startsWith("Sekitar ")).toBe(true);
     expect(jakarta.displayLabel.toLowerCase()).toContain("jakarta");
+    expect(jakarta.kemenagCityId).toBe("1301");
+    expect(bekasi.kemenagCityId).toMatch(/^\d{4}$/);
 
     const tokyo = buildLocationPreference(35.6762, 139.6503);
     expect(tokyo.distanceKm).toBeGreaterThan(150);
+    expect(tokyo.kemenagCityId).toBeUndefined();
     expect(tokyo.displayLabel).toBe(formatCoordinatesLabel(35.6762, 139.6503));
   });
 

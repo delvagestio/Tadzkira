@@ -43,20 +43,23 @@ export function findNearestIndonesianCity(
   latitude: number,
   longitude: number,
   cities: readonly IndonesiaCityTuple[] = INDONESIA_CITIES
-): { cityName: string; distanceKm: number } {
+): { cityName: string; distanceKm: number; kemenagCityId: string } {
   let bestName = "Kota Jakarta Pusat";
+  let bestCityId = "1301";
   let bestDistance = Number.POSITIVE_INFINITY;
 
-  for (const [name, cityLat, cityLon] of cities) {
+  for (const [name, cityLat, cityLon, cityId] of cities) {
     const distance = calculateDistanceKm(latitude, longitude, cityLat, cityLon);
     if (distance < bestDistance) {
       bestDistance = distance;
       bestName = name;
+      bestCityId = cityId;
     }
   }
 
   return {
     cityName: bestName,
+    kemenagCityId: bestCityId,
     distanceKm: Number.isFinite(bestDistance) ? Number(bestDistance.toFixed(1)) : 0,
   };
 }
@@ -91,6 +94,10 @@ export function buildLocationPreference(
     longitude,
     displayLabel,
     nearestCityName: nearest.cityName,
+    kemenagCityId:
+      nearest.distanceKm <= INDONESIA_LABEL_MAX_DISTANCE_KM
+        ? nearest.kemenagCityId
+        : undefined,
     distanceKm: nearest.distanceKm,
     source: options?.source ?? "geolocation",
     updatedAt: options?.updatedAt ?? new Date().toISOString(),

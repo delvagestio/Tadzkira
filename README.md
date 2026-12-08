@@ -33,10 +33,10 @@
 
 ## Key Capabilities & Business Rules
 
-### 1. Hybrid Prayer Schedule Engine
-- **Online Primary Source:** Queries official Indonesian municipality/regency schedules via the public **MyQuran API v2** (`https://api.myquran.com/*`), including city search and 9 built-in Indonesian preset cities (`KOTA JAKARTA`, `KOTA BANDUNG`, `KOTA TASIKMALAYA`, `KAB. TASIKMALAYA`, `KOTA SEMARANG`, `KOTA YOGYAKARTA`, `KOTA SURABAYA`, `KOTA MEDAN`, `KOTA MAKASSAR`).
-- **Offline Kemenag RI Fallback:** Automatically computes local prayer times using the `adhan` library configured with **Kemenag RI** calculation parameters when offline or if the upstream API fails — zero empty error screens.
-- **Fine-Grained Calibration:** Supports per-prayer manual minute offsets (`-15` to `+15` minutes) and per-prayer 1-tap mute toggles without deleting scheduled alarms.
+### 1. Online-First Kemenag RI Prayer Schedule Engine
+- **Online Source (MyQuran):** Always syncs the daily 5-time schedule online through the public **MyQuran API v2**, a third-party service that republishes Bimas Islam Kemenag RI data and can differ from the current official SIHAT figures by a few minutes in some regions (`https://api.myquran.com/v2/sholat/jadwal/{kemenagCityId}/{YYYY-MM-DD}`). The `kemenagCityId` is resolved offline from device geolocation against the bundled 514 Indonesian regency/city dataset. Sync runs on popup open, browser startup, install, the midnight refresh, and every 60-minute alarm.
+- **Offline Kemenag RI Fallback:** Computes local prayer times with the `adhan` library using **Kemenag RI** parameters only when the online request fails or times out without a valid same-day online cache, or when the device is more than `150 km` from any Indonesian city. A valid same-day online schedule is never downgraded to the offline result.
+- **Per-Prayer Mute:** Supports per-prayer 1-tap mute toggles without deleting scheduled alarms.
 
 ### 2. Deterministic Tarhiim, Adzan & Doa Sequence
 
@@ -57,7 +57,7 @@ Each audio slot (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) support
 - **HTTPS Streaming (`stream_https`):** Strict `https:` URL validation with automatic local fallback to `bundled` audio if the network stream fails or drops.
 
 ### 4. Distraction-Free Popup & Options UX
-- **Popup (`400px` wide):** Displays an animated non-clickable **Tadzkira** emblem, Gregorian and Hijri dates, next-prayer countdown + clean **Prayer Cycle Progress Rail**, a rotating 5-minute **Shahih Hadith** card drawn from an offline `10,000`-hadith corpus (`HR. Imam Bukhari`, `HR. Imam Muslim`, `HR. Imam At-Tirmidzi`, `HR. Imam Abu Dawud`, `HR. Imam An-Nasa'i`, `HR. Imam Ibnu Majah`) with an interactive **Tampilkan semua** reader modal showing full Indonesian text, original Arabic script, and Latin transliteration, streamlined 5-prayer rows with animated non-clickable phase icons and 1-tap mute toggles, quick audio controls (global volume slider, 1-click stop, test Tarhiim/Adzan/Doa playback), and a streamlined, theme-harmonized **Doa Setelah Adzan** reader set in the official Kemenag RI **LPMQ Isep Misbah** mushaf typeface.
+- **Popup (`400px` wide):** Displays an animated non-clickable **Tadzkira** emblem, Gregorian and Hijri dates, next-prayer countdown + clean **Prayer Cycle Progress Rail**, a rotating 5-minute **Shahih Hadith** card drawn from an offline `10,000`-hadith corpus (`HR. Imam Bukhari`, `HR. Imam Muslim`, `HR. Imam At-Tirmidzi`, `HR. Imam Abu Dawud`, `HR. Imam An-Nasa'i`, `HR. Imam Ibnu Majah`) that shows only a concise summary with a single **Tampilkan semua** button opening a reader modal with the original Arabic script, Latin text, and the full Indonesian **Terjemahan**, streamlined 5-prayer rows with animated non-clickable phase icons and 1-tap mute toggles, quick audio controls (global volume slider, 1-click stop, test Tarhiim/Adzan/Doa playback), and a streamlined, theme-harmonized **Doa Setelah Adzan** reader set in the official Kemenag RI **LPMQ Isep Misbah** mushaf typeface.
 - **Minimal-Intrusion Guarantee:** Intentionally omits desktop push notifications (`chrome.notifications`) and toolbar badge counters (`chrome.action.setBadgeText`).
 
 ---
@@ -89,7 +89,7 @@ Verified against `apps/browser-extension/package.json`:
 | **Language** | TypeScript | `^5.7.3` | Strict type safety across core, worker, offscreen, and UI |
 | **Styling** | Tailwind CSS (`@tailwindcss/vite`) | `^4.0.0` | Token-driven light/dark theme & responsive layout |
 | **Build Tool** | Vite (`@vitejs/plugin-react`) | `^4.3.4` | Multi-entry bundle (`popup`, `options`, `offscreen`, `background`) |
-| **Prayer Math** | `adhan` | `^4.4.3` | Offline Kemenag RI prayer time calculation fallback |
+| **Prayer Math** | `adhan` | `^4.4.3` | Offline Kemenag RI prayer time calculation (fallback only) |
 | **Test Runner** | Vitest | `^3.0.5` | Deterministic unit tests (4 suites, 32 passing tests) |
 | **Linter** | ESLint + `typescript-eslint` | `^10.16.0` / `^8.74.0` | Static code quality and React Hooks enforcement |
 
@@ -208,6 +208,6 @@ Start with [docs/README.md](./docs/README.md) for the full documentation hub, or
 ## Privacy & Security Guarantees
 
 - **Zero Server Storage & Zero Accounts (Phase 1):** All user preferences, prayer caches, alarm metadata, and custom audio blobs reside exclusively on the user's device.
-- **Zero Secrets in Repository:** Uses public MyQuran v2 city/schedule endpoints with no embedded API keys or credentials.
+- **Zero Secrets in Repository:** Uses the public MyQuran v2 schedule endpoint with no embedded API keys or credentials.
 - **Strict Network & URL Boundaries:** Extension host access is locked solely to `https://api.myquran.com/*`, and custom streaming slots reject non-`https:` URLs with automatic offline fallback.
 - **Zero Host-Page Injection:** No `content_scripts`, no `<all_urls>`, and no telemetry or analytics scripts.

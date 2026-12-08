@@ -10,7 +10,7 @@
 
 ## Storage Architecture Decision (Why Phase 1 Uses No RDBMS)
 
-Per project architecture governance, relational database schemas are designed before tables whenever an RDBMS is required. **Phase 1 explicitly does not use an RDBMS or backend database** because the Chrome & Edge extension is a 100% offline-first, single-user, zero-account local browser application. Persisting state through Chromium's native **`chrome.storage.local`** (lightweight JSON configuration/state) and **`IndexedDB`** (binary audio uploads) avoids server hosting overhead, eliminates user authentication risk, and guarantees instant offline availability. **Phase 2** (Part B) introduces a conceptual relational ERD for the fullstack mobile application, subject to review once Phase 1 passes manual QA.
+Per project architecture governance, relational database schemas are designed before tables whenever an RDBMS is required. **Phase 1 explicitly does not use an RDBMS or backend database** because the Chrome & Edge extension is a local-first, single-user, zero-account local browser application. Persisting state through Chromium's native **`chrome.storage.local`** (lightweight JSON configuration/state) and **`IndexedDB`** (binary audio uploads) avoids server hosting overhead, eliminates user authentication risk, and guarantees instant offline availability. **Phase 2** (Part B) introduces a conceptual relational ERD for the fullstack mobile application, subject to review once Phase 1 passes manual QA.
 
 ---
 
@@ -36,7 +36,7 @@ erDiagram
 
     USER_SETTINGS {
         string id PK "Always 'default' (key: tadzkira_user_settings)"
-        object location "latitude, longitude, displayLabel, nearestCityName, distanceKm, source, updatedAt, lastError"
+        object location "latitude, longitude, displayLabel, nearestCityName, kemenagCityId, distanceKm, source, updatedAt, lastError"
         object tarhiimRules "Subuh=10 locked; Dzuhur/Ashar/Maghrib=5..10; Isya=off locked"
         object muteMap "Per-prayer boolean mute status"
         number volume "Global playback gain 0.0..1.0"
@@ -47,10 +47,12 @@ erDiagram
     DAILY_PRAYER_SCHEDULE {
         string dateKey PK "YYYY-MM-DD (key: tadzkira_daily_schedule)"
         string locationLabel "Sekitar <City> or coordinate string"
-        number latitude "Coordinates used for adhan calculation"
-        number longitude "Coordinates used for adhan calculation"
+        number latitude "Coordinates used for the schedule"
+        number longitude "Coordinates used for the schedule"
         string hijriDate "Formatted Hijri date"
-        string source "Always 'OFFLINE_ADHAN'"
+        string source "KEMENAG_ONLINE | OFFLINE_ADHAN"
+        string kemenagCityId "Kemenag RI city ID used by MyQuran (absent outside Indonesia)"
+        string syncError "Optional online sync failure message"
         object times "subuh, dzuhur, ashar, maghrib, isya (HH:mm)"
         string fetchedAt "ISO timestamp"
     }
@@ -89,9 +91,9 @@ erDiagram
 | Entity / Key | Enforced Business Rule (`src/core/` & `src/shared/`) |
 | :--- | :--- |
 | `USER_SETTINGS.tarhiimRules` | `subuh`: permanently `enabled: true, minutesBefore: 10, locked: true`. `dzuhur`, `ashar`, `maghrib`: toggleable `enabled`, clamped `5..10` min (default `7`). `isya`: permanently `enabled: false, minutesBefore: 0, locked: true`. |
-| `USER_SETTINGS.location` | Stores valid finite `latitude`/`longitude` from `navigator.geolocation` (fallback to last saved coordinates or Jakarta `-6.2088, 106.8456`), offline Haversine `nearestCityName`/`distanceKm` from 514 Indonesian regencies/cities (`displayLabel` = `Sekitar <City>` if `<= 150 km`, else coordinate string), `source` (`geolocation` \| `cached` \| `default`), `updatedAt`, and optional `lastError`. Recalculates schedule/alarms only when shift `> 5 km`. Normalization ignores legacy `cityId` and `offsetMinutes` fields during v1.2 migration. |
+| `USER_SETTINGS.location` | Stores valid finite `latitude`/`longitude` from `navigator.geolocation` (fallback to last saved coordinates or Jakarta `-6.2088, 106.8456`), offline Haversine `nearestCityName`/`distanceKm`/`kemenagCityId` from 514 Indonesian regencies/cities (`displayLabel` = `Sekitar <City>` and `kemenagCityId` set if `<= 150 km`, else coordinate string and no `kemenagCityId`), `source` (`geolocation` \| `cached` \| `default`), `updatedAt`, and optional `lastError`. Re-syncs the schedule online on every location trigger and re-registers alarms when the schedule changes. Normalization ignores legacy `cityId` and `offsetMinutes` fields during v1.2 migration. |
 | `USER_SETTINGS.audioPrefs` | Each of the 4 slots (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) selects `bundled`, `stream_https` (validated `https:` URL with automatic fallback to `bundled`), or `custom_idb`. |
-| `DAILY_PRAYER_SCHEDULE.source` | Always `"OFFLINE_ADHAN"` (`adhan` Kemenag RI calculation with `+2` min *ihtiyati* computed directly from `USER_SETTINGS.location` coordinates). |
+| `DAILY_PRAYER_SCHEDULE.source` | `"KEMENAG_ONLINE"` when synced from MyQuran (Bimas Islam Kemenag RI data) (`api.myquran.com/v2/sholat/jadwal/{kemenagCityId}/{date}`), or `"OFFLINE_ADHAN"` (`adhan` Kemenag RI calculation with `+2` min *ihtiyati*) only when the online sync fails without a valid same-day online cache or the device is outside Indonesia (`syncError` records the failure). |
 | `CUSTOM_AUDIO_FILES` | Accepts non-empty `.mp3`, `.ogg`, `.wav`, or `.webm` files (`MAX_CUSTOM_AUDIO_BYTES = 15 MB`) stored in `IndexedDB` (`tadzkira-audio-db` / `custom_audio_files`). |
 
 ---

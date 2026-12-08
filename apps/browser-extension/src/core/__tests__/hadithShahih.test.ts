@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   FALLBACK_SHAHIH_HADITHS,
   HADITH_ROTATION_INTERVAL_MS,
+  buildHadithSummary,
   getHadithSlotIndex,
   selectShahihHadith,
   transliterateArabicToLatin,
@@ -12,6 +13,23 @@ import {
 } from "../hadithShahih";
 
 describe("hadithShahih", () => {
+  it("builds concise Hadith summaries for the popup card", () => {
+    const short = "Sholat berjamaah lebih utama dua puluh tujuh derajat.";
+    expect(buildHadithSummary(short)).toBe(short);
+
+    const twoSentences =
+      "Kesucian adalah separuh dari iman dan ucapan Alhamdulillah memenuhi timbangan amal. " +
+      "Sholat adalah cahaya, sedekah adalah bukti nyata, kesabaran adalah sinar, dan Al-Qur'an adalah pembela atau penuntut bagimu.";
+    expect(buildHadithSummary(twoSentences)).toBe(
+      "Kesucian adalah separuh dari iman dan ucapan Alhamdulillah memenuhi timbangan amal."
+    );
+
+    const longSingle = "Rasulullah bersabda mengenai amal perbuatan manusia ".repeat(12).trim();
+    const summary = buildHadithSummary(longSingle, 120);
+    expect(summary.endsWith("…")).toBe(true);
+    expect(summary.length).toBeLessThanOrEqual(121);
+  });
+
   it("keeps the same slot within a 5-minute window and advances at 5 minutes", () => {
     const baseMs = 1_700_000_000_000;
     const aligned =

@@ -17,6 +17,7 @@ export function createInitialDashboardState(): DashboardState {
       locationLabel: settings.location.displayLabel,
       latitude: settings.location.latitude,
       longitude: settings.location.longitude,
+      kemenagCityId: settings.location.kemenagCityId,
       hijriDate: "Memuat kalender Hijriah...",
       source: "OFFLINE_ADHAN",
       times: {

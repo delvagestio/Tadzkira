@@ -29,6 +29,7 @@ import type {
   AudioPlaybackState,
   AudioSlot,
   AudioSourceType,
+  DailyPrayerSchedule,
   LocationSource,
   PrayerName,
   UserSettings,
@@ -83,6 +84,7 @@ export function OptionsApp() {
   const lastNonZeroVolumeRef = useRef<number>(0.8);
   const urlInputRefs = useRef<Partial<Record<AudioSlot, HTMLInputElement | null>>>({});
   const [playback, setPlayback] = useState<AudioPlaybackState | null>(null);
+  const [schedule, setSchedule] = useState<DailyPrayerSchedule | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [slotErrors, setSlotErrors] = useState<Partial<Record<AudioSlot, string>>>({});
@@ -99,6 +101,7 @@ export function OptionsApp() {
         if (mounted) {
           setSettings(state.settings);
           setPlayback(state.playback);
+          setSchedule(state.schedule);
           if (state.settings.volume > 0) {
             lastNonZeroVolumeRef.current = state.settings.volume;
           }
@@ -122,6 +125,9 @@ export function OptionsApp() {
       if (areaName !== "local") return;
       if (changes[STORAGE_KEYS.PLAYBACK]?.newValue) {
         setPlayback(changes[STORAGE_KEYS.PLAYBACK].newValue as AudioPlaybackState);
+      }
+      if (changes[STORAGE_KEYS.SCHEDULE]?.newValue) {
+        setSchedule(changes[STORAGE_KEYS.SCHEDULE].newValue as DailyPrayerSchedule);
       }
       if (changes[STORAGE_KEYS.SETTINGS]?.newValue) {
         const nextStored = changes[STORAGE_KEYS.SETTINGS].newValue as UserSettings;
@@ -176,7 +182,12 @@ export function OptionsApp() {
         setSettings(state.settings);
       }
       setPlayback(state.playback);
-      setStatusMessage("Jadwal sholat disegarkan menggunakan kalkulasi Offline Kemenag RI.");
+      setSchedule(state.schedule);
+      setStatusMessage(
+        state.schedule.source === "KEMENAG_ONLINE"
+          ? "Jadwal sholat disinkronkan online dari MyQuran (data Bimas Islam Kemenag RI)."
+          : "Sinkron online Kemenag RI gagal, jadwal memakai cadangan offline Kemenag RI."
+      );
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Gagal menyegarkan jadwal sholat."
@@ -205,6 +216,7 @@ export function OptionsApp() {
         location: state.settings.location,
       }));
       setPlayback(state.playback);
+      setSchedule(state.schedule);
       if (state.settings.location.lastError) {
         setErrorMessage(state.settings.location.lastError);
       } else {
@@ -458,9 +470,14 @@ export function OptionsApp() {
     try {
       const state = await saveExtensionSettings(settings);
       setSettings(state.settings);
+      setSchedule(state.schedule);
       setIsDirty(false);
       setStatusMessage(
-        `Pengaturan tersimpan dan ${state.alarms.length} alarm hari ini disinkronkan (Offline Kemenag RI).`
+        `Pengaturan tersimpan dan ${state.alarms.length} alarm hari ini disinkronkan (${
+          state.schedule.source === "KEMENAG_ONLINE"
+            ? "MyQuran Online"
+            : "Cadangan Offline Kemenag RI"
+        }).`
       );
     } catch (err) {
       setErrorMessage(
@@ -584,7 +601,7 @@ export function OptionsApp() {
                 Lokasi Perangkat Otomatis
               </h2>
               <p className="mt-0.5 max-w-[65ch] text-[11.5px] leading-snug text-muted">
-                Offline Kemenag RI · sinkron otomatis tiap 60 menit saat berpindah lebih dari 5 km.
+                Sumber MyQuran (data Bimas Islam Kemenag RI) · sinkron online otomatis saat popup dibuka dan tiap 60 menit.
               </p>
             </div>
 
@@ -634,7 +651,11 @@ export function OptionsApp() {
               <p className="mt-0.5 text-[13px] font-semibold text-text tabular-nums">
                 {formatUpdatedTime(settings.location.updatedAt)}
               </p>
-              <p className="mt-0.5 text-[11px] text-muted">Kalkulasi adhan Kemenag RI</p>
+              <p className="mt-0.5 text-[11px] text-muted">
+                {schedule?.source === "KEMENAG_ONLINE"
+                  ? "Sumber MyQuran (Online)"
+                  : "Cadangan Offline Kemenag RI"}
+              </p>
             </div>
           </div>
 

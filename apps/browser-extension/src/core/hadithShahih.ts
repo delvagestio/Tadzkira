@@ -28,6 +28,30 @@ export interface ShahihHadithDetail {
   latin: string;
 }
 
+/**
+ * Build a concise summary for the popup card: the first full sentence when it fits,
+ * otherwise a clean word-boundary cut ending with an ellipsis.
+ */
+export function buildHadithSummary(rawText: string, maxChars: number = 165): string {
+  const clean = String(rawText || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxChars) {
+    return clean;
+  }
+
+  const sentenceEnd = /[.!?](?:\s|$)/.exec(clean);
+  if (sentenceEnd) {
+    const end = sentenceEnd.index + 1;
+    if (end >= 55 && end <= maxChars) {
+      return clean.slice(0, end).trim();
+    }
+  }
+
+  const slice = clean.slice(0, maxChars);
+  const lastSpace = slice.lastIndexOf(" ");
+  const cut = lastSpace >= 40 ? slice.slice(0, lastSpace) : slice;
+  return `${cut.replace(/[,;:\-–—\s]+$/, "")}…`;
+}
+
 export const FALLBACK_SHAHIH_HADITHS: readonly Omit<ShahihHadithItem, "index">[] = [
   {
     narrator: "HR. Imam Bukhari",

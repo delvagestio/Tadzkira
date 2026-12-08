@@ -8,7 +8,7 @@ export type AudioSlot =
 
 export type AudioSourceType = "bundled" | "stream_https" | "custom_idb";
 
-export type ScheduleSource = "OFFLINE_ADHAN";
+export type ScheduleSource = "KEMENAG_ONLINE" | "OFFLINE_ADHAN";
 
 export type LocationSource = "geolocation" | "cached" | "default";
 
@@ -40,6 +40,7 @@ export interface LocationPreference {
   longitude: number;
   displayLabel: string;
   nearestCityName: string;
+  kemenagCityId?: string;
   distanceKm: number;
   source: LocationSource;
   updatedAt: string;
@@ -65,6 +66,8 @@ export interface DailyPrayerSchedule {
   longitude: number;
   hijriDate: string;
   source: ScheduleSource;
+  kemenagCityId?: string;
+  syncError?: string;
   times: PrayerTimesMap;
   fetchedAt: string;
 }

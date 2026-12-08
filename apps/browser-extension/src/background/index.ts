@@ -273,13 +273,12 @@ async function updateAudioVolume(rawVolume: number): Promise<UserSettings> {
 
 async function handleAlarmFired(alarm: chrome.alarms.Alarm): Promise<void> {
   if (alarm.name === DAILY_REFRESH_ALARM) {
-    await syncScheduleAndAlarms({ forceRefresh: true });
-    await refreshLocationAndSync({ forceRecalculate: false });
+    await refreshLocationAndSync({ forceRecalculate: true });
     return;
   }
 
   if (alarm.name === LOCATION_REFRESH_ALARM) {
-    await refreshLocationAndSync({ forceRecalculate: false });
+    await refreshLocationAndSync({ forceRecalculate: true });
     return;
   }
 
@@ -368,15 +367,14 @@ chrome.runtime.onInstalled.addListener(() => {
   void (async () => {
     await ensureLocationRefreshAlarm();
     await syncScheduleAndAlarms({ forceRefresh: true });
-    await refreshLocationAndSync({ forceRecalculate: false });
+    await refreshLocationAndSync({ forceRecalculate: true });
   })();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   void (async () => {
     await ensureLocationRefreshAlarm();
-    await syncScheduleAndAlarms({ forceRefresh: false });
-    await refreshLocationAndSync({ forceRecalculate: false });
+    await refreshLocationAndSync({ forceRecalculate: true });
   })();
 });
 

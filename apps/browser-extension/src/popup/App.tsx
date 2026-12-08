@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RefreshSyncIcon, SettingsGearIcon } from "../shared/ActionIcons";
 import { PrayerMatClockIcon, PrayerPhaseIcon } from "../shared/PrayerIcons";
 import { TadzkiraLogo } from "../shared/TadzkiraLogo";
 import {
+  buildHadithSummary,
   loadShahihHadithDataset,
   loadShahihHadithDetail,
   selectShahihHadith,
@@ -123,9 +124,6 @@ export function PopupApp() {
   const [isRetryingLocation, setIsRetryingLocation] = useState<boolean>(false);
   const [refreshFeedback, setRefreshFeedback] = useState<"idle" | "success">("idle");
   const [hadithDataset, setHadithDataset] = useState<HadithDatasetPayload | null>(null);
-  const [isHadithExpanded, setIsHadithExpanded] = useState<boolean>(false);
-  const [frozenHadith, setFrozenHadith] = useState<ShahihHadithItem | null>(null);
-  const [isHadithOverflowing, setIsHadithOverflowing] = useState<boolean>(false);
   const [modalHadith, setModalHadith] = useState<ShahihHadithItem | null>(null);
   const [modalDetail, setModalDetail] = useState<ShahihHadithDetail | null>(null);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
@@ -139,7 +137,6 @@ export function PopupApp() {
   const copyTimerRef = useRef<number | null>(null);
   const copyHadithTimerRef = useRef<number | null>(null);
   const hadithDialogRef = useRef<HTMLDialogElement | null>(null);
-  const hadithTextRef = useRef<HTMLParagraphElement | null>(null);
   const lastNonZeroVolumeRef = useRef<number>(0.8);
 
   const showToast = (message: string) => {
@@ -177,7 +174,7 @@ export function PopupApp() {
           setLoadError("");
         }
         try {
-          const synced = await syncPopupGeolocation(false);
+          const synced = await syncPopupGeolocation(true);
           if (mounted) {
             setDashboard(synced);
           }
@@ -285,9 +282,9 @@ export function PopupApp() {
       setDashboard(state);
       setRefreshFeedback("success");
       showToast(
-        state.settings.location.lastError
-          ? "Jadwal disegarkan dari lokasi cadangan"
-          : "Lokasi dan jadwal diperbarui"
+        state.schedule.source === "KEMENAG_ONLINE"
+          ? "Lokasi dan jadwal diperbarui"
+          : "Jadwal disegarkan memakai cadangan offline"
       );
       refreshTimerRef.current = window.setTimeout(() => {
         setRefreshFeedback("idle");
@@ -444,47 +441,13 @@ export function PopupApp() {
     () => selectShahihHadith(hadithDataset, nowMs),
     [hadithDataset, nowMs]
   );
-  const displayedHadith =
-    isHadithExpanded && frozenHadith ? frozenHadith : currentHadith;
-
-  useLayoutEffect(() => {
-    if (isHadithExpanded) {
-      return;
-    }
-    const el = hadithTextRef.current;
-    if (!el) return;
-
-    const measure = () => {
-      const node = hadithTextRef.current;
-      if (!node) return;
-      setIsHadithOverflowing(node.scrollHeight > node.clientHeight + 1);
-    };
-
-    const rafId = window.requestAnimationFrame(measure);
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(measure);
-      observer.observe(el);
-    }
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      observer?.disconnect();
-    };
-  }, [displayedHadith.index, displayedHadith.text, isHadithExpanded]);
-
-  const handleExpandHadith = () => {
-    setFrozenHadith(currentHadith);
-    setIsHadithExpanded(true);
-  };
-
-  const handleCollapseHadith = () => {
-    setIsHadithExpanded(false);
-    setFrozenHadith(null);
-  };
+  const hadithSummary = useMemo(
+    () => buildHadithSummary(currentHadith.text),
+    [currentHadith.text]
+  );
 
   const handleOpenHadithModal = async () => {
-    const snapshot = displayedHadith;
+    const snapshot = currentHadith;
     setModalHadith(snapshot);
     setCopiedHadith(false);
 
@@ -723,8 +686,8 @@ export function PopupApp() {
           </div>
 
           <div
-            key={displayedHadith.index}
-            title={`${displayedHadith.text} (${displayedHadith.narrator} No. ${displayedHadith.number})`}
+            key={currentHadith.index}
+            title={`${currentHadith.narrator} No. ${currentHadith.number}`}
             className="tadzkira-hadith-fade relative mt-3 border-t border-[var(--hero-border)] pt-2.5"
           >
             <div className="flex items-start gap-2">
@@ -742,120 +705,36 @@ export function PopupApp() {
                 <path d="M8 4.2V13.4" />
               </svg>
               <div className="min-w-0 flex-1">
-                {isHadithExpanded ? (
-                  <div className="max-h-[160px] overflow-y-auto scroll-smooth pr-1">
-                    <p className="text-[11.5px] leading-relaxed text-[var(--hero-text)]">
-                      “{displayedHadith.text}”
-                    </p>
-                  </div>
-                ) : (
-                  <p
-                    ref={hadithTextRef}
-                    className="line-clamp-3 text-[11.5px] leading-relaxed text-[var(--hero-text)]"
-                  >
-                    “{displayedHadith.text}”
-                  </p>
-                )}
+                <p className="line-clamp-3 text-[11.5px] leading-relaxed text-[var(--hero-text)]">
+                  “{hadithSummary}”
+                </p>
 
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[var(--hero-muted)]">
                   <span className="font-semibold text-[var(--hero-bar)]">
-                    {displayedHadith.narrator} · No. {displayedHadith.number}
+                    {currentHadith.narrator} · No. {currentHadith.number}
                   </span>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {isHadithExpanded ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={handleCollapseHadith}
-                          aria-expanded={true}
-                          className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
-                        >
-                          <span>Tutup</span>
-                          <svg
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            aria-hidden="true"
-                            className="h-3 w-3 shrink-0 rotate-180"
-                          >
-                            <path
-                              d="M4 6L8 10L12 6"
-                              stroke="currentColor"
-                              strokeWidth={1.75}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleOpenHadithModal()}
-                          className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
-                        >
-                          <span>Tampilkan semua</span>
-                          <svg
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            aria-hidden="true"
-                            className="h-3 w-3 shrink-0"
-                          >
-                            <path
-                              d="M6 3.5L10.5 8L6 12.5"
-                              stroke="currentColor"
-                              strokeWidth={1.75}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </button>
-                      </>
-                    ) : isHadithOverflowing ? (
-                      <button
-                        type="button"
-                        onClick={handleExpandHadith}
-                        aria-expanded={false}
-                        className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
-                      >
-                        <span>Selengkapnya</span>
-                        <svg
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          aria-hidden="true"
-                          className="h-3 w-3 shrink-0"
-                        >
-                          <path
-                            d="M4 6L8 10L12 6"
-                            stroke="currentColor"
-                            strokeWidth={1.75}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void handleOpenHadithModal()}
-                        className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
-                      >
-                        <span>Tampilkan semua</span>
-                        <svg
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          aria-hidden="true"
-                          className="h-3 w-3 shrink-0"
-                        >
-                          <path
-                            d="M6 3.5L10.5 8L6 12.5"
-                            stroke="currentColor"
-                            strokeWidth={1.75}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenHadithModal()}
+                    className="tadzkira-press inline-flex items-center gap-1 rounded-full border border-[var(--hero-border)] bg-[var(--hero-surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--hero-text)] hover:border-[var(--hero-bar)] hover:text-[var(--hero-bar)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hero-bar)]"
+                  >
+                    <span>Tampilkan semua</span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0"
+                    >
+                      <path
+                        d="M6 3.5L10.5 8L6 12.5"
+                        stroke="currentColor"
+                        strokeWidth={1.75}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
                 </div>
               </div>
             </div>

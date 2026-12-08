@@ -1,6 +1,6 @@
 # Tadzkira — Chrome & Edge Browser Extension (Phase 1)
 
-A single-codebase **Manifest V3** browser extension engineered for **Google Chrome** and **Microsoft Edge**, delivering 100% offline Kemenag RI 5-time prayer schedules from automatic device geolocation, deterministic Sholawat Tarhiim cues, Adzan playback, and automatic post-Adzan Doa playback with 100% local privacy.
+A single-codebase **Manifest V3** browser extension engineered for **Google Chrome** and **Microsoft Edge**, delivering online-first Kemenag RI 5-time prayer schedules (synced online via MyQuran from Bimas Islam Kemenag RI data, with an offline `adhan` fallback) from automatic device geolocation, deterministic Sholawat Tarhiim cues, Adzan playback, and automatic post-Adzan Doa playback with local-first privacy.
 
 ---
 
@@ -9,21 +9,21 @@ A single-codebase **Manifest V3** browser extension engineered for **Google Chro
 ```text
 apps/browser-extension/
 ├── public/
-│   ├── manifest.json                 # Minimal MV3 permissions (alarms, storage, offscreen, geolocation)
+│   ├── manifest.json                 # Minimal MV3 permissions (alarms, storage, offscreen, geolocation) + host access to api.myquran.com
 │   ├── data/                         # Offline 10k Shahih Hadith index + 10 Arabic/ID shards
 │   ├── fonts/LPMQ-Isep-Misbah.woff2  # Official Kemenag RI mushaf font for Doa Setelah Adzan
 │   ├── icons/                        # Master icon-16.svg & rasterized PNGs (16, 48, 128 px)
 │   └── audio/                        # 4 bundled offline .wav placeholders
 ├── scripts/
 │   ├── generate-assets.mjs           # Generates raster icons & offline placeholder .wav files
-│   ├── build-indonesia-cities.mjs    # Builds 514-regency offline label dataset (indonesiaCities.ts)
+│   ├── build-indonesia-cities.mjs    # Builds 514-regency dataset with offline labels + Kemenag RI city IDs (indonesiaCities.ts)
 │   └── build-hadith-dataset.mjs      # Builds 10,000 verified Shahih Hadith corpus from CDN / shards
 ├── src/
 │   ├── background/index.ts           # Stateless Service Worker (chrome.alarms & 60m geo sync)
 │   ├── offscreen/                    # Single chrome.offscreen audio + geolocation worker
-│   ├── popup/                        # Toolbar popup UI (auto-geo, inline Hadith, LPMQ Doa, audio)
+│   ├── popup/                        # Toolbar popup UI (auto-geo, Hadith summary + modal, LPMQ Doa, audio)
 │   ├── options/                      # Compact Extension settings UI (auto-geo status, Tarhiim, audio)
-│   ├── core/                         # Offline adhan, location, Tarhiim, 10k Hadith, storage + tests
+│   ├── core/                         # Online Kemenag RI sync, offline adhan fallback, location, Tarhiim, 10k Hadith, storage + tests
 │   └── shared/                       # Types, 514-city dataset, icons/logo, Doa data, CSS, RPC client
 ├── eslint.config.js
 ├── package.json
