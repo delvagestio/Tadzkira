@@ -171,7 +171,7 @@
     "summary": "Berkas HTML root untuk halaman Pengaturan Tadzkira yang memuat skrip modul options/main.tsx."
   },
   "apps/browser-extension/src/popup/App.tsx": {
-    "summary": "Komponen antarmuka React Popup (PopupApp) yang menyinkronkan lokasi perangkat otomatis dengan banner peringatan plus tombol Coba lagi, menampilkan 5 waktu sholat offline Kemenag RI, kartu Hadits Shahih dengan ekspansi inline Selengkapnya maksimal 160px yang menahan rotasi 5 menit dan memunculkan Tutup serta Tampilkan semua, kontrol audio cepat, dan Doa Setelah Adzan."
+    "summary": "Komponen antarmuka React Popup (PopupApp) ringkas dengan lokasi otomatis di bawah judul Tadzkira, tombol ikon Refresh dan Settings compact, tanggal Masehi dan Hijriyah sejajar header Jadwal Sholat, kartu Hadits Shahih dengan ekspansi inline Selengkapnya maksimal 160px plus Tutup serta dialog Tampilkan semua (mushaf LPMQ, teks Latin tanpa label, dan kotak Terjemahan), deck kontrol audio dua baris padat, dan bilah Doa Setelah Adzan compact dengan format kotak Terjemahan yang selaras."
   },
   "apps/browser-extension/src/popup/main.tsx": {
     "summary": "Titik masuk React untuk jendela Popup ekstensi yang me-render komponen PopupApp dan mengimpor stylesheet Tailwind bersama."
@@ -204,7 +204,7 @@
     "summary": "Klien komunikasi sisi UI (Popup dan Options) yang membungkus pemanggilan chrome.runtime.sendMessage termasuk syncDeviceLocation dan menyediakan fallback langsung ke modul core saat dirender di luar konteks ekstensi."
   },
   "apps/browser-extension/src/shared/styles.css": {
-    "summary": "Stylesheet Tailwind CSS v4 dengan definisi token warna semantik terang dan gelap otomatis (--bg, --surface, --surface-elevated, --border-strong, --accent-hover, --gold, --danger), token ukuran kontrol adaptif (--control-size, pointer coarse 44px), scroll-padding-top, text-wrap balance/pretty, animasi tadzkira-enter/press, serta dukungan prefers-reduced-motion."
+    "summary": "Stylesheet Tailwind CSS v4 dengan definisi token warna semantik terang dan gelap otomatis (--bg, --surface, --surface-elevated, --border-strong, --accent-hover, --gold, --danger), token ukuran kontrol dan ikon adaptif (--control-size, --icon-btn-size, --chip-btn-height, --mini-icon-size, --doa-bar-height, pointer coarse 44px), scroll-padding-top, text-wrap balance/pretty, animasi tadzkira-enter/press, serta dukungan prefers-reduced-motion."
   },
   "apps/browser-extension/src/shared/TadzkiraLogo.tsx": {
     "summary": "Komponen emblem SVG dekoratif beranimasi TadzkiraLogo bertema kubah hijau zamrud dan bulan sabit emas untuk header popup ekstensi."

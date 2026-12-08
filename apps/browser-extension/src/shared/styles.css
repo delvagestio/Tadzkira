@@ -12,6 +12,10 @@
   color-scheme: light dark;
   --control-size: 34px;
   --control-size-sm: 30px;
+  --icon-btn-size: 32px;
+  --chip-btn-height: 28px;
+  --mini-icon-size: 26px;
+  --doa-bar-height: 36px;
   --bg: #f4f7f5;
   --surface: #ffffff;
   --surface-muted: #ebf1ec;
@@ -459,6 +463,10 @@
   :root {
     --control-size: 44px;
     --control-size-sm: 44px;
+    --icon-btn-size: 44px;
+    --chip-btn-height: 44px;
+    --mini-icon-size: 44px;
+    --doa-bar-height: 44px;
   }
 
   .tadzkira-field {
@@ -486,6 +494,24 @@ p {
 
 .tadzkira-control-sm {
   min-block-size: var(--control-size-sm);
+}
+
+.tadzkira-icon-btn {
+  min-block-size: var(--icon-btn-size);
+  min-inline-size: var(--icon-btn-size);
+}
+
+.tadzkira-chip-btn {
+  min-block-size: var(--chip-btn-height);
+}
+
+.tadzkira-mini-icon-btn {
+  min-block-size: var(--mini-icon-size);
+  min-inline-size: var(--mini-icon-size);
+}
+
+.tadzkira-doa-bar {
+  min-block-size: var(--doa-bar-height);
 }
 
 body {

@@ -348,21 +348,18 @@ export function PopupApp() {
     showToast(isCurrentlyMuted ? "Volume dipulihkan" : "Volume audio dibisukan");
   };
 
-  const handleStopAudio = async () => {
-    try {
-      const playback = await stopExtensionAudio();
-      setDashboard((prev) => ({ ...prev, playback }));
-      showToast("Audio dihentikan");
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Gagal menghentikan audio.");
-    }
-  };
-
   const handleTogglePreview = async (slot: AudioSlot) => {
     setLoadError("");
-    const isPlayingThis = Boolean(
-      dashboard.playback.isPlaying && dashboard.playback.trackSlot === slot
-    );
+    const isAdzanSlot = slot === "adzan_regular" || slot === "adzan_subuh";
+    const isPlayingThis = isAdzanSlot
+      ? Boolean(
+          dashboard.playback.isPlaying &&
+            (dashboard.playback.trackSlot === "adzan_regular" ||
+              dashboard.playback.trackSlot === "adzan_subuh")
+        )
+      : Boolean(
+          dashboard.playback.isPlaying && dashboard.playback.trackSlot === slot
+        );
     try {
       if (isPlayingThis) {
         const stopped = await stopExtensionAudio();
@@ -434,14 +431,14 @@ export function PopupApp() {
     playback.isPlaying && playback.trackSlot === "tarhiim"
   );
   const isPlayingAdzan = Boolean(
-    playback.isPlaying && playback.trackSlot === adzanPreviewSlot
+    playback.isPlaying &&
+      (playback.trackSlot === "adzan_regular" || playback.trackSlot === "adzan_subuh")
   );
   const isPlayingDoa = Boolean(
     playback.isPlaying && playback.trackSlot === "doa_adzan"
   );
   const isDoaExpanded = showDoa || isPlayingDoa;
   const nextPrayerIndex = PRAYER_ORDER.indexOf(nextPrayer.prayer);
-  const activeCount = PRAYER_ORDER.filter((p) => !settings.muteMap[p]).length;
   const nowMs = now.getTime();
   const currentHadith = useMemo(
     () => selectShahihHadith(hadithDataset, nowMs),
@@ -545,25 +542,30 @@ export function PopupApp() {
   };
 
   return (
-    <main className="min-h-[540px] w-full bg-bg p-4 text-text">
-      <div className="mx-auto flex w-full max-w-[440px] flex-col gap-3">
-        <header className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex min-w-0 items-center gap-3">
-              <TadzkiraLogo />
+    <main className="min-h-[480px] w-full bg-bg p-3 text-text">
+      <div className="mx-auto flex w-full max-w-[440px] flex-col gap-2.5">
+        <header>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <TadzkiraLogo className="h-9 w-9 rounded-[10px]" />
               <div className="min-w-0">
-                <h1 className="text-[17px] font-bold leading-tight tracking-tight text-text">
+                <h1 className="text-[16px] font-bold leading-tight tracking-tight text-text">
                   Tadzkira
                 </h1>
-                <div className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-muted">
+                <button
+                  type="button"
+                  onClick={handleOpenOptions}
+                  title="Lihat detail lokasi otomatis di Pengaturan"
+                  className="group mt-0.5 inline-flex max-w-full min-h-6 items-center gap-1.5 rounded-sm text-left text-xs font-medium text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
                   <span
                     aria-hidden="true"
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                       hasGeoActive ? "bg-accent" : "bg-gold"
                     }`}
                   />
-                  <span className="truncate">Offline Kemenag RI</span>
-                </div>
+                  <span className="truncate">{displayLocationLabel}</span>
+                </button>
               </div>
             </div>
 
@@ -573,8 +575,9 @@ export function PopupApp() {
                 onClick={() => void handleRefresh()}
                 disabled={isRefreshing}
                 aria-busy={isRefreshing}
-                title="Refresh jadwal sholat"
-                className={`tadzkira-press group inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                aria-label="Segarkan lokasi dan jadwal sholat"
+                title="Segarkan lokasi & jadwal"
+                className={`tadzkira-press tadzkira-icon-btn group inline-flex items-center justify-center rounded-lg border disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   refreshFeedback === "success"
                     ? "border-accent bg-accent-soft text-accent shadow-xs"
                     : "border-border bg-surface text-text hover:border-accent/45 hover:bg-accent-soft/70 hover:text-accent hover:shadow-xs"
@@ -602,67 +605,19 @@ export function PopupApp() {
                     }`}
                   />
                 )}
-                <span>Refresh</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleOpenOptions}
-                title="Buka halaman pengaturan"
-                className="tadzkira-press group inline-flex items-center gap-1.5 rounded-lg border border-accent/25 bg-accent-soft px-2.5 py-2 text-xs font-semibold text-accent hover:border-accent hover:bg-accent hover:text-accent-contrast hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                aria-label="Buka halaman pengaturan"
+                title="Pengaturan"
+                className="tadzkira-press tadzkira-icon-btn group inline-flex items-center justify-center rounded-lg border border-accent/25 bg-accent-soft text-accent hover:border-accent hover:bg-accent hover:text-accent-contrast hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <SettingsGearIcon className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:rotate-45" />
-                <span>Settings</span>
               </button>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={handleOpenOptions}
-            title="Lihat status lokasi otomatis di Settings"
-            className="tadzkira-press group flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-left hover:border-accent/40 hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-accent"
-                >
-                  <path
-                    d="M8 14S12.5 9.9 12.5 6.4A4.5 4.5 0 1 0 3.5 6.4C3.5 9.9 8 14 8 14Z"
-                    stroke="currentColor"
-                    strokeWidth={1.7}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx="8" cy="6.4" r="1.4" fill="currentColor" />
-                </svg>
-                <span className="truncate text-xs font-semibold text-text">
-                  {displayLocationLabel}
-                </span>
-              </div>
-              <p className="mt-0.5 truncate pl-5 text-[11px] text-muted">
-                {masehiDate} · {schedule.hijriDate}
-              </p>
-            </div>
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-accent"
-            >
-              <path
-                d="M6 3.5L10.5 8L6 12.5"
-                stroke="currentColor"
-                strokeWidth={1.75}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
         </header>
 
         {settings.location.lastError ? (
@@ -908,16 +863,14 @@ export function PopupApp() {
         </section>
 
         <section aria-label="Jadwal sholat hari ini">
-          <div className="mb-2 flex items-center justify-between px-0.5">
-            <h2 className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-              <PrayerMatClockIcon className="h-4 w-4 shrink-0 text-accent" />
-              <span>Jadwal Sholat Hari Ini</span>
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 px-0.5">
+            <h2 className="flex items-center gap-1.5 text-xs font-semibold text-text">
+              <PrayerMatClockIcon className="h-3.5 w-3.5 shrink-0 text-accent" />
+              <span>Jadwal Sholat</span>
             </h2>
-            <span className="text-[11px] font-medium text-muted">
-              {activeCount === PRAYER_ORDER.length
-                ? "Semua pengingat aktif"
-                : `${activeCount}/${PRAYER_ORDER.length} aktif`}
-            </span>
+            <p className="text-[11px] font-medium text-muted tabular-nums">
+              {masehiDate} · {schedule.hijriDate}
+            </p>
           </div>
 
           <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
@@ -931,7 +884,7 @@ export function PopupApp() {
               return (
                 <article
                   key={prayer}
-                  className={`flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors duration-150 ${
+                  className={`flex items-center justify-between gap-2.5 px-3 py-2 transition-colors duration-150 ${
                     isMuted
                       ? "bg-surface-muted/70"
                       : isNext
@@ -941,10 +894,10 @@ export function PopupApp() {
                           : "bg-surface hover:bg-surface-elevated"
                   }`}
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <div
                       aria-hidden="true"
-                      className={`prayer-phase-badge flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-full border ${
+                      className={`prayer-phase-badge flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-full border ${
                         isNext
                           ? "border-accent bg-accent text-accent-contrast shadow-xs"
                           : isMuted
@@ -952,7 +905,7 @@ export function PopupApp() {
                             : "border-accent/20 bg-accent-soft/75 text-accent"
                       }`}
                     >
-                      <PrayerPhaseIcon prayer={prayer} className="h-5 w-5" />
+                      <PrayerPhaseIcon prayer={prayer} className="h-4.5 w-4.5" />
                     </div>
 
                     <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -1008,7 +961,7 @@ export function PopupApp() {
                           ? `Aktifkan pengingat ${PRAYER_LABELS[prayer]}`
                           : `Bisukan ${PRAYER_LABELS[prayer]}`
                       }
-                      className={`tadzkira-press inline-flex h-9 w-9 items-center justify-center rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      className={`tadzkira-press tadzkira-icon-btn inline-flex items-center justify-center rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         isMuted
                           ? "border-danger/40 bg-danger-soft text-danger"
                           : "border-border bg-surface-elevated text-muted hover:border-border-strong hover:bg-surface-muted hover:text-text"
@@ -1055,137 +1008,101 @@ export function PopupApp() {
 
         <section
           aria-label="Kontrol audio cepat"
-          className="rounded-2xl border border-border bg-surface p-3.5"
+          className="rounded-xl border border-border bg-surface px-3 py-2"
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-1.5">
               {playback.isPlaying ? (
-                <span
-                  aria-hidden="true"
-                  className="flex h-4 w-4 shrink-0 items-end justify-center gap-[2px]"
-                >
-                  <span className="tadzkira-eq-bar h-3.5 w-[3px] rounded-full bg-accent" />
+                <>
                   <span
-                    className="tadzkira-eq-bar h-3.5 w-[3px] rounded-full bg-accent"
-                    style={{ animationDelay: "180ms" }}
-                  />
-                  <span
-                    className="tadzkira-eq-bar h-3.5 w-[3px] rounded-full bg-accent"
-                    style={{ animationDelay: "340ms" }}
-                  />
-                </span>
+                    aria-hidden="true"
+                    className="flex h-3.5 w-3.5 shrink-0 items-end justify-center gap-[2px]"
+                  >
+                    <span className="tadzkira-eq-bar h-3 w-[2.5px] rounded-full bg-accent" />
+                    <span
+                      className="tadzkira-eq-bar h-3 w-[2.5px] rounded-full bg-accent"
+                      style={{ animationDelay: "180ms" }}
+                    />
+                    <span
+                      className="tadzkira-eq-bar h-3 w-[2.5px] rounded-full bg-accent"
+                      style={{ animationDelay: "340ms" }}
+                    />
+                  </span>
+                  <span className="truncate text-[11.5px] font-semibold text-accent">
+                    {playback.trackSlot ? AUDIO_SLOT_LABELS[playback.trackSlot] : "Memutar"}
+                  </span>
+                </>
               ) : (
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-accent"
-                >
-                  <path
-                    d="M2.5 6.3H5.1L8.5 3.4V12.6L5.1 9.7H2.5V6.3Z"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M11 5.6A3.4 3.4 0 0 1 11 10.4M12.9 3.9A5.8 5.8 0 0 1 12.9 12.1"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <span className="truncate text-[11.5px] font-semibold text-muted">
+                  Uji Audio
+                </span>
               )}
-
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-text">
-                  {playback.isPlaying && playback.trackSlot
-                    ? `Memutar: ${AUDIO_SLOT_LABELS[playback.trackSlot]}`
-                    : "Uji & Kontrol Audio"}
-                </p>
-                {playback.errorMessage ? (
-                  <p className="truncate text-[11px] text-danger">
-                    {playback.errorMessage}
-                  </p>
-                ) : null}
-              </div>
             </div>
 
-            {playback.isPlaying ? (
-              <button
-                type="button"
-                onClick={() => void handleStopAudio()}
-                className="tadzkira-press inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-danger px-2.5 py-1.5 text-xs font-semibold text-danger-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
-              >
-                <svg
-                  viewBox="0 0 12 12"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  className="h-2.5 w-2.5 shrink-0"
+            <div role="group" aria-label="Uji putar audio" className="flex shrink-0 items-center gap-1">
+              {[
+                { slot: "tarhiim" as AudioSlot, label: "Tarhiim", active: isPlayingTarhiim },
+                {
+                  slot: adzanPreviewSlot,
+                  label: nextPrayer.prayer === "subuh" ? "Adzan Subuh" : "Adzan",
+                  active: isPlayingAdzan,
+                },
+                { slot: "doa_adzan" as AudioSlot, label: "Doa", active: isPlayingDoa },
+              ].map((item) => (
+                <button
+                  key={item.slot}
+                  type="button"
+                  onClick={() => void handleTogglePreview(item.slot)}
+                  aria-pressed={item.active}
+                  className={`tadzkira-press tadzkira-chip-btn inline-flex items-center justify-center gap-1 rounded-md border px-2 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    item.active
+                      ? "border-accent bg-accent text-accent-contrast shadow-xs"
+                      : "border-border bg-surface-elevated text-text hover:border-accent/40 hover:bg-accent-soft/60 hover:text-accent"
+                  }`}
                 >
-                  <rect x="2" y="2" width="8" height="8" rx="1.5" />
-                </svg>
-                <span>Stop</span>
-              </button>
-            ) : null}
+                  {item.active ? (
+                    <svg
+                      viewBox="0 0 12 12"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0"
+                    >
+                      <rect x="2" y="2" width="8" height="8" rx="1.5" />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 12 12"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0"
+                    >
+                      <path d="M3 2.2L10 6L3 9.8V2.2Z" />
+                    </svg>
+                  )}
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
-            {[
-              { slot: "tarhiim" as AudioSlot, label: "Tarhiim", active: isPlayingTarhiim },
-              {
-                slot: adzanPreviewSlot,
-                label: nextPrayer.prayer === "subuh" ? "Adzan Subuh" : "Adzan",
-                active: isPlayingAdzan,
-              },
-              { slot: "doa_adzan" as AudioSlot, label: "Doa", active: isPlayingDoa },
-            ].map((item) => (
-              <button
-                key={item.slot}
-                type="button"
-                onClick={() => void handleTogglePreview(item.slot)}
-                aria-pressed={item.active}
-                className={`tadzkira-press inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                  item.active
-                    ? "border-accent bg-accent text-accent-contrast shadow-xs"
-                    : "border-border bg-surface-elevated text-text hover:border-accent/40 hover:bg-accent-soft/60 hover:text-accent"
-                }`}
-              >
-                {item.active ? (
-                  <svg
-                    viewBox="0 0 12 12"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 shrink-0"
-                  >
-                    <rect x="2" y="2" width="8" height="8" rx="1.5" />
-                  </svg>
-                ) : (
-                  <svg
-                    viewBox="0 0 12 12"
-                    fill="currentColor"
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 shrink-0"
-                  >
-                    <path d="M3 2.2L10 6L3 9.8V2.2Z" />
-                  </svg>
-                )}
-                <span className="truncate">{item.label}</span>
-              </button>
-            ))}
-          </div>
+          {playback.errorMessage ? (
+            <p className="mt-1 truncate text-[10.5px] text-danger">
+              {playback.errorMessage}
+            </p>
+          ) : null}
 
-          <div className="mt-2.5 flex items-center gap-2.5 pt-0.5">
+          <div className="mt-1.5 flex items-center gap-2 border-t border-border/70 pt-1.5">
             <button
               type="button"
               onClick={() => void handleToggleSpeakerMute()}
+              aria-pressed={volumePercent === 0}
               aria-label={
                 volumePercent === 0 ? "Pulihkan volume audio" : "Bisukan volume audio"
               }
               title={
                 volumePercent === 0 ? "Pulihkan volume" : "Bisukan cepat"
               }
-              className="tadzkira-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-muted hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="tadzkira-press tadzkira-mini-icon-btn inline-flex shrink-0 items-center justify-center rounded-md border border-border bg-surface-elevated text-muted hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {volumePercent === 0 ? (
                 <svg
@@ -1231,7 +1148,7 @@ export function PopupApp() {
               className="tadzkira-slider min-w-0 flex-1"
               aria-label="Volume audio"
             />
-            <span className="w-9 shrink-0 text-right font-mono text-xs font-semibold text-text tabular-nums">
+            <span className="w-8 shrink-0 text-right font-mono text-[11px] font-semibold text-text tabular-nums">
               {volumePercent}%
             </span>
           </div>
@@ -1239,21 +1156,21 @@ export function PopupApp() {
 
         <section
           aria-label="Doa Setelah Adzan"
-          className="overflow-hidden rounded-2xl border border-border bg-surface shadow-xs"
+          className="overflow-hidden rounded-xl border border-border bg-surface"
         >
           <button
             type="button"
             onClick={() => setShowDoa((prev) => !prev)}
             aria-expanded={isDoaExpanded}
-            className="tadzkira-press flex min-h-12 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="tadzkira-press tadzkira-doa-bar flex w-full items-center justify-between gap-2.5 px-3 py-1.5 text-left transition-colors hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft text-accent">
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-accent/20 bg-accent-soft text-accent">
                 <svg
                   viewBox="0 0 16 16"
                   fill="none"
                   aria-hidden="true"
-                  className="h-4.5 w-4.5 shrink-0"
+                  className="h-3.5 w-3.5 shrink-0"
                 >
                   <path
                     d="M2.5 3.4C4.2 2.8 6.2 3 8 4.2C9.8 3 11.8 2.8 13.5 3.4V12.6C11.8 12 9.8 12.2 8 13.4C6.2 12.2 4.2 12 2.5 12.6V3.4Z"
@@ -1270,24 +1187,24 @@ export function PopupApp() {
                   />
                 </svg>
               </span>
-              <span className="flex min-w-0 items-center gap-2 text-[15px] font-bold tracking-tight text-text">
+              <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold tracking-tight text-text">
                 <span className="truncate">{DOA_SETELAH_ADZAN.title}</span>
                 {isPlayingDoa ? (
                   <span
                     aria-hidden="true"
-                    className="tadzkira-pulse h-2 w-2 shrink-0 rounded-full bg-accent"
+                    className="tadzkira-pulse h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
                   />
                 ) : null}
               </span>
             </span>
 
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface-elevated px-2.5 py-1 text-[11px] font-semibold text-accent">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface-elevated px-2 py-0.5 text-[10.5px] font-semibold text-accent">
               <span>{isDoaExpanded ? "Tutup" : "Baca"}</span>
               <svg
                 viewBox="0 0 16 16"
                 fill="none"
                 aria-hidden="true"
-                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ease-out ${
+                className={`h-3 w-3 shrink-0 transition-transform duration-150 ease-out ${
                   isDoaExpanded ? "rotate-180" : ""
                 }`}
               >
@@ -1308,8 +1225,8 @@ export function PopupApp() {
             }`}
           >
             <div className="overflow-hidden">
-              <div className="border-t border-border bg-surface-elevated/60 p-3.5">
-                <div className="mb-3 flex items-center justify-end gap-1.5">
+              <div className="border-t border-border bg-surface-elevated/60 p-3">
+                <div className="mb-2 flex items-center justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setLargeArabic((prev) => !prev)}
@@ -1394,14 +1311,19 @@ export function PopupApp() {
                   </p>
                 </div>
 
-                <p className="mt-3 max-w-[65ch] text-xs italic leading-relaxed text-muted">
+                <p className="mt-2.5 max-w-[65ch] text-xs italic leading-relaxed text-muted">
                   {DOA_SETELAH_ADZAN.latin}
                 </p>
 
-                <div className="mt-2.5 rounded-r-lg border-l-2 border-accent/60 bg-accent-soft/45 px-3 py-2">
-                  <p className="max-w-[65ch] text-xs leading-relaxed text-text">
-                    {DOA_SETELAH_ADZAN.translation}
+                <div className="mt-2.5">
+                  <p className="mb-1 text-[11px] font-semibold text-accent">
+                    Terjemahan
                   </p>
+                  <div className="rounded-r-lg border-l-2 border-accent/60 bg-accent-soft/45 px-3 py-2.5">
+                    <p className="max-w-[65ch] text-xs leading-relaxed text-text">
+                      {DOA_SETELAH_ADZAN.translation}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1556,19 +1478,14 @@ export function PopupApp() {
                 ) : null}
 
                 {modalDetail?.latin ? (
-                  <div>
-                    <p className="mb-1 text-[11px] font-semibold text-muted">
-                      Transliterasi Latin
-                    </p>
-                    <p className="text-xs italic leading-relaxed text-muted">
-                      {modalDetail.latin}
-                    </p>
-                  </div>
+                  <p className="text-xs italic leading-relaxed text-muted">
+                    {modalDetail.latin}
+                  </p>
                 ) : null}
 
                 <div>
                   <p className="mb-1 text-[11px] font-semibold text-accent">
-                    Terjemahan Lengkap
+                    Terjemahan
                   </p>
                   <div className="rounded-r-lg border-l-2 border-accent/60 bg-accent-soft/45 px-3 py-2.5">
                     <p className="text-xs leading-relaxed text-text">
