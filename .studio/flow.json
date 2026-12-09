@@ -1,0 +1,365 @@
+{
+  "updatedAt": "2026-12-10T01:25:00.000Z",
+  "flows": [
+    {
+      "id": "system-flow",
+      "name": "Alur Arsitektur Sistem Tadzkira",
+      "kind": "system",
+      "description": "Gambaran lengkap perjalanan permintaan dari antarmuka pengguna Web PWA maupun Ekstensi Browser hingga penyimpanan lokal perangkat dan database PostgreSQL 17.",
+      "nodes": [
+        {
+          "id": "web-pwa",
+          "col": 1,
+          "row": 1,
+          "title": "Web PWA & Android APK",
+          "subtitle": "React 19 + Capacitor",
+          "category": "client",
+          "comment": "Aplikasi web utama pengguna yang dapat dipasang sebagai PWA di browser serta dibungkus menjadi aplikasi Android melalui Capacitor."
+        },
+        {
+          "id": "browser-ext",
+          "col": 1,
+          "row": 2,
+          "title": "Ekstensi Browser (Tahap 1)",
+          "subtitle": "Chrome / Edge MV3",
+          "category": "client",
+          "comment": "Ekstensi pengingat waktu sholat dan pemutar adzan otomatis di browser desktop yang tetap berjalan terpisah dan utuh."
+        },
+        {
+          "id": "https-proxy",
+          "col": 2,
+          "row": 1,
+          "title": "Reverse Proxy HTTPS",
+          "subtitle": "Domain Kustom Homeserver",
+          "category": "gateway",
+          "comment": "Gerbang pengaman SSL di homeserver Linux yang mengenkripsi seluruh lalu lintas pengguna sebelum masuk ke server API."
+        },
+        {
+          "id": "local-idb",
+          "col": 2,
+          "row": 2,
+          "title": "Penyimpanan Lokal Perangkat",
+          "subtitle": "IndexedDB tadzkira-web-db",
+          "category": "storage",
+          "comment": "Brankas lokal di perangkat pengguna untuk menyimpan pengaturan lokasi, audio kustom, bookmark ayat, tasbih, dan catatan ibadah tanpa login."
+        },
+        {
+          "id": "axum-api",
+          "col": 3,
+          "row": 1,
+          "title": "Server Backend Rust Axum",
+          "subtitle": "apps/api · REST + OpenAPI 3.1",
+          "category": "service",
+          "comment": "Layanan server berkecepatan tinggi berbasis Rust yang melayani konten keagamaan terverifikasi dan panel kurasi admin."
+        },
+        {
+          "id": "myquran-sync",
+          "col": 3,
+          "row": 2,
+          "title": "Sinkronisasi Jadwal Sholat",
+          "subtitle": "MyQuran Kemenag RI + Adhan Offline",
+          "category": "service",
+          "comment": "Mengambil jadwal sholat resmi Kemenag RI saat online dan otomatis menghitung jadwal secara offline memakai rumus astronomi jika internet terputus."
+        },
+        {
+          "id": "security-guard",
+          "col": 4,
+          "row": 1,
+          "title": "Penjaga Keamanan & Otoritas",
+          "subtitle": "Argon2id + CSRF + Trigger PP Suryalaya",
+          "category": "middleware",
+          "comment": "Lapisan pemeriksaan kata sandi Argon2id, pembatasan login gagal, verifikasi Origin CSRF, dan penjaga otoritas resmi PP Suryalaya."
+        },
+        {
+          "id": "public-endpoints",
+          "col": 5,
+          "row": 1,
+          "title": "Endpoint Konten Publik",
+          "subtitle": "/api/v1/quran, /duas, /tqn, /maulid, /sunnah",
+          "category": "service",
+          "comment": "Jalur pembacaan data Al-Qur'an bertajweed, 108 doa harian, amaliah TQN, maulid, dan sholat sunnah Abah Anom tanpa perlu akun pengguna."
+        },
+        {
+          "id": "admin-cms-api",
+          "col": 5,
+          "row": 2,
+          "title": "Endpoint CMS Admin Tunggal",
+          "subtitle": "/api/v1/admin/* + Audit Revisi",
+          "category": "service",
+          "comment": "Jalur khusus admin tunggal untuk menambah, mengedit, atau menerbitkan konten sambil merekam jejak perubahan ke riwayat revisi."
+        },
+        {
+          "id": "postgres-db",
+          "col": 6,
+          "row": 1,
+          "title": "Database PostgreSQL 17",
+          "subtitle": "114 Surah, 6236 Ayat, 108 Doa, TQN & Revisi",
+          "category": "database",
+          "comment": "Basis data relasional utama di homeserver Linux yang mengunci keutuhan sumber rujukan PP Suryalaya melalui foreign key dan trigger."
+        },
+        {
+          "id": "static-assets",
+          "col": 6,
+          "row": 2,
+          "title": "Aset Offline & Audio",
+          "subtitle": "Font LPMQ, 10k Hadits JSON, Audio Adzan",
+          "category": "storage",
+          "comment": "Kumpulan aset statis yang dibundel di perangkat seperti font mushaf Kemenag RI LPMQ Isep Misbah, 10 ribu hadits JSON, dan rekaman tarhiim serta adzan."
+        }
+      ],
+      "edges": [
+        {
+          "from": "web-pwa",
+          "to": "https-proxy",
+          "label": "HTTPS",
+          "comment": "Aplikasi web meminta konten resmi Al-Qur'an, doa, TQN, maulid, dan kurasi admin melalui koneksi terenkripsi."
+        },
+        {
+          "from": "web-pwa",
+          "to": "local-idb",
+          "label": "Simpan Lokal",
+          "comment": "Pengaturan pribadi, bookmark ayat, audio unggahan, dan catatan ibadah harian langsung disimpan aman di perangkat pengguna."
+        },
+        {
+          "from": "web-pwa",
+          "to": "myquran-sync",
+          "label": "Jadwal",
+          "comment": "Web PWA mengambil jadwal sholat berdasarkan koordinat pengguna dengan cadangan hitung offline otomatis."
+        },
+        {
+          "from": "browser-ext",
+          "to": "myquran-sync",
+          "label": "Alarm",
+          "comment": "Ekstensi Chrome dan Edge memakai aturan tarhiim serta adzan yang sama persis dengan Web PWA."
+        },
+        {
+          "from": "browser-ext",
+          "to": "static-assets",
+          "label": "Font & Audio",
+          "comment": "Ekstensi membaca font Arab lokal, kumpulan 10 ribu hadits shahih, dan audio pengingat dari penyimpanan lokal."
+        },
+        {
+          "from": "https-proxy",
+          "to": "axum-api",
+          "label": "Teruskan",
+          "comment": "Reverse proxy meneruskan permintaan bersih ke server Rust Axum melalui jaringan internal homeserver."
+        },
+        {
+          "from": "axum-api",
+          "to": "security-guard",
+          "label": "Validasi",
+          "comment": "Semua permintaan publik dan admin diperiksa oleh lapisan keamanan, batas laju, dan validator input."
+        },
+        {
+          "from": "security-guard",
+          "to": "public-endpoints",
+          "label": "Baca",
+          "comment": "Pengguna umum langsung membaca data berstatus published tanpa perlu masuk atau mendaftar akun."
+        },
+        {
+          "from": "security-guard",
+          "to": "admin-cms-api",
+          "label": "Sesi Admin",
+          "comment": "Hanya pengelola dengan cookie sesi HttpOnly dan header Origin terpercaya yang boleh mengubah konten."
+        },
+        {
+          "from": "public-endpoints",
+          "to": "postgres-db",
+          "label": "Query Baca",
+          "comment": "Mengambil daftar surah, ayat bertajweed, pencarian teks Bahasa Indonesia, doa, serta amaliah terverifikasi."
+        },
+        {
+          "from": "admin-cms-api",
+          "to": "postgres-db",
+          "label": "Transaksi + Audit",
+          "comment": "Menulis konten baru dan otomatis mencatat snapshot sebelum serta sesudah ke tabel riwayat revisi dalam satu transaksi."
+        },
+        {
+          "from": "web-pwa",
+          "to": "static-assets",
+          "label": "Aset Statis",
+          "comment": "Menampilkan huruf Arab mushaf resmi Kemenag RI dan memutar audio offline dari cache PWA."
+        }
+      ]
+    },
+    {
+      "id": "user-flow",
+      "name": "Alur Pengguna Ibadah Harian",
+      "kind": "user",
+      "description": "Langkah nyata pengguna membuka Tadzkira Web PWA atau Android APK hingga mencatat ibadah harian tanpa pendaftaran akun.",
+      "nodes": [
+        {
+          "id": "open-tadzkira",
+          "col": 1,
+          "row": 1,
+          "title": "Buka Aplikasi Tadzkira",
+          "subtitle": "Tanpa Daftar / Tanpa Login",
+          "category": "client",
+          "comment": "Pengguna langsung memakai seluruh fitur ibadah tanpa membuat akun, tanpa email, dan tanpa pelacakan pribadi."
+        },
+        {
+          "id": "detect-location",
+          "col": 2,
+          "row": 1,
+          "title": "Deteksi Lokasi & Jadwal",
+          "subtitle": "Online Kemenag / Offline Adhan",
+          "category": "decision",
+          "comment": "Aplikasi mencocokkan lokasi ke 514 kota Kemenag RI saat online, atau menghitung waktu sholat lokal saat offline."
+        },
+        {
+          "id": "worship-dashboard",
+          "col": 3,
+          "row": 1,
+          "title": "Dashboard Sholat & Hadits",
+          "subtitle": "Hitung Mundur, Tarhiim, Adzan",
+          "category": "step",
+          "comment": "Menampilkan waktu sholat berikutnya, aturan tarhiim deterministik, hadits shahih harian, serta tombol putar atau hentikan audio."
+        },
+        {
+          "id": "reading-modules",
+          "col": 3,
+          "row": 2,
+          "title": "Modul Al-Qur'an, Doa & TQN",
+          "subtitle": "Tajweed, 108 Doa, Dzikir & Maulid",
+          "category": "step",
+          "comment": "Pengguna membaca Al-Qur'an berwarna tajweed, mencari doa harian, mengikuti amaliah TQN PP Suryalaya, Maulid, dan Sholat Sunnah."
+        },
+        {
+          "id": "daily-tracker",
+          "col": 4,
+          "row": 1,
+          "title": "Catat Ibadah & Tasbih",
+          "subtitle": "Checklist Harian & Bookmark",
+          "category": "step",
+          "comment": "Pengguna menandai ibadah harian yang sudah dikerjakan, menghitung dzikir tasbih, dan menandai terakhir baca Al-Qur'an."
+        },
+        {
+          "id": "save-local",
+          "col": 5,
+          "row": 1,
+          "title": "Simpan Aman di Perangkat",
+          "subtitle": "100% Lokal IndexedDB",
+          "category": "storage",
+          "comment": "Seluruh catatan ibadah dan preferensi tersimpan pribadi di perangkat serta dapat diekspor atau dipulihkan lewat file JSON."
+        }
+      ],
+      "edges": [
+        {
+          "from": "open-tadzkira",
+          "to": "detect-location",
+          "label": "Mulai",
+          "comment": "Aplikasi memeriksa preferensi kota atau koordinat GPS tersimpan saat dibuka."
+        },
+        {
+          "from": "detect-location",
+          "to": "worship-dashboard",
+          "label": "Tampil Jadwal",
+          "comment": "Menampilkan kartu waktu sholat lima waktu beserta pengingat tarhiim dan adzan."
+        },
+        {
+          "from": "detect-location",
+          "to": "reading-modules",
+          "label": "Baca Pustaka",
+          "comment": "Pengguna berpindah ke tab Al-Qur'an, Doa Harian, Amaliah TQN, Maulid, atau Sholat Sunnah."
+        },
+        {
+          "from": "worship-dashboard",
+          "to": "daily-tracker",
+          "label": "Checklist",
+          "comment": "Menandai sholat fardhu harian langsung dari ringkasan ibadah."
+        },
+        {
+          "from": "reading-modules",
+          "to": "daily-tracker",
+          "label": "Tandai & Tasbih",
+          "comment": "Menambah hitungan tasbih dzikir, bookmark ayat, atau status selesai amaliah harian."
+        },
+        {
+          "from": "daily-tracker",
+          "to": "save-local",
+          "label": "Persistensi",
+          "comment": "Menyimpan catatan ke IndexedDB perangkat tanpa mengirim data pribadi ke server."
+        }
+      ]
+    },
+    {
+      "id": "admin-governance-flow",
+      "name": "Alur Kurasi Admin & Otoritas PP Suryalaya",
+      "kind": "user",
+      "description": "Alur masuk pengelola tunggal dan verifikasi sumber rujukan resmi sebelum konten amaliah maupun doa diterbitkan ke publik.",
+      "nodes": [
+        {
+          "id": "admin-open",
+          "col": 1,
+          "row": 1,
+          "title": "Admin Buka Halaman /admin",
+          "subtitle": "Pengelola Tunggal",
+          "category": "client",
+          "comment": "Hanya pengelola resmi yang membuka panel kurasi konten tersembunyi di rute /admin."
+        },
+        {
+          "id": "admin-auth",
+          "col": 2,
+          "row": 1,
+          "title": "Verifikasi Login Argon2id",
+          "subtitle": "Rate Limit + Cookie HttpOnly",
+          "category": "middleware",
+          "comment": "Server memverifikasi email dan sandi hash Argon2id, membatasi percobaan salah, lalu membuat sesi cookie aman."
+        },
+        {
+          "id": "select-source",
+          "col": 3,
+          "row": 1,
+          "title": "Validasi Sumber Rujukan",
+          "subtitle": "Wajib PP_SURYALAYA untuk TQN & Sunnah",
+          "category": "decision",
+          "comment": "Backend dan trigger PostgreSQL menolak otomatis konten TQN atau Sholat Sunnah Abah Anom jika sumbernya bukan PP_SURYALAYA."
+        },
+        {
+          "id": "cms-mutation",
+          "col": 4,
+          "row": 1,
+          "title": "Simpan & Terbitkan Konten",
+          "subtitle": "Transaksi SQLx + Snapshot Revisi",
+          "category": "service",
+          "comment": "Setiap penambahan atau pembaruan doa, TQN, maulid, atau panduan sholat dijalankan atomik bersama pencatatan audit."
+        },
+        {
+          "id": "postgres-audit",
+          "col": 5,
+          "row": 1,
+          "title": "Tersimpan & Tercatat di Audit",
+          "subtitle": "Tabel Konten + content_revisions",
+          "category": "database",
+          "comment": "Konten berstatus published langsung terbaca di aplikasi pengguna dan riwayat perubahan tersimpan permanen."
+        }
+      ],
+      "edges": [
+        {
+          "from": "admin-open",
+          "to": "admin-auth",
+          "label": "Kirim Kredensial",
+          "comment": "Admin memasukkan email dan kata sandi pengelola."
+        },
+        {
+          "from": "admin-auth",
+          "to": "select-source",
+          "label": "Sesi Sah",
+          "comment": "Setelah login berhasil, admin memilih jenis konten dan sumber rujukan terverifikasi."
+        },
+        {
+          "from": "select-source",
+          "to": "cms-mutation",
+          "label": "Sumber Valid",
+          "comment": "Permintaan lolos pemeriksaan otoritas sumber dan header Origin CSRF."
+        },
+        {
+          "from": "cms-mutation",
+          "to": "postgres-audit",
+          "label": "Commit SQLx",
+          "comment": "Data konten dan catatan revisi disimpan bersamaan dalam satu transaksi PostgreSQL."
+        }
+      ]
+    }
+  ]
+}

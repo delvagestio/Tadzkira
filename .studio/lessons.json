@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-09T18:25:30.348Z",
+  "entries": [
+    {
+      "id": "lesson-1796840729920",
+      "phase": 1,
+      "category": "architecture",
+      "scope": "project",
+      "trigger": "Konsultasi awal Tahap 1: Web fullstack lebih dulu lalu wrapper .apk Android dari GitHub Actions",
+      "summary": "Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor",
+      "action": "Pertahankan ekstensi browser Tahap 1 tetap terpisah dan siapkan Web PWA plus REST API sebelum wrapper Android GitHub Actions",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T18:25:29.920Z"
+    },
+    {
+      "id": "lesson-1796840729994",
+      "phase": 1,
+      "category": "guardrail",
+      "scope": "project",
+      "trigger": "Aturan sumber keagamaan TQN dan Sholat Sunnah Abah Anom harus resmi PP Suryalaya",
+      "summary": "Seluruh konten Amaliah TQN PP Suryalaya dan Sholat Sunnah Abah Anom wajib merujuk sumber PP_SURYALAYA",
+      "action": "Kunci otoritas PP_SURYALAYA dengan trigger PostgreSQL serta validasi Axum dan dilarang keras mengisi data tiruan",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T18:25:29.994Z"
+    },
+    {
+      "id": "lesson-1796840730060",
+      "phase": 1,
+      "category": "architecture",
+      "scope": "project",
+      "trigger": "Keputusan arsitektur privasi dan akun pengguna pada PRD dan ERD Tahap 1",
+      "summary": "Aplikasi bebas pendaftaran akun publik dengan seluruh catatan pribadi disimpan lokal di IndexedDB perangkat",
+      "action": "Jangan buat tabel user publik dan batasi autentikasi Argon2id hanya untuk satu admin pengelola CMS",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T18:25:30.060Z"
+    },
+    {
+      "id": "lesson-1796840730131",
+      "phase": 1,
+      "category": "mistake",
+      "scope": "global",
+      "trigger": "Koreksi pengguna sebelum Tahap 4: kembali ke Tahap 1B untuk membuat Flow, ERD, dan Review di board",
+      "summary": "Artefak Tahap 1B flow.json, erd.json, dan lessons.json sempat terlewat sehingga tab board.html masih kosong",
+      "action": "Selalu lengkapi flow.json kiri-ke-kanan, erd.json berkomentar, dan catat koreksi lewat lesson add sebelum masuk ke koding",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T18:25:30.131Z"
+    },
+    {
+      "id": "lesson-1796840730203",
+      "phase": 2,
+      "category": "mistake",
+      "scope": "project",
+      "trigger": "Koreksi pengguna Tahap 2A: abaikan Tadzkira Web PWA, selesaikan semua layar di Stitch 5610926580528398291, lalu selaraskan kode UI",
+      "summary": "Sempat muncul proyek Stitch duplikat dan halaman desain belum lengkap serta belum selaras sebelum berpindah tahap",
+      "action": "Fokus hanya pada proyek Stitch pilihan pengguna, lengkapi semua layar desain, dan selaraskan tampilan kode sebelum ke backend",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T18:25:30.203Z"
+    },
+    {
+      "id": "lesson-1796840730279",
+      "phase": 3,
+      "category": "mistake",
+      "scope": "global",
+      "trigger": "Laporan error screenshot cargo run --bin hash_password dan berkas .env.txt dari pengguna",
+      "summary": "Perintah cargo gagal karena PATH .cargo bin belum termuat di PowerShell baru dan berkas lingkungan bernama .env.txt",
+      "action": "Sertakan instruksi muat ulang PATH Cargo di Windows dan ubah .env.txt ke .env aman tanpa mencetak isi rahasia",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T18:25:30.279Z"
+    },
+    {
+      "id": "lesson-1796840730348",
+      "phase": 3,
+      "category": "guardrail",
+      "scope": "project",
+      "trigger": "Deployment database PostgreSQL di homeserver Linux melalui Tailscale SSH dengan sudo-rs",
+      "summary": "PostgreSQL homeserver berjalan aman pada localhost 5432 tanpa hak superuser CREATE EXTENSION pgcrypto",
+      "action": "Gunakan fungsi gen_random_uuid bawaan PostgreSQL 17, minta izin sebelum membuat role atau DB, dan pakai terowongan SSH sementara",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T18:25:30.348Z"
+    }
+  ]
+}

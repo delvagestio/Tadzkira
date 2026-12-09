@@ -1,0 +1,681 @@
+{
+  "updatedAt": "2026-12-10T01:25:00.000Z",
+  "engine": "PostgreSQL 17",
+  "engineReason": "Dipilih sebagai RDBMS utama karena menjamin integritas relasi sumber rujukan resmi Pondok Pesantren Suryalaya lewat foreign key ON DELETE RESTRICT dan trigger database, mendukung pencarian teks Bahasa Indonesia pada 6.236 ayat Al-Qur'an, serta menyimpan rentang Tajweed dan snapshot revisi dalam kolom JSONB.",
+  "tables": [
+    {
+      "id": "admin_accounts",
+      "name": "admin_accounts",
+      "label": "Akun Pengelola Tunggal",
+      "col": 1,
+      "row": 1,
+      "comment": "Menyimpan satu akun admin pengelola CMS yang disinkronkan dari environment server tanpa registrasi publik.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Nomor identitas unik akun pengelola."
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "unique": true,
+          "comment": "Alamat email admin pengelola dari variabel lingkungan ADMIN_EMAIL."
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "comment": "Hash kata sandi Argon2id yang aman tanpa pernah menyimpan sandi polos."
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "comment": "Nama tampilan admin pengelola pada catatan audit revisi."
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "comment": "Waktu akun admin pertama kali dibuat."
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "comment": "Waktu pembaruan terakhir data akun admin."
+        }
+      ]
+    },
+    {
+      "id": "reference_sources",
+      "name": "reference_sources",
+      "label": "Sumber Rujukan Resmi",
+      "col": 1,
+      "row": 2,
+      "comment": "Daftar sumber kitab dan otoritas resmi (PP_SURYALAYA, KEMENAG_RI, OFFICIAL_VERIFIED) yang tidak bisa dihapus selama masih dipakai konten.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Identitas unik sumber rujukan kitab atau dataset."
+        },
+        {
+          "name": "authority_code",
+          "type": "text",
+          "comment": "Kode otoritas baku: PP_SURYALAYA, KEMENAG_RI, atau OFFICIAL_VERIFIED."
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "comment": "Judul kitab, maklumat, atau pustaka resmi rujukan."
+        },
+        {
+          "name": "author_or_mursyid",
+          "type": "text",
+          "comment": "Nama pengarang, mursyid, atau lembaga penerbit resmi."
+        },
+        {
+          "name": "citation_details",
+          "type": "text",
+          "comment": "Rincian halaman, bab, atau informasi sitasi kitab rujukan."
+        },
+        {
+          "name": "verification_note",
+          "type": "text",
+          "comment": "Catatan verifikasi keaslian sumber rujukan."
+        },
+        {
+          "name": "is_verified",
+          "type": "boolean",
+          "comment": "Penanda apakah sumber rujukan sudah terverifikasi."
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "comment": "Waktu sumber rujukan dicatat di database."
+        }
+      ]
+    },
+    {
+      "id": "tqn_amaliah_categories",
+      "name": "tqn_amaliah_categories",
+      "label": "Kategori Siklus TQN",
+      "col": 1,
+      "row": 3,
+      "comment": "Kategori siklus amaliah resmi TQN PP Suryalaya: Dzikir Harian (DAILY), Dzikir Khataman (WEEKLY), dan Manaqib (MONTHLY).",
+      "columns": [
+        {
+          "name": "id",
+          "type": "text",
+          "pk": true,
+          "comment": "Kode siklus baku: DAILY, WEEKLY, atau MONTHLY."
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "comment": "Nama resmi siklus amaliah yang tampil di aplikasi."
+        },
+        {
+          "name": "schedule_cycle",
+          "type": "text",
+          "comment": "Penanda jadwal pelaksanaan: daily, weekly, atau monthly."
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "comment": "Urutan tampilan kategori di antarmuka web."
+        }
+      ]
+    },
+    {
+      "id": "admin_sessions",
+      "name": "admin_sessions",
+      "label": "Sesi Login Admin",
+      "col": 2,
+      "row": 1,
+      "comment": "Menyimpan hash token sesi cookie HttpOnly milik admin pengelola dengan masa kedaluwarsa otomatis.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Identitas unik sesi login admin."
+        },
+        {
+          "name": "admin_id",
+          "type": "uuid",
+          "fk": "admin_accounts.id",
+          "comment": "Penghubung ke akun admin pemilik sesi."
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "unique": true,
+          "comment": "Hash SHA-256 dari token cookie sehingga token mentah tidak pernah disimpan di database."
+        },
+        {
+          "name": "ip_address",
+          "type": "text",
+          "comment": "Alamat IP asal saat admin masuk untuk audit keamanan."
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "comment": "Informasi browser atau perangkat saat sesi dibuat."
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "comment": "Batas waktu berakhirnya sesi login."
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "comment": "Waktu sesi login dibuat."
+        }
+      ]
+    },
+    {
+      "id": "content_revisions",
+      "name": "content_revisions",
+      "label": "Riwayat Audit Revisi",
+      "col": 2,
+      "row": 2,
+      "comment": "Log audit permanen yang mencatat setiap penambahan, perubahan, atau penerbitan konten oleh admin beserta data sebelum dan sesudah.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Nomor identitas unik catatan revisi."
+        },
+        {
+          "name": "admin_id",
+          "type": "uuid",
+          "fk": "admin_accounts.id",
+          "comment": "Penghubung ke akun admin pelaku perubahan."
+        },
+        {
+          "name": "entity_type",
+          "type": "text",
+          "comment": "Jenis konten yang diubah: reference_source, tqn, maulid, sunnah, atau dua."
+        },
+        {
+          "name": "entity_id",
+          "type": "uuid",
+          "comment": "Identitas baris konten yang mengalami perubahan."
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "comment": "Jenis aksi: create, update, publish, atau archive."
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "comment": "Ringkasan singkat perubahan yang dilakukan admin."
+        },
+        {
+          "name": "snapshot_before",
+          "type": "jsonb",
+          "nullable": true,
+          "comment": "Salinan data JSON sebelum perubahan bila tersedia."
+        },
+        {
+          "name": "snapshot_after",
+          "type": "jsonb",
+          "nullable": true,
+          "comment": "Salinan data JSON sesudah perubahan untuk pelacakan audit."
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "comment": "Waktu perubahan dicatat."
+        }
+      ]
+    },
+    {
+      "id": "sunnah_prayer_guides",
+      "name": "sunnah_prayer_guides",
+      "label": "Panduan Sholat Sunnah Abah Anom",
+      "col": 2,
+      "row": 3,
+      "comment": "Menyimpan tuntunan Sholat Sunnah berdasarkan rujukan Abah Anom yang dijaga trigger database agar selalu memakai sumber PP_SURYALAYA.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Identitas unik panduan sholat sunnah."
+        },
+        {
+          "name": "reference_source_id",
+          "type": "uuid",
+          "fk": "reference_sources.id",
+          "comment": "Wajib merujuk sumber dengan authority_code PP_SURYALAYA lewat trigger database."
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "comment": "Urutan tampil sholat sunnah di daftar panduan."
+        },
+        {
+          "name": "prayer_name",
+          "type": "text",
+          "comment": "Nama sholat sunnah seperti Sholat Taubat, Dhuha, Tahajud, atau Lidaf'il Bala."
+        },
+        {
+          "name": "rakaat_count",
+          "type": "integer",
+          "comment": "Jumlah rakaat yang dianjurkan."
+        },
+        {
+          "name": "recommended_time",
+          "type": "text",
+          "comment": "Keterangan waktu pelaksanaan sholat sunnah."
+        },
+        {
+          "name": "niat_arabic",
+          "type": "text",
+          "comment": "Teks niat berbahasa Arab dengan harakat lengkap."
+        },
+        {
+          "name": "niat_latin",
+          "type": "text",
+          "comment": "Transliterasi bacaan niat dalam huruf Latin."
+        },
+        {
+          "name": "niat_translation_id",
+          "type": "text",
+          "comment": "Arti bacaan niat dalam Bahasa Indonesia."
+        },
+        {
+          "name": "procedure_steps",
+          "type": "jsonb",
+          "comment": "Daftar langkah tata cara bacaan surat tiap rakaat dalam format JSON."
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "comment": "Status publikasi: draft atau published."
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "comment": "Waktu pembaruan terakhir panduan sholat sunnah."
+        }
+      ]
+    },
+    {
+      "id": "daily_duas",
+      "name": "daily_duas",
+      "label": "Kumpulan Doa Harian",
+      "col": 3,
+      "row": 1,
+      "comment": "Menyimpan 108 doa harian terverifikasi dari Kemenag RI / MyQuran lengkap dengan Arab, Latin, terjemahan, dan kategori.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Identitas unik setiap bacaan doa harian."
+        },
+        {
+          "name": "reference_source_id",
+          "type": "uuid",
+          "fk": "reference_sources.id",
+          "comment": "Penghubung ke sumber rujukan resmi doa."
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "comment": "Kategori doa seperti Al-Qur'an, Hadits, Doa Harian, atau Doa Ibadah."
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "comment": "Nomor urut penampilan doa di daftar."
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "comment": "Judul doa yang mudah dicari oleh pengguna."
+        },
+        {
+          "name": "text_arabic",
+          "type": "text",
+          "comment": "Teks doa berbahasa Arab berharakat lengkap."
+        },
+        {
+          "name": "transliteration_id",
+          "type": "text",
+          "comment": "Teks bacaan Latin berbahasa Indonesia."
+        },
+        {
+          "name": "translation_id",
+          "type": "text",
+          "comment": "Terjemahan arti doa dalam Bahasa Indonesia."
+        },
+        {
+          "name": "benefit_note",
+          "type": "text",
+          "nullable": true,
+          "comment": "Catatan keutamaan atau keterangan ayat sumber bila ada."
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "comment": "Status publikasi: draft atau published."
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "comment": "Waktu pembaruan terakhir entri doa."
+        }
+      ]
+    },
+    {
+      "id": "tqn_amaliah_contents",
+      "name": "tqn_amaliah_contents",
+      "label": "Konten Amaliah TQN PP Suryalaya",
+      "col": 3,
+      "row": 2,
+      "comment": "Urutan bacaan Dzikir Harian, Khataman, dan Manaqib yang dijaga trigger database agar hanya bersumber dari PP_SURYALAYA.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Identitas unik langkah bacaan amaliah TQN."
+        },
+        {
+          "name": "category_id",
+          "type": "text",
+          "fk": "tqn_amaliah_categories.id",
+          "comment": "Penghubung ke kategori siklus DAILY, WEEKLY, atau MONTHLY."
+        },
+        {
+          "name": "reference_source_id",
+          "type": "uuid",
+          "fk": "reference_sources.id",
+          "comment": "Wajib merujuk sumber PP_SURYALAYA yang divalidasi trigger database."
+        },
+        {
+          "name": "step_order",
+          "type": "integer",
+          "comment": "Nomor urutan langkah bacaan dalam satu rangkaian dzikir."
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "comment": "Judul bagian bacaan amaliah atau shalawat."
+        },
+        {
+          "name": "text_arabic",
+          "type": "text",
+          "comment": "Teks bacaan Arab resmi amaliah PP Suryalaya."
+        },
+        {
+          "name": "transliteration_id",
+          "type": "text",
+          "comment": "Panduan bacaan Latin berbahasa Indonesia."
+        },
+        {
+          "name": "translation_id",
+          "type": "text",
+          "comment": "Terjemahan atau makna bacaan dalam Bahasa Indonesia."
+        },
+        {
+          "name": "default_repeat_count",
+          "type": "integer",
+          "comment": "Jumlah ulangan bacaan bawaan untuk penghitung tasbih."
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "comment": "Status publikasi: draft atau published."
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "comment": "Waktu pembaruan terakhir langkah amaliah."
+        }
+      ]
+    },
+    {
+      "id": "maulid_guides",
+      "name": "maulid_guides",
+      "label": "Bacaan Maulid Nabi S.A.W.",
+      "col": 3,
+      "row": 3,
+      "comment": "Menyimpan bab dan pasal bacaan Maulid Nabi Muhammad S.A.W. lengkap dengan teks Arab, Latin, terjemahan, dan sumber rujukan resmi.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true,
+          "comment": "Identitas unik pasal bacaan Maulid."
+        },
+        {
+          "name": "reference_source_id",
+          "type": "uuid",
+          "fk": "reference_sources.id",
+          "comment": "Penghubung ke sumber kitab Maulid terverifikasi."
+        },
+        {
+          "name": "book_name",
+          "type": "text",
+          "comment": "Nama kitab Maulid seperti Al-Barzanji, Ad-Diba'i, atau Simthud Durar."
+        },
+        {
+          "name": "section_order",
+          "type": "integer",
+          "comment": "Nomor urut pasal atau rawi di dalam kitab."
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "comment": "Judul bab atau bagian bacaan shalawat."
+        },
+        {
+          "name": "text_arabic",
+          "type": "text",
+          "comment": "Teks Arab syair dan shalawat Maulid."
+        },
+        {
+          "name": "transliteration_id",
+          "type": "text",
+          "comment": "Transliterasi Latin untuk membantu pembacaan."
+        },
+        {
+          "name": "translation_id",
+          "type": "text",
+          "comment": "Terjemahan Bahasa Indonesia tiap bagian Maulid."
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "comment": "Status publikasi: draft atau published."
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "comment": "Waktu pembaruan terakhir bagian Maulid."
+        }
+      ]
+    },
+    {
+      "id": "quran_surahs",
+      "name": "quran_surahs",
+      "label": "Daftar 114 Surah Al-Qur'an",
+      "col": 4,
+      "row": 1,
+      "comment": "Menyimpan daftar induk 114 surah Al-Qur'an beserta nama Arab, Latin, arti Bahasa Indonesia, tempat turun, dan jumlah ayat.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true,
+          "comment": "Nomor urut resmi surah dalam mushaf (1 sampai 114)."
+        },
+        {
+          "name": "name_arabic",
+          "type": "text",
+          "comment": "Nama surah dalam tulisan Arab."
+        },
+        {
+          "name": "name_latin",
+          "type": "text",
+          "comment": "Nama surah dalam ejaan Bahasa Indonesia."
+        },
+        {
+          "name": "name_translation_id",
+          "type": "text",
+          "comment": "Arti nama surah dalam Bahasa Indonesia."
+        },
+        {
+          "name": "revelation_place",
+          "type": "text",
+          "comment": "Golongan tempat turunnya wahyu: Makkiyah atau Madaniyah."
+        },
+        {
+          "name": "total_ayahs",
+          "type": "integer",
+          "comment": "Jumlah seluruh ayat di dalam surah ini."
+        }
+      ]
+    },
+    {
+      "id": "quran_ayahs",
+      "name": "quran_ayahs",
+      "label": "6.236 Ayat Al-Qur'an Tajweed",
+      "col": 4,
+      "row": 2,
+      "comment": "Menyimpan 6.236 ayat Al-Qur'an lengkap dengan rentang warna tajweed JSONB, teks polos pencari, bacaan Latin, terjemahan Kemenag RI, dan tautan audio.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true,
+          "comment": "Nomor urut global ayat dalam Al-Qur'an (1 sampai 6236)."
+        },
+        {
+          "name": "surah_id",
+          "type": "integer",
+          "fk": "quran_surahs.id",
+          "comment": "Penghubung ke tabel quran_surahs sebagai induk surah."
+        },
+        {
+          "name": "ayah_number",
+          "type": "integer",
+          "comment": "Nomor ayat di dalam surah tersebut."
+        },
+        {
+          "name": "text_arabic",
+          "type": "text",
+          "comment": "Teks Arab Uthmani bersih lengkap dengan harakat."
+        },
+        {
+          "name": "text_arabic_plain",
+          "type": "text",
+          "comment": "Teks Arab tanpa harakat untuk memudahkan pencarian kata Arab."
+        },
+        {
+          "name": "tajweed_spans",
+          "type": "jsonb",
+          "comment": "Daftar rentang posisi karakter UTF-16 dan hukum bacaan tajweed untuk pewarnaan teks."
+        },
+        {
+          "name": "transliteration_id",
+          "type": "text",
+          "comment": "Bacaan Latin Bahasa Indonesia untuk memudahkan pembaca."
+        },
+        {
+          "name": "translation_id",
+          "type": "text",
+          "comment": "Terjemahan resmi Kemenag RI yang terindeks pencarian teks penuh."
+        },
+        {
+          "name": "audio_url",
+          "type": "text",
+          "nullable": true,
+          "comment": "Tautan audio murattal per ayat."
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "admin_accounts",
+      "fromCol": "id",
+      "to": "admin_sessions",
+      "toCol": "admin_id",
+      "cardinality": "1:N",
+      "label": "memiliki sesi",
+      "comment": "Satu akun admin pengelola dapat memiliki beberapa sesi login aktif di browser berbeda."
+    },
+    {
+      "from": "admin_accounts",
+      "fromCol": "id",
+      "to": "content_revisions",
+      "toCol": "admin_id",
+      "cardinality": "1:N",
+      "label": "mencatat audit",
+      "comment": "Setiap perubahan konten CMS terhubung langsung ke akun admin yang melakukannya."
+    },
+    {
+      "from": "reference_sources",
+      "fromCol": "id",
+      "to": "daily_duas",
+      "toCol": "reference_source_id",
+      "cardinality": "1:N",
+      "label": "memverifikasi doa",
+      "comment": "Satu sumber rujukan resmi memayungi banyak bacaan doa harian yang terverifikasi."
+    },
+    {
+      "from": "reference_sources",
+      "fromCol": "id",
+      "to": "tqn_amaliah_contents",
+      "toCol": "reference_source_id",
+      "cardinality": "1:N",
+      "label": "mengunci PP_SURYALAYA",
+      "comment": "Semua amaliah TQN wajib terhubung ke sumber berkode PP_SURYALAYA dan dijaga trigger PostgreSQL."
+    },
+    {
+      "from": "tqn_amaliah_categories",
+      "fromCol": "id",
+      "to": "tqn_amaliah_contents",
+      "toCol": "category_id",
+      "cardinality": "1:N",
+      "label": "mengelompokkan",
+      "comment": "Setiap siklus amaliah (Harian, Khataman, Manaqib) berisi banyak urutan langkah bacaan."
+    },
+    {
+      "from": "reference_sources",
+      "fromCol": "id",
+      "to": "maulid_guides",
+      "toCol": "reference_source_id",
+      "cardinality": "1:N",
+      "label": "memverifikasi maulid",
+      "comment": "Setiap pasal kitab Maulid Nabi terikat pada satu sumber kitab rujukan terverifikasi."
+    },
+    {
+      "from": "reference_sources",
+      "fromCol": "id",
+      "to": "sunnah_prayer_guides",
+      "toCol": "reference_source_id",
+      "cardinality": "1:N",
+      "label": "mengunci PP_SURYALAYA",
+      "comment": "Semua panduan Sholat Sunnah Abah Anom wajib merujuk sumber berkode PP_SURYALAYA."
+    },
+    {
+      "from": "quran_surahs",
+      "fromCol": "id",
+      "to": "quran_ayahs",
+      "toCol": "surah_id",
+      "cardinality": "1:N",
+      "label": "memuat ayat",
+      "comment": "Satu surah Al-Qur'an berisi seluruh ayatnya yang berurutan mulai ayat pertama hingga terakhir."
+    }
+  ]
+}

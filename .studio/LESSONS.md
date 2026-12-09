@@ -1,0 +1,45 @@
+# Catatan Review & Pembelajaran Mandiri AI
+
+> Auto-generated from `.studio/lessons.json` | Total pelajaran: 7
+
+### [Fase 1] Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor
+- **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Konsultasi awal Tahap 1: Web fullstack lebih dulu lalu wrapper .apk Android dari GitHub Actions
+- **Perubahan Perilaku AI:** Pertahankan ekstensi browser Tahap 1 tetap terpisah dan siapkan Web PWA plus REST API sebelum wrapper Android GitHub Actions
+- **Dicatat:** 2026-12-09T18:25:29.920Z
+
+### [Fase 1] Seluruh konten Amaliah TQN PP Suryalaya dan Sholat Sunnah Abah Anom wajib merujuk sumber PP_SURYALAYA
+- **Kategori:** guardrail | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Aturan sumber keagamaan TQN dan Sholat Sunnah Abah Anom harus resmi PP Suryalaya
+- **Perubahan Perilaku AI:** Kunci otoritas PP_SURYALAYA dengan trigger PostgreSQL serta validasi Axum dan dilarang keras mengisi data tiruan
+- **Dicatat:** 2026-12-09T18:25:29.994Z
+
+### [Fase 1] Aplikasi bebas pendaftaran akun publik dengan seluruh catatan pribadi disimpan lokal di IndexedDB perangkat
+- **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Keputusan arsitektur privasi dan akun pengguna pada PRD dan ERD Tahap 1
+- **Perubahan Perilaku AI:** Jangan buat tabel user publik dan batasi autentikasi Argon2id hanya untuk satu admin pengelola CMS
+- **Dicatat:** 2026-12-09T18:25:30.060Z
+
+### [Fase 1] Artefak Tahap 1B flow.json, erd.json, dan lessons.json sempat terlewat sehingga tab board.html masih kosong
+- **Kategori:** mistake | **Cakupan:** global | **Supermemory:** Lokal
+- **Pemicu:** Koreksi pengguna sebelum Tahap 4: kembali ke Tahap 1B untuk membuat Flow, ERD, dan Review di board
+- **Perubahan Perilaku AI:** Selalu lengkapi flow.json kiri-ke-kanan, erd.json berkomentar, dan catat koreksi lewat lesson add sebelum masuk ke koding
+- **Dicatat:** 2026-12-09T18:25:30.131Z
+
+### [Fase 2] Sempat muncul proyek Stitch duplikat dan halaman desain belum lengkap serta belum selaras sebelum berpindah tahap
+- **Kategori:** mistake | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Koreksi pengguna Tahap 2A: abaikan Tadzkira Web PWA, selesaikan semua layar di Stitch 5610926580528398291, lalu selaraskan kode UI
+- **Perubahan Perilaku AI:** Fokus hanya pada proyek Stitch pilihan pengguna, lengkapi semua layar desain, dan selaraskan tampilan kode sebelum ke backend
+- **Dicatat:** 2026-12-09T18:25:30.203Z
+
+### [Fase 3] Perintah cargo gagal karena PATH .cargo bin belum termuat di PowerShell baru dan berkas lingkungan bernama .env.txt
+- **Kategori:** mistake | **Cakupan:** global | **Supermemory:** Lokal
+- **Pemicu:** Laporan error screenshot cargo run --bin hash_password dan berkas .env.txt dari pengguna
+- **Perubahan Perilaku AI:** Sertakan instruksi muat ulang PATH Cargo di Windows dan ubah .env.txt ke .env aman tanpa mencetak isi rahasia
+- **Dicatat:** 2026-12-09T18:25:30.279Z
+
+### [Fase 3] PostgreSQL homeserver berjalan aman pada localhost 5432 tanpa hak superuser CREATE EXTENSION pgcrypto
+- **Kategori:** guardrail | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Deployment database PostgreSQL di homeserver Linux melalui Tailscale SSH dengan sudo-rs
+- **Perubahan Perilaku AI:** Gunakan fungsi gen_random_uuid bawaan PostgreSQL 17, minta izin sebelum membuat role atau DB, dan pakai terowongan SSH sementara
+- **Dicatat:** 2026-12-09T18:25:30.348Z
