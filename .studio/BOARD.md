@@ -1,9 +1,9 @@
 # Kanban Board — Tadzkira
 
-> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T19:07:21.764Z
+> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T19:09:44.665Z
 
-**Progress:** `[####################..] 93% (25/27)`
-- **Created (To Do):** 2 | **In Progress:** 0 | **Done:** 25 | **Failed:** 0
+**Progress:** `[######################] 100% (27/27)`
+- **Created (To Do):** 0 | **In Progress:** 0 | **Done:** 27 | **Failed:** 0
 
 ## Ringkasan Fitur
 
@@ -19,9 +19,9 @@
 | Single-Admin Content Verification CMS (`admin-governance`) | DONE | 3/3 |
 | Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | DONE | 2/2 |
 | Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | DONE | 3/3 |
-| Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | CREATED | 0/2 |
+| Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | DONE | 2/2 |
 
-## Phase 1 (25/27)
+## Phase 1 (27/27)
 
 ### Layer: prototype
 
@@ -65,5 +65,5 @@
 
 ### Layer: deploy
 
-- [ ] `homeserver-apk-release/capacitor-android-and-alarm-bridge` — **Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: quality-assurance/k6-load-and-admin-security-audit)*
-- [ ] `homeserver-apk-release/homeserver-docker-compose-and-docs` — **Prepare homeserver Docker Compose stack & final release sync** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: homeserver-apk-release/capacitor-android-and-alarm-bridge)*
+- [x] `homeserver-apk-release/capacitor-android-and-alarm-bridge` — **Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: quality-assurance/k6-load-and-admin-security-audit)* `[DONE]`
+- [x] `homeserver-apk-release/homeserver-docker-compose-and-docs` — **Prepare homeserver Docker Compose stack & final release sync** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: homeserver-apk-release/capacitor-android-and-alarm-bridge)* `[DONE]`

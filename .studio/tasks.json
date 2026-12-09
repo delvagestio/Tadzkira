@@ -3,13 +3,13 @@
   "project": "Tadzkira",
   "executionMode": "checkpoint",
   "createdAt": "2026-12-09T16:01:46.413Z",
-  "updatedAt": "2026-12-09T19:07:21.764Z",
+  "updatedAt": "2026-12-09T19:09:44.665Z",
   "lastCompleted": {
-    "ref": "quality-assurance/k6-load-and-admin-security-audit",
+    "ref": "homeserver-apk-release/homeserver-docker-compose-and-docs",
     "phase": 1,
-    "layer": "testing",
-    "feature": "quality-assurance",
-    "at": "2026-12-09T19:07:21.763Z"
+    "layer": "deploy",
+    "feature": "homeserver-apk-release",
+    "at": "2026-12-09T19:09:44.664Z"
   },
   "features": [
     {
@@ -874,7 +874,7 @@
       "phase": 1,
       "layer": "deploy",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Add Capacitor Android configuration in apps/web/, implement the native Android exact-alarm & audio bridge for background Tarhiim/Adzan/Doa playback, and create .github/workflows/android-apk.yml.",
       "dependsOn": [
         "quality-assurance/k6-load-and-admin-security-audit"
@@ -883,7 +883,20 @@
         "Capacitor Android project syncs cleanly from apps/web/dist/",
         "GitHub Actions workflow compiles a clean Android .apk artifact"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:09:44.470Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:09:44.534Z",
+          "action": "complete",
+          "note": "Capacitor Android tersinkron di apps/web/android, nativeBridge.ts (18/18 Web tests), plus .github/workflows/android-apk.yml dan ci.yml"
+        }
+      ],
+      "startedAt": "2026-12-09T19:09:44.469Z",
+      "completedAt": "2026-12-09T19:09:44.533Z"
     },
     {
       "ref": "homeserver-apk-release/homeserver-docker-compose-and-docs",
@@ -892,7 +905,7 @@
       "phase": 1,
       "layer": "deploy",
       "position": 2,
-      "status": "todo",
+      "status": "done",
       "description": "Create deploy/docker-compose.yml (PostgreSQL 17, multi-stage Rust API, Nginx PWA) + .env.example for the user's custom-domain Linux homeserver, run production build verification, sync docs and Supermemory, and confirm git push.",
       "dependsOn": [
         "homeserver-apk-release/capacitor-android-and-alarm-bridge"
@@ -901,7 +914,20 @@
         "docker compose config validates cleanly and production images build without errors",
         "All docs, Supermemory, and release notes match verified code before user-approved git push"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:09:44.598Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:09:44.665Z",
+          "action": "complete",
+          "note": "Dockerfile API + Web Nginx, deploy/docker-compose.yml, .env.example, serta seluruh README dan docs tervalidasi"
+        }
+      ],
+      "startedAt": "2026-12-09T19:09:44.597Z",
+      "completedAt": "2026-12-09T19:09:44.664Z"
     }
   ]
 }

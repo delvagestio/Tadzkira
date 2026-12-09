@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tadzkira</string>
+    <string name="title_activity_main">Tadzkira</string>
+    <string name="package_name">id.tadzkira.app</string>
+    <string name="custom_url_scheme">id.tadzkira.app</string>
+</resources>

@@ -1,8 +1,8 @@
 # Roadmap Proyek — Tadzkira
 
-> Tersinkron otomatis dengan `.studio/tasks.json` | Visual interaktif: `.studio/board.html` | Updated: 2026-12-09T19:07:21.764Z
+> Tersinkron otomatis dengan `.studio/tasks.json` | Visual interaktif: `.studio/board.html` | Updated: 2026-12-09T19:09:44.665Z
 
-**Progress:** `[####################..] 93% (25/27)`
+**Progress:** `[######################] 100% (27/27)`
 
 ## Peta Alur Roadmap
 
@@ -79,11 +79,11 @@ flowchart LR
     F_quality_assurance --> T_quality_assurance_browser_e2e_qa_with_permission
     T_quality_assurance_k6_load_and_admin_security_audit["Run k6 load test & pre-release admin security audit [DONE]"]
     F_quality_assurance --> T_quality_assurance_k6_load_and_admin_security_audit
-    F_homeserver_apk_release["Homeserver Docker Deploy & Capacitor Android APK (Fase 1 · 0/2)"]
+    F_homeserver_apk_release["Homeserver Docker Deploy & Capacitor Android APK (Fase 1 · 2/2)"]
     ROOT --> F_homeserver_apk_release
-    T_homeserver_apk_release_capacitor_android_and_alarm_bridge["Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK [TODO]"]
+    T_homeserver_apk_release_capacitor_android_and_alarm_bridge["Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK [DONE]"]
     F_homeserver_apk_release --> T_homeserver_apk_release_capacitor_android_and_alarm_bridge
-    T_homeserver_apk_release_homeserver_docker_compose_and_docs["Prepare homeserver Docker Compose stack & final release sync [TODO]"]
+    T_homeserver_apk_release_homeserver_docker_compose_and_docs["Prepare homeserver Docker Compose stack & final release sync [DONE]"]
     F_homeserver_apk_release --> T_homeserver_apk_release_homeserver_docker_compose_and_docs
 ```
 
@@ -154,8 +154,8 @@ flowchart LR
   - [x] `quality-assurance/browser-e2e-qa-with-permission` — Run agent-browser E2E & responsive UI audit (with permission) *(testing)*
   - [x] `quality-assurance/k6-load-and-admin-security-audit` — Run k6 load test & pre-release admin security audit *(testing)*
 
-### Homeserver Docker Deploy & Capacitor Android APK — Fase 1 (CREATED, 0/2 task)
+### Homeserver Docker Deploy & Capacitor Android APK — Fase 1 (DONE, 2/2 task)
 - **Deskripsi:** Homeserver Docker Compose stack behind custom HTTPS domain plus Capacitor Android wrapper with native alarm bridge via GitHub Actions.
 - **Tasks:**
-  - [ ] `homeserver-apk-release/capacitor-android-and-alarm-bridge` — Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK *(deploy)*
-  - [ ] `homeserver-apk-release/homeserver-docker-compose-and-docs` — Prepare homeserver Docker Compose stack & final release sync *(deploy)*
+  - [x] `homeserver-apk-release/capacitor-android-and-alarm-bridge` — Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK *(deploy)*
+  - [x] `homeserver-apk-release/homeserver-docker-compose-and-docs` — Prepare homeserver Docker Compose stack & final release sync *(deploy)*

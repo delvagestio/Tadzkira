@@ -3,6 +3,7 @@ import { AppShell, type AppTab } from "./components/AppShell";
 import { webAudioEngine } from "./core/audioEngine";
 import { clampNumber } from "./core/tarhiimRules";
 import { buildLocationPreference, requestBrowserGeolocation } from "./core/location";
+import { scheduleNativePrayerReminders } from "./core/nativeBridge";
 import { calculateOfflinePrayerSchedule, getOrComputeDailySchedule } from "./core/prayerSchedule";
 import { createDefaultPreferences } from "./core/constants";
 import type {
@@ -35,6 +36,20 @@ export function App() {
   useEffect(() => {
     return webAudioEngine.subscribe(setPlayback);
   }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === "#/admin") {
+        setActiveTab("admin");
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    void scheduleNativePrayerReminders(schedule, prefs);
+  }, [schedule, prefs]);
 
   useEffect(() => {
     const root = document.documentElement;

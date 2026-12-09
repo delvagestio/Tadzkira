@@ -4,15 +4,15 @@
 
 ## 1. Project Summary & Tech Stack
 - **Phase 1 (`apps/browser-extension/` — Existing):** Chrome & Edge Manifest V3 worship reminder extension (TypeScript, React 19, Tailwind CSS v4, Vite, online-first MyQuran Kemenag RI sync + offline `adhan` fallback, 514 Indonesian city Haversine matching, deterministic Tarhiim/Adzan/Doa rules, Offscreen audio/geolocation, `chrome.storage.local`, `IndexedDB`, 10k Shahih Hadith + LPMQ Isep Misbah font).
-- **Phase 2 (`apps/web/`, `apps/api/`, `deploy/` — Planned via `.studio/`):** Browser-based fullstack Web PWA wrapped into an Android `.apk` via Capacitor + GitHub Actions, delivering all 6 modules together (Prayer/Adzan/Hadith, Digital Al-Qur'an Tajweed, Doa Harian, Amaliah TQN PP Suryalaya, Maulid Nabi S.A.W., Sholat Sunnah *Abah Anom*) plus a local Daily Worship Log and single-admin CMS.
-  - **Frontend (`apps/web/`):** Vite + React 19 + TypeScript + Tailwind CSS v4 + `vite-plugin-pwa` + TanStack Query + `IndexedDB` (`tadzkira-web-db`) + Capacitor Android (with native exact-alarm/audio bridge).
-  - **Backend (`apps/api/`):** Rust + Axum + Tokio + PostgreSQL 17 + SQLx + `utoipa` OpenAPI 3.1 + Argon2id single-admin auth.
-  - **Deploy (`deploy/`):** Self-hosted Linux homeserver Docker Compose behind custom HTTPS domain + `.github/workflows/android-apk.yml`.
+- **Phase 2 (`apps/web/`, `apps/api/`, `deploy/` — Implemented & Verified):** Browser-based fullstack Web PWA wrapped into an Android `.apk` via Capacitor + GitHub Actions, delivering all 6 modules together (Prayer/Adzan/Hadith, Digital Al-Qur'an Tajweed, Doa Harian, Amaliah TQN PP Suryalaya, Maulid Nabi S.A.W., Sholat Sunnah *Abah Anom*) plus a local Daily Worship Log and single-admin CMS.
+  - **Frontend (`apps/web/`):** Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + `vite-plugin-pwa` + TanStack Query + `openapi-typescript` + `IndexedDB` (`tadzkira-web-db`) + Capacitor Android (`apps/web/android/` & `@capacitor/local-notifications`).
+  - **Backend (`apps/api/`):** Rust + Axum 0.8 + Tokio + PostgreSQL 17 + SQLx 0.8 + `utoipa` OpenAPI 3.1 + Argon2id single-admin auth (`114` Surahs, `6,236` Ayahs, `108` Doa Harian).
+  - **Deploy (`deploy/`):** Self-hosted Linux homeserver Docker Compose (`apps/api/Dockerfile`, `apps/web/Dockerfile`, Nginx proxy) + `.github/workflows/android-apk.yml` + `.github/workflows/ci.yml`.
 
 ## 2. Build, Test & Verification Commands
 - **Phase 1 (`apps/browser-extension/`):** `npm install`, `npm run typecheck`, `npm run lint`, `npm test` (`41/41` passing), `npm run build`.
 - **Fullstack Studio CLI (repo root):** `node "$env:USERPROFILE\.gemini\config\skills\fullstack-studio\scripts\studio.mjs"` (`status`, `validate`, `next`, `prd --outline`, `prd --section <slug>`).
-- **Phase 2 (`apps/web/` & `apps/api/` once scaffolded):** `npm run typecheck`, `lint`, `test`, `build` in `apps/web/`; `cargo check`, `cargo clippy`, `cargo test` in `apps/api/` (requires installing `rustc`/`cargo` in Stage 3).
+- **Phase 2 (`apps/web/` & `apps/api/`):** `npm run typecheck`, `lint`, `test` (`18/18` passing), `build`, `cap:sync` in `apps/web/`; `cargo clippy --all-targets -- -D warnings`, `cargo test` (`7` offline + `1` live DB integration) in `apps/api/`.
 
 ## 3. Architecture & Domain Conventions
 - **Phase 1 MV3 Rules (Unchanged):** Stateless Service Worker (`chrome.alarms`, zero global mutable state), single `chrome.offscreen` worker (`AUDIO_PLAYBACK` + `GEOLOCATION`), permissions restricted strictly to `alarms`, `storage`, `offscreen`, `geolocation` + `https://api.myquran.com/*`, zero `chrome.notifications`, zero badge counters.
@@ -30,10 +30,9 @@
 
 ## 5. On-Demand Knowledge Index
 - `docs/README.md` — Master documentation hub, reading order, and governance registry.
-- `.studio/PRD.md` & `.studio/BOARD.md` — Phase 2 Fullstack Studio PRD & atomic Kanban board (`node $STUDIO prd --outline`).
-- `.studio/wiki/` — `01-repository-overview.md`, `02-app-overview.md`, `03-user-flows.md`.
+- `.studio/PRD.md`, `.studio/FLOW.md`, `.studio/ERD.md`, `.studio/LESSONS.md`, & `.studio/BOARD.md` — Phase 2 Fullstack Studio artifacts (`27/27` complete).
 - `docs/PRD.md`, `docs/ERD.md`, `docs/architecture.md`, `docs/feature-map.md`, `docs/prompt-guide.md`.
-- `apps/browser-extension/README.md` & `apps/mobile/README.md`.
+- `apps/browser-extension/README.md`, `apps/web/README.md`, `apps/api/README.md`, `apps/mobile/README.md`, & `deploy/README.md`.
 
 ## 6. Active Agent Skills
 - `fullstack-studio` — Stage-by-stage orchestration (`prototype` -> `frontend` -> `backend` -> `integration` -> `testing` -> `deploy`).

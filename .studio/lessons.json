@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T19:07:21.829Z",
+  "updatedAt": "2026-12-09T19:09:44.731Z",
   "entries": [
     {
       "id": "lesson-1796840729920",
@@ -100,6 +100,17 @@
       "action": "Tambahkan listener hashchange di App.tsx agar navigasi langsung ke #/admin selalu merender Panel Admin tanpa perlu reload penuh",
       "supermemorySynced": false,
       "createdAt": "2026-12-09T19:07:21.829Z"
+    },
+    {
+      "id": "lesson-1796843384731",
+      "phase": 6,
+      "category": "architecture",
+      "scope": "project",
+      "trigger": "Tahap 6 penyelesaian Capacitor Android APK, Docker Compose homeserver, dan dokumentasi rilis",
+      "summary": "Seluruh pipeline Phase 2 selesai (27/27 task): Web PWA, Rust API, PostgreSQL terisi, pengujian E2E/k6, Android APK workflow, dan Docker Compose",
+      "action": "Jaga dokumentasi README, docs, GEMINI.md, serta .studio selalu selaras dengan hasil uji otomatis aktual sebelum rilis",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T19:09:44.731Z"
     }
   ]
 }

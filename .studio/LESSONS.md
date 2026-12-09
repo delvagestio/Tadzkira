@@ -1,6 +1,6 @@
 # Catatan Review & Pembelajaran Mandiri AI
 
-> Auto-generated from `.studio/lessons.json` | Total pelajaran: 9
+> Auto-generated from `.studio/lessons.json` | Total pelajaran: 10
 
 ### [Fase 1] Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor
 - **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
@@ -55,3 +55,9 @@
 - **Pemicu:** Pengujian SPA hash route #/admin di agent-browser dan k6 load + audit keamanan Tahap 5
 - **Perubahan Perilaku AI:** Tambahkan listener hashchange di App.tsx agar navigasi langsung ke #/admin selalu merender Panel Admin tanpa perlu reload penuh
 - **Dicatat:** 2026-12-09T19:07:21.829Z
+
+### [Fase 6] Seluruh pipeline Phase 2 selesai (27/27 task): Web PWA, Rust API, PostgreSQL terisi, pengujian E2E/k6, Android APK workflow, dan Docker Compose
+- **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Tahap 6 penyelesaian Capacitor Android APK, Docker Compose homeserver, dan dokumentasi rilis
+- **Perubahan Perilaku AI:** Jaga dokumentasi README, docs, GEMINI.md, serta .studio selalu selaras dengan hasil uji otomatis aktual sebelum rilis
+- **Dicatat:** 2026-12-09T19:09:44.731Z
