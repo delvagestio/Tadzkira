@@ -1,9 +1,9 @@
 # Kanban Board — Tadzkira
 
-> Auto-generated from `.studio/tasks.json` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T16:45:33.321Z
+> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T18:16:50.277Z
 
-**Progress:** `[#######...............] 33% (9/27)`
-- **Created (To Do):** 18 | **In Progress:** 0 | **Done:** 9 | **Failed:** 0
+**Progress:** `[#############.........] 59% (16/27)`
+- **Created (To Do):** 11 | **In Progress:** 0 | **Done:** 16 | **Failed:** 0
 
 ## Ringkasan Fitur
 
@@ -12,16 +12,16 @@
 | Design System & Stitch Prototypes (`design-system`) | DONE | 2/2 |
 | Web PWA Foundation & Offline Storage (`web-foundation`) | IN PROGRESS | 1/2 |
 | Prayer Schedule, Tarhiim/Adzan & 10k Hadith (`prayer-schedule`) | DONE | 1/1 |
-| Digital Al-Qur'an Tajweed (`quran-tajweed`) | IN PROGRESS | 1/3 |
-| Daily Supplications (Doa Harian) (`daily-dua`) | IN PROGRESS | 1/3 |
-| Amaliah TQN PP Suryalaya (`tqn-amaliah`) | IN PROGRESS | 1/3 |
-| Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log (`maulid-sunnah`) | IN PROGRESS | 1/3 |
-| Single-Admin Content Verification CMS (`admin-governance`) | IN PROGRESS | 1/3 |
-| Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | CREATED | 0/2 |
+| Digital Al-Qur'an Tajweed (`quran-tajweed`) | IN PROGRESS | 2/3 |
+| Daily Supplications (Doa Harian) (`daily-dua`) | IN PROGRESS | 2/3 |
+| Amaliah TQN PP Suryalaya (`tqn-amaliah`) | IN PROGRESS | 2/3 |
+| Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log (`maulid-sunnah`) | IN PROGRESS | 2/3 |
+| Single-Admin Content Verification CMS (`admin-governance`) | IN PROGRESS | 2/3 |
+| Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | DONE | 2/2 |
 | Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | CREATED | 0/3 |
 | Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | CREATED | 0/2 |
 
-## Phase 1 (9/27)
+## Phase 1 (16/27)
 
 ### Layer: prototype
 
@@ -40,13 +40,13 @@
 
 ### Layer: backend
 
-- [ ] `quran-tajweed/seed-and-expose-quran-api` — **Seed verified Al-Qur'an Tajweed & expose /api/v1/quran endpoints** (Digital Al-Qur'an Tajweed) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
-- [ ] `daily-dua/seed-and-expose-dua-api` — **Seed verified Doa Harian & expose /api/v1/duas endpoints** (Daily Supplications (Doa Harian)) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
-- [ ] `tqn-amaliah/expose-tqn-public-api` — **Expose /api/v1/tqn endpoints with PP_SURYALAYA filter** (Amaliah TQN PP Suryalaya) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
-- [ ] `maulid-sunnah/expose-maulid-sunnah-public-api` — **Expose /api/v1/maulid and /api/v1/sunnah-prayers endpoints** (Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
-- [ ] `admin-governance/implement-admin-auth-and-cms-api` — **Implement Argon2id single-admin auth & /api/v1/admin CMS routes** (Single-Admin Content Verification CMS) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
-- [ ] `api-foundation/install-rust-and-postgres-dev` — **Install Rust toolchain & start local PostgreSQL dev container** (Rust Axum Backend, PostgreSQL & OpenAPI) *(deps: admin-governance/build-admin-cms-ui-mock)*
-- [ ] `api-foundation/scaffold-axum-sqlx-openapi` — **Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI** (Rust Axum Backend, PostgreSQL & OpenAPI) *(deps: api-foundation/install-rust-and-postgres-dev)*
+- [x] `quran-tajweed/seed-and-expose-quran-api` — **Seed verified Al-Qur'an Tajweed & expose /api/v1/quran endpoints** (Digital Al-Qur'an Tajweed) *(deps: api-foundation/scaffold-axum-sqlx-openapi)* `[DONE]`
+- [x] `daily-dua/seed-and-expose-dua-api` — **Seed verified Doa Harian & expose /api/v1/duas endpoints** (Daily Supplications (Doa Harian)) *(deps: api-foundation/scaffold-axum-sqlx-openapi)* `[DONE]`
+- [x] `tqn-amaliah/expose-tqn-public-api` — **Expose /api/v1/tqn endpoints with PP_SURYALAYA filter** (Amaliah TQN PP Suryalaya) *(deps: api-foundation/scaffold-axum-sqlx-openapi)* `[DONE]`
+- [x] `maulid-sunnah/expose-maulid-sunnah-public-api` — **Expose /api/v1/maulid and /api/v1/sunnah-prayers endpoints** (Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log) *(deps: api-foundation/scaffold-axum-sqlx-openapi)* `[DONE]`
+- [x] `admin-governance/implement-admin-auth-and-cms-api` — **Implement Argon2id single-admin auth & /api/v1/admin CMS routes** (Single-Admin Content Verification CMS) *(deps: api-foundation/scaffold-axum-sqlx-openapi)* `[DONE]`
+- [x] `api-foundation/install-rust-and-postgres-dev` — **Install Rust toolchain & start local PostgreSQL dev container** (Rust Axum Backend, PostgreSQL & OpenAPI) *(deps: admin-governance/build-admin-cms-ui-mock)* `[DONE]`
+- [x] `api-foundation/scaffold-axum-sqlx-openapi` — **Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI** (Rust Axum Backend, PostgreSQL & OpenAPI) *(deps: api-foundation/install-rust-and-postgres-dev)* `[DONE]`
 
 ### Layer: integration
 

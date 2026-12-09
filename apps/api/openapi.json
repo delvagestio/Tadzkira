@@ -1,0 +1,1362 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tadzkira API",
+    "description": "Phase 2 Fullstack API for Digital Al-Qur'an Tajweed, Doa Harian, Amaliah TQN PP Suryalaya, Maulid Nabi S.A.W., Sholat Sunnah (Abah Anom), and Single-Admin Content Governance.",
+    "license": {
+      "name": ""
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/admin/duas": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "create_dua",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertDuaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyDuaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/login": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Single-admin login using Argon2id password verification, rate limiting, and HttpOnly session cookie.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated admin profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many login attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/logout": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Logout current admin session and clear HttpOnly session cookie.",
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Logged out"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/maulid": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "create_maulid_section",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertMaulidRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaulidSectionDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/me": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Return current authenticated admin profile.",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "Active admin profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/revisions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "list_revisions",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentRevisionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/sources": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "list_sources",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReferenceSourceDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "create_source",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReferenceSourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceSourceDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/sunnah-prayers": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "create_sunnah_guide",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertSunnahGuideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SunnahPrayerGuideDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/tqn": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "create_tqn_content",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertTqnContentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TqnContentDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/tqn/{id}": {
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "update_tqn_content",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "TQN content UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertTqnContentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TqnContentDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/duas": {
+      "get": {
+        "tags": [
+          "Doa Harian"
+        ],
+        "summary": "List published Doa Harian entries filtered by optional category or keyword.",
+        "operationId": "list_duas",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published daily supplications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DailyDuaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Healthcheck endpoint verifying API availability and PostgreSQL connectivity.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Service healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database connectivity failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/maulid/sections": {
+      "get": {
+        "tags": [
+          "Maulid Nabi"
+        ],
+        "summary": "List published Maulid Nabi S.A.W. sections.",
+        "operationId": "list_maulid_sections",
+        "responses": {
+          "200": {
+            "description": "Published Maulid sections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaulidSectionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quran/search": {
+      "get": {
+        "tags": [
+          "Al-Qur'an"
+        ],
+        "summary": "Full-text search across Indonesian translations and transliterations of Al-Qur'an Ayahs.",
+        "operationId": "search_quran",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching Ayahs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuranAyahDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quran/surahs": {
+      "get": {
+        "tags": [
+          "Al-Qur'an"
+        ],
+        "summary": "List all 114 Al-Qur'an Surahs.",
+        "operationId": "list_surahs",
+        "responses": {
+          "200": {
+            "description": "List of Surahs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuranSurahDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quran/surahs/{id}": {
+      "get": {
+        "tags": [
+          "Al-Qur'an"
+        ],
+        "summary": "Get a single Surah and all its Ayahs with Tajweed spans.",
+        "operationId": "get_surah_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Surah number (1..114)",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Surah metadata and Ayahs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurahDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Surah not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sunnah-prayers": {
+      "get": {
+        "tags": [
+          "Sholat Sunnah"
+        ],
+        "summary": "List published Sholat Sunnah guides (Abah Anom) verified strictly under PP_SURYALAYA.",
+        "operationId": "list_sunnah_prayers",
+        "responses": {
+          "200": {
+            "description": "Published Sholat Sunnah guides (Abah Anom)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SunnahPrayerGuideDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tqn/categories": {
+      "get": {
+        "tags": [
+          "Amaliah TQN"
+        ],
+        "summary": "List Amaliah TQN PP Suryalaya cycle categories (DAILY, WEEKLY, MONTHLY).",
+        "operationId": "list_tqn_categories",
+        "responses": {
+          "200": {
+            "description": "TQN Amaliah categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TqnCategoryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tqn/contents": {
+      "get": {
+        "tags": [
+          "Amaliah TQN"
+        ],
+        "summary": "List published Amaliah TQN PP Suryalaya contents strictly verified under PP_SURYALAYA.",
+        "operationId": "list_tqn_contents",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published PP Suryalaya TQN Amaliah contents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TqnContentDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdminLoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminMeResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ContentRevisionDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "admin_id",
+          "entity_type",
+          "entity_id",
+          "action",
+          "summary",
+          "created_at"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "admin_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateReferenceSourceRequest": {
+        "type": "object",
+        "required": [
+          "authority_code",
+          "title",
+          "author_or_mursyid",
+          "citation_details"
+        ],
+        "properties": {
+          "author_or_mursyid": {
+            "type": "string"
+          },
+          "authority_code": {
+            "type": "string"
+          },
+          "citation_details": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "verification_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DailyDuaDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference_source_id",
+          "category",
+          "sort_order",
+          "title",
+          "text_arabic",
+          "transliteration_id",
+          "translation_id",
+          "status",
+          "updated_at"
+        ],
+        "properties": {
+          "benefit_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text_arabic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "translation_id": {
+            "type": "string"
+          },
+          "transliteration_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "properties": {
+          "database": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "MaulidSectionDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference_source_id",
+          "book_name",
+          "section_order",
+          "title",
+          "text_arabic",
+          "transliteration_id",
+          "translation_id",
+          "status",
+          "updated_at"
+        ],
+        "properties": {
+          "book_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "section_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text_arabic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "translation_id": {
+            "type": "string"
+          },
+          "transliteration_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "QuranAyahDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "surah_id",
+          "ayah_number",
+          "text_arabic",
+          "tajweed_spans",
+          "transliteration_id",
+          "translation_id"
+        ],
+        "properties": {
+          "audio_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ayah_number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "surah_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tajweed_spans": {},
+          "text_arabic": {
+            "type": "string"
+          },
+          "translation_id": {
+            "type": "string"
+          },
+          "transliteration_id": {
+            "type": "string"
+          }
+        }
+      },
+      "QuranSurahDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "name_arabic",
+          "name_latin",
+          "name_translation_id",
+          "revelation_place",
+          "total_ayahs"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name_arabic": {
+            "type": "string"
+          },
+          "name_latin": {
+            "type": "string"
+          },
+          "name_translation_id": {
+            "type": "string"
+          },
+          "revelation_place": {
+            "type": "string"
+          },
+          "total_ayahs": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReferenceSourceDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "authority_code",
+          "title",
+          "author_or_mursyid",
+          "citation_details",
+          "verification_note",
+          "is_verified",
+          "created_at"
+        ],
+        "properties": {
+          "author_or_mursyid": {
+            "type": "string"
+          },
+          "authority_code": {
+            "type": "string"
+          },
+          "citation_details": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_verified": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "verification_note": {
+            "type": "string"
+          }
+        }
+      },
+      "SunnahPrayerGuideDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference_source_id",
+          "authority_code",
+          "citation_details",
+          "sort_order",
+          "prayer_name",
+          "rakaat_count",
+          "recommended_time",
+          "niat_arabic",
+          "niat_latin",
+          "niat_translation_id",
+          "procedure_steps",
+          "status",
+          "updated_at"
+        ],
+        "properties": {
+          "authority_code": {
+            "type": "string"
+          },
+          "citation_details": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "niat_arabic": {
+            "type": "string"
+          },
+          "niat_latin": {
+            "type": "string"
+          },
+          "niat_translation_id": {
+            "type": "string"
+          },
+          "prayer_name": {
+            "type": "string"
+          },
+          "procedure_steps": {},
+          "rakaat_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recommended_time": {
+            "type": "string"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SurahDetailResponse": {
+        "type": "object",
+        "required": [
+          "surah",
+          "ayahs"
+        ],
+        "properties": {
+          "ayahs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuranAyahDto"
+            }
+          },
+          "surah": {
+            "$ref": "#/components/schemas/QuranSurahDto"
+          }
+        }
+      },
+      "TqnCategoryDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "schedule_cycle",
+          "sort_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schedule_cycle": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TqnContentDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "category_id",
+          "reference_source_id",
+          "authority_code",
+          "citation_details",
+          "step_order",
+          "title",
+          "text_arabic",
+          "transliteration_id",
+          "translation_id",
+          "default_repeat_count",
+          "status",
+          "updated_at"
+        ],
+        "properties": {
+          "authority_code": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string"
+          },
+          "citation_details": {
+            "type": "string"
+          },
+          "default_repeat_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "step_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text_arabic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "translation_id": {
+            "type": "string"
+          },
+          "transliteration_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UpsertDuaRequest": {
+        "type": "object",
+        "required": [
+          "reference_source_id",
+          "category",
+          "sort_order",
+          "title",
+          "text_arabic",
+          "transliteration_id",
+          "translation_id",
+          "status"
+        ],
+        "properties": {
+          "benefit_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text_arabic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "translation_id": {
+            "type": "string"
+          },
+          "transliteration_id": {
+            "type": "string"
+          }
+        }
+      },
+      "UpsertMaulidRequest": {
+        "type": "object",
+        "required": [
+          "reference_source_id",
+          "book_name",
+          "section_order",
+          "title",
+          "text_arabic",
+          "transliteration_id",
+          "translation_id",
+          "status"
+        ],
+        "properties": {
+          "book_name": {
+            "type": "string"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "section_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text_arabic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "translation_id": {
+            "type": "string"
+          },
+          "transliteration_id": {
+            "type": "string"
+          }
+        }
+      },
+      "UpsertSunnahGuideRequest": {
+        "type": "object",
+        "required": [
+          "reference_source_id",
+          "sort_order",
+          "prayer_name",
+          "rakaat_count",
+          "recommended_time",
+          "niat_arabic",
+          "niat_latin",
+          "niat_translation_id",
+          "procedure_steps",
+          "status"
+        ],
+        "properties": {
+          "niat_arabic": {
+            "type": "string"
+          },
+          "niat_latin": {
+            "type": "string"
+          },
+          "niat_translation_id": {
+            "type": "string"
+          },
+          "prayer_name": {
+            "type": "string"
+          },
+          "procedure_steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rakaat_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recommended_time": {
+            "type": "string"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "UpsertTqnContentRequest": {
+        "type": "object",
+        "required": [
+          "category_id",
+          "reference_source_id",
+          "step_order",
+          "title",
+          "text_arabic",
+          "transliteration_id",
+          "translation_id",
+          "default_repeat_count",
+          "status"
+        ],
+        "properties": {
+          "category_id": {
+            "type": "string"
+          },
+          "default_repeat_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reference_source_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "step_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text_arabic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "translation_id": {
+            "type": "string"
+          },
+          "transliteration_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

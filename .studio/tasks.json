@@ -3,13 +3,13 @@
   "project": "Tadzkira",
   "executionMode": "checkpoint",
   "createdAt": "2026-12-09T16:01:46.413Z",
-  "updatedAt": "2026-12-09T16:45:33.321Z",
+  "updatedAt": "2026-12-09T18:16:50.277Z",
   "lastCompleted": {
-    "ref": "admin-governance/build-admin-cms-ui-mock",
+    "ref": "admin-governance/implement-admin-auth-and-cms-api",
     "phase": 1,
-    "layer": "frontend",
+    "layer": "backend",
     "feature": "admin-governance",
-    "at": "2026-12-09T16:45:33.320Z"
+    "at": "2026-12-09T18:16:50.276Z"
   },
   "features": [
     {
@@ -364,7 +364,7 @@
       "phase": 1,
       "layer": "backend",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Install rustup/rustc/cargo on the local workstation (currently missing) and configure a local PostgreSQL 17 Docker dev instance plus .env.example for SQLx compile-time checks.",
       "dependsOn": [
         "admin-governance/build-admin-cms-ui-mock"
@@ -373,7 +373,20 @@
         "rustc --version and cargo --version succeed cleanly",
         "Local PostgreSQL 17 dev container accepts SQLx connections without committed secrets"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T17:28:34.867Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T18:16:49.516Z",
+          "action": "complete",
+          "note": "Task selesai diverifikasi"
+        }
+      ],
+      "startedAt": "2026-12-09T17:28:34.866Z",
+      "completedAt": "2026-12-09T18:16:49.515Z"
     },
     {
       "ref": "api-foundation/scaffold-axum-sqlx-openapi",
@@ -382,7 +395,7 @@
       "phase": 1,
       "layer": "backend",
       "position": 2,
-      "status": "todo",
+      "status": "done",
       "description": "Initialize apps/api/ Cargo workspace with Axum, Tokio, SQLx, utoipa OpenAPI 3.1, CORS, structured logging, healthcheck, and SQLx migrations matching docs/ERD.md Part B (including PP_SURYALAYA check constraints/triggers).",
       "dependsOn": [
         "api-foundation/install-rust-and-postgres-dev"
@@ -391,7 +404,20 @@
         "sqlx migrate run creates all Phase 2 tables and PP_SURYALAYA integrity triggers cleanly",
         "GET /api/v1/health returns HTTP 200 and OpenAPI 3.1 JSON schema exports cleanly"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T18:16:49.587Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T18:16:49.650Z",
+          "action": "complete",
+          "note": "Task selesai diverifikasi"
+        }
+      ],
+      "startedAt": "2026-12-09T18:16:49.587Z",
+      "completedAt": "2026-12-09T18:16:49.649Z"
     },
     {
       "ref": "quran-tajweed/seed-and-expose-quran-api",
@@ -400,7 +426,7 @@
       "phase": 1,
       "layer": "backend",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Write reproducible Rust/SQLx seeder importing all 114 Surahs and 6,236 Ayahs with verified Tajweed spans and Indonesian translation, and expose paginated Surah, Ayah, and full-text search REST endpoints.",
       "dependsOn": [
         "api-foundation/scaffold-axum-sqlx-openapi"
@@ -409,7 +435,20 @@
         "Database contains 114 Surahs and 6,236 Ayahs with non-empty Tajweed spans",
         "GET /api/v1/quran/surahs, /surahs/{id}, and /search return fast validated JSON"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T18:16:49.712Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T18:16:49.775Z",
+          "action": "complete",
+          "note": "Task selesai diverifikasi"
+        }
+      ],
+      "startedAt": "2026-12-09T18:16:49.711Z",
+      "completedAt": "2026-12-09T18:16:49.774Z"
     },
     {
       "ref": "daily-dua/seed-and-expose-dua-api",
@@ -418,7 +457,7 @@
       "phase": 1,
       "layer": "backend",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Seed verified daily supplications linked to reference_sources and implement GET /api/v1/duas with category and search filtering.",
       "dependsOn": [
         "api-foundation/scaffold-axum-sqlx-openapi"
@@ -427,7 +466,20 @@
         "Verified Doa Harian records load idempotently into PostgreSQL",
         "GET /api/v1/duas filters cleanly by category and search query"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T18:16:49.838Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T18:16:49.902Z",
+          "action": "complete",
+          "note": "Task selesai diverifikasi"
+        }
+      ],
+      "startedAt": "2026-12-09T18:16:49.837Z",
+      "completedAt": "2026-12-09T18:16:49.901Z"
     },
     {
       "ref": "tqn-amaliah/expose-tqn-public-api",
@@ -436,7 +488,7 @@
       "phase": 1,
       "layer": "backend",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Implement GET /api/v1/tqn/categories and GET /api/v1/tqn/contents returning published Dzikir Harian, Khataman, and Manaqib entries strictly joined to PP_SURYALAYA reference_sources.",
       "dependsOn": [
         "api-foundation/scaffold-axum-sqlx-openapi"
@@ -445,7 +497,20 @@
         "Public API returns only published items linked to authority_code = 'PP_SURYALAYA'",
         "Response includes full official PP Suryalaya citation metadata"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T18:16:49.964Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T18:16:50.025Z",
+          "action": "complete",
+          "note": "Task selesai diverifikasi"
+        }
+      ],
+      "startedAt": "2026-12-09T18:16:49.964Z",
+      "completedAt": "2026-12-09T18:16:50.024Z"
     },
     {
       "ref": "maulid-sunnah/expose-maulid-sunnah-public-api",
@@ -454,7 +519,7 @@
       "phase": 1,
       "layer": "backend",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Implement GET /api/v1/maulid/sections and GET /api/v1/sunnah-prayers enforcing published status and PP_SURYALAYA source authority for Abah Anom Sunnah guides.",
       "dependsOn": [
         "api-foundation/scaffold-axum-sqlx-openapi"
@@ -463,7 +528,20 @@
         "GET /api/v1/sunnah-prayers enforces PP_SURYALAYA source citation on every row",
         "GET /api/v1/maulid/sections returns ordered published Maulid sections"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T18:16:50.090Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T18:16:50.152Z",
+          "action": "complete",
+          "note": "Task selesai diverifikasi"
+        }
+      ],
+      "startedAt": "2026-12-09T18:16:50.089Z",
+      "completedAt": "2026-12-09T18:16:50.152Z"
     },
     {
       "ref": "admin-governance/implement-admin-auth-and-cms-api",
@@ -472,7 +550,7 @@
       "phase": 1,
       "layer": "backend",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Implement env-bootstrapped admin login/logout/me (Argon2id + SHA-256 HttpOnly cookie sessions in admin_sessions + rate limiting + Origin/CSRF check), CRUD endpoints for sources/tqn/maulid/sunnah/duas, and immutable content_revisions audit logging.",
       "dependsOn": [
         "api-foundation/scaffold-axum-sqlx-openapi"
@@ -481,7 +559,20 @@
         "Invalid credentials return HTTP 401 and enforce brute-force rate limit",
         "All mutations enforce PP_SURYALAYA rules and record before/after snapshots in content_revisions"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T18:16:50.214Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T18:16:50.277Z",
+          "action": "complete",
+          "note": "Task selesai diverifikasi"
+        }
+      ],
+      "startedAt": "2026-12-09T18:16:50.213Z",
+      "completedAt": "2026-12-09T18:16:50.276Z"
     },
     {
       "ref": "web-foundation/wire-openapi-tanstack-and-offline-cache",
