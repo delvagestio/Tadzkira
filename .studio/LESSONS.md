@@ -1,6 +1,6 @@
 # Catatan Review & Pembelajaran Mandiri AI
 
-> Auto-generated from `.studio/lessons.json` | Total pelajaran: 8
+> Auto-generated from `.studio/lessons.json` | Total pelajaran: 9
 
 ### [Fase 1] Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor
 - **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
@@ -49,3 +49,9 @@
 - **Pemicu:** Tahap 4 integrasi Web PWA ke Rust API dan penghapusan seluruh data dummy
 - **Perubahan Perilaku AI:** Pertahankan seluruh panggilan endpoint memakai schema OpenAPI tergenerasi dan tangani empty state resmi tanpa menyisakan mock
 - **Dicatat:** 2026-12-09T19:00:22.778Z
+
+### [Fase 5] k6 5940 permintaan membaca API mencapai p95 44.59ms dengan 0% gagal; navigasi langsung #/admin perlu listener hashchange di App.tsx
+- **Kategori:** guardrail | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Pengujian SPA hash route #/admin di agent-browser dan k6 load + audit keamanan Tahap 5
+- **Perubahan Perilaku AI:** Tambahkan listener hashchange di App.tsx agar navigasi langsung ke #/admin selalu merender Panel Admin tanpa perlu reload penuh
+- **Dicatat:** 2026-12-09T19:07:21.829Z

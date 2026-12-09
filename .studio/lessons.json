@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T19:00:22.778Z",
+  "updatedAt": "2026-12-09T19:07:21.829Z",
   "entries": [
     {
       "id": "lesson-1796840729920",
@@ -89,6 +89,17 @@
       "action": "Pertahankan seluruh panggilan endpoint memakai schema OpenAPI tergenerasi dan tangani empty state resmi tanpa menyisakan mock",
       "supermemorySynced": false,
       "createdAt": "2026-12-09T19:00:22.778Z"
+    },
+    {
+      "id": "lesson-1796843241829",
+      "phase": 5,
+      "category": "guardrail",
+      "scope": "project",
+      "trigger": "Pengujian SPA hash route #/admin di agent-browser dan k6 load + audit keamanan Tahap 5",
+      "summary": "k6 5940 permintaan membaca API mencapai p95 44.59ms dengan 0% gagal; navigasi langsung #/admin perlu listener hashchange di App.tsx",
+      "action": "Tambahkan listener hashchange di App.tsx agar navigasi langsung ke #/admin selalu merender Panel Admin tanpa perlu reload penuh",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T19:07:21.829Z"
     }
   ]
 }

@@ -1,9 +1,9 @@
 # Kanban Board — Tadzkira
 
-> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T19:00:22.713Z
+> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T19:07:21.764Z
 
-**Progress:** `[##################....] 81% (22/27)`
-- **Created (To Do):** 5 | **In Progress:** 0 | **Done:** 22 | **Failed:** 0
+**Progress:** `[####################..] 93% (25/27)`
+- **Created (To Do):** 2 | **In Progress:** 0 | **Done:** 25 | **Failed:** 0
 
 ## Ringkasan Fitur
 
@@ -18,10 +18,10 @@
 | Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log (`maulid-sunnah`) | DONE | 3/3 |
 | Single-Admin Content Verification CMS (`admin-governance`) | DONE | 3/3 |
 | Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | DONE | 2/2 |
-| Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | CREATED | 0/3 |
+| Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | DONE | 3/3 |
 | Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | CREATED | 0/2 |
 
-## Phase 1 (22/27)
+## Phase 1 (25/27)
 
 ### Layer: prototype
 
@@ -59,9 +59,9 @@
 
 ### Layer: testing
 
-- [ ] `quality-assurance/run-vitest-and-cargo-tests` — **Run full Vitest & cargo test automated verification** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: prayer-schedule/port-schedule-audio-hadith-ui, quran-tajweed/integrate-quran-live-api, daily-dua/integrate-dua-live-api, tqn-amaliah/integrate-tqn-live-api, maulid-sunnah/integrate-maulid-sunnah-live-api, admin-governance/integrate-admin-cms-live-api)*
-- [ ] `quality-assurance/browser-e2e-qa-with-permission` — **Run agent-browser E2E & responsive UI audit (with permission)** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/run-vitest-and-cargo-tests)*
-- [ ] `quality-assurance/k6-load-and-admin-security-audit` — **Run k6 load test & pre-release admin security audit** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/browser-e2e-qa-with-permission)*
+- [x] `quality-assurance/run-vitest-and-cargo-tests` — **Run full Vitest & cargo test automated verification** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: prayer-schedule/port-schedule-audio-hadith-ui, quran-tajweed/integrate-quran-live-api, daily-dua/integrate-dua-live-api, tqn-amaliah/integrate-tqn-live-api, maulid-sunnah/integrate-maulid-sunnah-live-api, admin-governance/integrate-admin-cms-live-api)* `[DONE]`
+- [x] `quality-assurance/browser-e2e-qa-with-permission` — **Run agent-browser E2E & responsive UI audit (with permission)** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/run-vitest-and-cargo-tests)* `[DONE]`
+- [x] `quality-assurance/k6-load-and-admin-security-audit` — **Run k6 load test & pre-release admin security audit** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/browser-e2e-qa-with-permission)* `[DONE]`
 
 ### Layer: deploy
 
