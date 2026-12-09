@@ -1,27 +1,27 @@
 # Kanban Board — Tadzkira
 
-> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T18:16:50.277Z
+> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T19:00:22.713Z
 
-**Progress:** `[#############.........] 59% (16/27)`
-- **Created (To Do):** 11 | **In Progress:** 0 | **Done:** 16 | **Failed:** 0
+**Progress:** `[##################....] 81% (22/27)`
+- **Created (To Do):** 5 | **In Progress:** 0 | **Done:** 22 | **Failed:** 0
 
 ## Ringkasan Fitur
 
 | Fitur | Status | Progress |
 | --- | --- | --- |
 | Design System & Stitch Prototypes (`design-system`) | DONE | 2/2 |
-| Web PWA Foundation & Offline Storage (`web-foundation`) | IN PROGRESS | 1/2 |
+| Web PWA Foundation & Offline Storage (`web-foundation`) | DONE | 2/2 |
 | Prayer Schedule, Tarhiim/Adzan & 10k Hadith (`prayer-schedule`) | DONE | 1/1 |
-| Digital Al-Qur'an Tajweed (`quran-tajweed`) | IN PROGRESS | 2/3 |
-| Daily Supplications (Doa Harian) (`daily-dua`) | IN PROGRESS | 2/3 |
-| Amaliah TQN PP Suryalaya (`tqn-amaliah`) | IN PROGRESS | 2/3 |
-| Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log (`maulid-sunnah`) | IN PROGRESS | 2/3 |
-| Single-Admin Content Verification CMS (`admin-governance`) | IN PROGRESS | 2/3 |
+| Digital Al-Qur'an Tajweed (`quran-tajweed`) | DONE | 3/3 |
+| Daily Supplications (Doa Harian) (`daily-dua`) | DONE | 3/3 |
+| Amaliah TQN PP Suryalaya (`tqn-amaliah`) | DONE | 3/3 |
+| Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log (`maulid-sunnah`) | DONE | 3/3 |
+| Single-Admin Content Verification CMS (`admin-governance`) | DONE | 3/3 |
 | Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | DONE | 2/2 |
 | Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | CREATED | 0/3 |
 | Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | CREATED | 0/2 |
 
-## Phase 1 (16/27)
+## Phase 1 (22/27)
 
 ### Layer: prototype
 
@@ -50,12 +50,12 @@
 
 ### Layer: integration
 
-- [ ] `web-foundation/wire-openapi-tanstack-and-offline-cache` — **Generate OpenAPI TS client & wire TanStack Query + IndexedDB** (Web PWA Foundation & Offline Storage) *(deps: quran-tajweed/seed-and-expose-quran-api, daily-dua/seed-and-expose-dua-api, tqn-amaliah/expose-tqn-public-api, maulid-sunnah/expose-maulid-sunnah-public-api, admin-governance/implement-admin-auth-and-cms-api)*
-- [ ] `quran-tajweed/integrate-quran-live-api` — **Connect Al-Qur'an Tajweed UI to live Rust API & remove mock** (Digital Al-Qur'an Tajweed) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, quran-tajweed/build-quran-reader-mock)*
-- [ ] `daily-dua/integrate-dua-live-api` — **Connect Doa Harian UI to live Rust API & remove mock** (Daily Supplications (Doa Harian)) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, daily-dua/build-dua-reader-mock)*
-- [ ] `tqn-amaliah/integrate-tqn-live-api` — **Connect Amaliah TQN PP Suryalaya UI to live API & remove mock** (Amaliah TQN PP Suryalaya) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, tqn-amaliah/build-tqn-hub-and-tasbih-mock)*
-- [ ] `maulid-sunnah/integrate-maulid-sunnah-live-api` — **Connect Maulid & Sholat Sunnah UI to live API & remove mock** (Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, maulid-sunnah/build-maulid-sunnah-log-ui-mock)*
-- [ ] `admin-governance/integrate-admin-cms-live-api` — **Connect /admin CMS UI to live cookie-auth Rust endpoints** (Single-Admin Content Verification CMS) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, admin-governance/build-admin-cms-ui-mock)*
+- [x] `web-foundation/wire-openapi-tanstack-and-offline-cache` — **Generate OpenAPI TS client & wire TanStack Query + IndexedDB** (Web PWA Foundation & Offline Storage) *(deps: quran-tajweed/seed-and-expose-quran-api, daily-dua/seed-and-expose-dua-api, tqn-amaliah/expose-tqn-public-api, maulid-sunnah/expose-maulid-sunnah-public-api, admin-governance/implement-admin-auth-and-cms-api)* `[DONE]`
+- [x] `quran-tajweed/integrate-quran-live-api` — **Connect Al-Qur'an Tajweed UI to live Rust API & remove mock** (Digital Al-Qur'an Tajweed) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, quran-tajweed/build-quran-reader-mock)* `[DONE]`
+- [x] `daily-dua/integrate-dua-live-api` — **Connect Doa Harian UI to live Rust API & remove mock** (Daily Supplications (Doa Harian)) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, daily-dua/build-dua-reader-mock)* `[DONE]`
+- [x] `tqn-amaliah/integrate-tqn-live-api` — **Connect Amaliah TQN PP Suryalaya UI to live API & remove mock** (Amaliah TQN PP Suryalaya) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, tqn-amaliah/build-tqn-hub-and-tasbih-mock)* `[DONE]`
+- [x] `maulid-sunnah/integrate-maulid-sunnah-live-api` — **Connect Maulid & Sholat Sunnah UI to live API & remove mock** (Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, maulid-sunnah/build-maulid-sunnah-log-ui-mock)* `[DONE]`
+- [x] `admin-governance/integrate-admin-cms-live-api` — **Connect /admin CMS UI to live cookie-auth Rust endpoints** (Single-Admin Content Verification CMS) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, admin-governance/build-admin-cms-ui-mock)* `[DONE]`
 
 ### Layer: testing
 

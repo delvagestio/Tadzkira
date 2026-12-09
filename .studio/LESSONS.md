@@ -1,6 +1,6 @@
 # Catatan Review & Pembelajaran Mandiri AI
 
-> Auto-generated from `.studio/lessons.json` | Total pelajaran: 7
+> Auto-generated from `.studio/lessons.json` | Total pelajaran: 8
 
 ### [Fase 1] Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor
 - **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
@@ -43,3 +43,9 @@
 - **Pemicu:** Deployment database PostgreSQL di homeserver Linux melalui Tailscale SSH dengan sudo-rs
 - **Perubahan Perilaku AI:** Gunakan fungsi gen_random_uuid bawaan PostgreSQL 17, minta izin sebelum membuat role atau DB, dan pakai terowongan SSH sementara
 - **Dicatat:** 2026-12-09T18:25:30.348Z
+
+### [Fase 4] Seluruh modul Al-Quran, Doa, TQN PP Suryalaya, Maulid, Sholat Sunnah, dan CMS Admin terhubung via OpenAPI + TanStack Query dengan fallback IndexedDB
+- **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Tahap 4 integrasi Web PWA ke Rust API dan penghapusan seluruh data dummy
+- **Perubahan Perilaku AI:** Pertahankan seluruh panggilan endpoint memakai schema OpenAPI tergenerasi dan tangani empty state resmi tanpa menyisakan mock
+- **Dicatat:** 2026-12-09T19:00:22.778Z

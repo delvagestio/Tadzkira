@@ -1,8 +1,7 @@
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useDuasQuery, useMaulidSectionsQuery } from "../api/queries";
 import { MushafCard } from "../components/MushafCard";
-import { MOCK_DAILY_DUAS } from "../mocks/duaMock";
-import { MOCK_MAULID_SECTIONS } from "../mocks/maulidSunnahMock";
 
 export interface DoaMaulidPageProps {
   readerScale: number;
@@ -14,32 +13,40 @@ export function DoaMaulidPage({ readerScale, onReaderScaleChange }: DoaMaulidPag
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
   const [query, setQuery] = useState("");
 
+  const duasQuery = useDuasQuery();
+  const maulidQuery = useMaulidSectionsQuery();
+
+  const allDuas = useMemo(() => duasQuery.data ?? [], [duasQuery.data]);
+  const allMaulid = useMemo(() => maulidQuery.data ?? [], [maulidQuery.data]);
+
   const categories = useMemo(
-    () => ["Semua", ...Array.from(new Set(MOCK_DAILY_DUAS.map((d) => d.category)))],
-    []
+    () => ["Semua", ...Array.from(new Set(allDuas.map((d) => d.category)))],
+    [allDuas]
   );
 
   const filteredDuas = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return MOCK_DAILY_DUAS.filter((item) => {
+    return allDuas.filter((item) => {
       const catMatch = selectedCategory === "Semua" || item.category === selectedCategory;
       const textMatch =
         !q ||
         item.title.toLowerCase().includes(q) ||
-        item.translationId.toLowerCase().includes(q);
+        item.translationId.toLowerCase().includes(q) ||
+        item.transliterationId.toLowerCase().includes(q);
       return catMatch && textMatch;
     });
-  }, [query, selectedCategory]);
+  }, [allDuas, query, selectedCategory]);
 
   const filteredMaulid = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return MOCK_MAULID_SECTIONS.filter(
+    return allMaulid.filter(
       (item) =>
         !q ||
         item.title.toLowerCase().includes(q) ||
+        item.bookName.toLowerCase().includes(q) ||
         item.translationId.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [allMaulid, query]);
 
   return (
     <div className="tadzkira-enter space-y-4">
@@ -124,7 +131,15 @@ export function DoaMaulidPage({ readerScale, onReaderScaleChange }: DoaMaulidPag
 
       <div className="space-y-3">
         {section === "doa" ? (
-          filteredDuas.length === 0 ? (
+          duasQuery.isLoading ? (
+            <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
+              Memuat kumpulan doa harian...
+            </div>
+          ) : duasQuery.isError && allDuas.length === 0 ? (
+            <div className="rounded-2xl border border-danger/30 bg-danger-soft p-6 text-center text-sm text-danger">
+              Gagal memuat doa harian dari server. Periksa koneksi lalu coba muat ulang.
+            </div>
+          ) : filteredDuas.length === 0 ? (
             <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
               Tidak ada doa yang sesuai dengan kata kunci tersebut.
             </div>
@@ -142,6 +157,19 @@ export function DoaMaulidPage({ readerScale, onReaderScaleChange }: DoaMaulidPag
               />
             ))
           )
+        ) : maulidQuery.isLoading ? (
+          <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
+            Memuat naskah Maulid Nabi S.A.W....
+          </div>
+        ) : maulidQuery.isError && allMaulid.length === 0 ? (
+          <div className="rounded-2xl border border-danger/30 bg-danger-soft p-6 text-center text-sm text-danger">
+            Gagal memuat naskah Maulid dari server.
+          </div>
+        ) : filteredMaulid.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
+            Belum ada pasal Maulid Nabi S.A.W. yang diterbitkan. Pengelola dapat mengisi naskah
+            kitab resmi melalui Panel Admin.
+          </div>
         ) : (
           filteredMaulid.map((sec) => (
             <MushafCard

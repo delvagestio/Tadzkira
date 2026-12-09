@@ -3,13 +3,13 @@
   "project": "Tadzkira",
   "executionMode": "checkpoint",
   "createdAt": "2026-12-09T16:01:46.413Z",
-  "updatedAt": "2026-12-09T18:16:50.277Z",
+  "updatedAt": "2026-12-09T19:00:22.713Z",
   "lastCompleted": {
-    "ref": "admin-governance/implement-admin-auth-and-cms-api",
+    "ref": "admin-governance/integrate-admin-cms-live-api",
     "phase": 1,
-    "layer": "backend",
+    "layer": "integration",
     "feature": "admin-governance",
-    "at": "2026-12-09T18:16:50.276Z"
+    "at": "2026-12-09T19:00:22.713Z"
   },
   "features": [
     {
@@ -581,7 +581,7 @@
       "phase": 1,
       "layer": "integration",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Generate TypeScript types from the Rust utoipa OpenAPI spec via openapi-typescript and configure TanStack Query persist/sync helpers backed by tadzkira-web-db IndexedDB offline snapshots.",
       "dependsOn": [
         "quran-tajweed/seed-and-expose-quran-api",
@@ -594,7 +594,20 @@
         "OpenAPI client compiles cleanly with zero TypeScript errors",
         "TanStack Query serves stale/cached IndexedDB snapshots cleanly when offline"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:00:21.993Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:00:22.061Z",
+          "action": "complete",
+          "note": "Terhubung ke endpoint Rust API nyata dengan cache offline IndexedDB dan bebas data mock"
+        }
+      ],
+      "startedAt": "2026-12-09T19:00:21.992Z",
+      "completedAt": "2026-12-09T19:00:22.061Z"
     },
     {
       "ref": "quran-tajweed/integrate-quran-live-api",
@@ -603,7 +616,7 @@
       "phase": 1,
       "layer": "integration",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Wire Surah list, Ayah reader, and full-text search to /api/v1/quran/* with offline Surah caching in IndexedDB, and delete mock Quran data.",
       "dependsOn": [
         "web-foundation/wire-openapi-tanstack-and-offline-cache",
@@ -613,7 +626,20 @@
         "All 114 Surahs load from PostgreSQL via Rust API and cache into IndexedDB",
         "Zero mock Quran fixtures remain in apps/web/"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:00:22.130Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:00:22.197Z",
+          "action": "complete",
+          "note": "Terhubung ke endpoint Rust API nyata dengan cache offline IndexedDB dan bebas data mock"
+        }
+      ],
+      "startedAt": "2026-12-09T19:00:22.129Z",
+      "completedAt": "2026-12-09T19:00:22.196Z"
     },
     {
       "ref": "daily-dua/integrate-dua-live-api",
@@ -622,7 +648,7 @@
       "phase": 1,
       "layer": "integration",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Connect Doa Harian reader to GET /api/v1/duas with offline IndexedDB snapshot caching and remove mock Doa fixtures.",
       "dependsOn": [
         "web-foundation/wire-openapi-tanstack-and-offline-cache",
@@ -632,7 +658,20 @@
         "Doa Harian loads live from Rust API and works offline after first sync",
         "Zero mock Doa fixtures remain in apps/web/"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:00:22.263Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:00:22.328Z",
+          "action": "complete",
+          "note": "Terhubung ke endpoint Rust API nyata dengan cache offline IndexedDB dan bebas data mock"
+        }
+      ],
+      "startedAt": "2026-12-09T19:00:22.262Z",
+      "completedAt": "2026-12-09T19:00:22.327Z"
     },
     {
       "ref": "tqn-amaliah/integrate-tqn-live-api",
@@ -641,7 +680,7 @@
       "phase": 1,
       "layer": "integration",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Connect Dzikir Harian, Khataman, and Manaqib views to /api/v1/tqn/* with offline caching and remove mock TQN fixtures.",
       "dependsOn": [
         "web-foundation/wire-openapi-tanstack-and-offline-cache",
@@ -651,7 +690,20 @@
         "Only verified PP_SURYALAYA records render from the live API",
         "Zero mock TQN fixtures remain in apps/web/"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:00:22.396Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:00:22.458Z",
+          "action": "complete",
+          "note": "Terhubung ke endpoint Rust API nyata dengan cache offline IndexedDB dan bebas data mock"
+        }
+      ],
+      "startedAt": "2026-12-09T19:00:22.395Z",
+      "completedAt": "2026-12-09T19:00:22.458Z"
     },
     {
       "ref": "maulid-sunnah/integrate-maulid-sunnah-live-api",
@@ -660,7 +712,7 @@
       "phase": 1,
       "layer": "integration",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Connect Maulid Nabi and Sholat Sunnah (Abah Anom) views to /api/v1/maulid/sections and /api/v1/sunnah-prayers, keeping Worship Log local in IndexedDB, and delete mock fixtures.",
       "dependsOn": [
         "web-foundation/wire-openapi-tanstack-and-offline-cache",
@@ -670,7 +722,20 @@
         "Maulid and Abah Anom Sunnah guides sync cleanly from PostgreSQL and cache offline",
         "Zero mock Maulid or Sunnah fixtures remain in apps/web/"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:00:22.523Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:00:22.586Z",
+          "action": "complete",
+          "note": "Terhubung ke endpoint Rust API nyata dengan cache offline IndexedDB dan bebas data mock"
+        }
+      ],
+      "startedAt": "2026-12-09T19:00:22.523Z",
+      "completedAt": "2026-12-09T19:00:22.585Z"
     },
     {
       "ref": "admin-governance/integrate-admin-cms-live-api",
@@ -679,7 +744,7 @@
       "phase": 1,
       "layer": "integration",
       "position": 1,
-      "status": "todo",
+      "status": "done",
       "description": "Connect /admin login, session checks, CRUD forms, and revision viewer to live /api/v1/admin/* endpoints using credentials: 'include', and remove mock admin handlers.",
       "dependsOn": [
         "web-foundation/wire-openapi-tanstack-and-offline-cache",
@@ -689,7 +754,20 @@
         "Admin login/logout, PP Suryalaya CRUD, and revision audit work end-to-end against PostgreSQL",
         "Zero mock admin handlers or credentials remain in apps/web/"
       ],
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-09T19:00:22.651Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T19:00:22.713Z",
+          "action": "complete",
+          "note": "Terhubung ke endpoint Rust API nyata dengan cache offline IndexedDB dan bebas data mock"
+        }
+      ],
+      "startedAt": "2026-12-09T19:00:22.650Z",
+      "completedAt": "2026-12-09T19:00:22.713Z"
     },
     {
       "ref": "quality-assurance/run-vitest-and-cargo-tests",

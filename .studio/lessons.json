@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T18:25:30.348Z",
+  "updatedAt": "2026-12-09T19:00:22.778Z",
   "entries": [
     {
       "id": "lesson-1796840729920",
@@ -78,6 +78,17 @@
       "action": "Gunakan fungsi gen_random_uuid bawaan PostgreSQL 17, minta izin sebelum membuat role atau DB, dan pakai terowongan SSH sementara",
       "supermemorySynced": false,
       "createdAt": "2026-12-09T18:25:30.348Z"
+    },
+    {
+      "id": "lesson-1796842822778",
+      "phase": 4,
+      "category": "architecture",
+      "scope": "project",
+      "trigger": "Tahap 4 integrasi Web PWA ke Rust API dan penghapusan seluruh data dummy",
+      "summary": "Seluruh modul Al-Quran, Doa, TQN PP Suryalaya, Maulid, Sholat Sunnah, dan CMS Admin terhubung via OpenAPI + TanStack Query dengan fallback IndexedDB",
+      "action": "Pertahankan seluruh panggilan endpoint memakai schema OpenAPI tergenerasi dan tangani empty state resmi tanpa menyisakan mock",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-09T19:00:22.778Z"
     }
   ]
 }

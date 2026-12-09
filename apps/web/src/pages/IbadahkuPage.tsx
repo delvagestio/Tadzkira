@@ -6,7 +6,8 @@ import {
   Square,
   Upload,
 } from "lucide-react";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useSunnahPrayersQuery } from "../api/queries";
 import { MushafCard } from "../components/MushafCard";
 import { SuryalayaBadge } from "../components/SuryalayaBadge";
 import { WORSHIP_CHECKLIST_ITEMS } from "../core/constants";
@@ -19,7 +20,6 @@ import {
   importLocalBackupJson,
   saveDailyWorshipLog,
 } from "../core/webDb";
-import { MOCK_SUNNAH_PRAYERS } from "../mocks/maulidSunnahMock";
 
 export interface IbadahkuPageProps {
   readerScale: number;
@@ -28,10 +28,12 @@ export interface IbadahkuPageProps {
 export function IbadahkuPage({ readerScale }: IbadahkuPageProps) {
   const todayKey = formatDateKey(new Date());
   const [log, setLog] = useState<DailyWorshipLog>(() => createEmptyWorshipLog(todayKey));
-  const [expandedSunnahId, setExpandedSunnahId] = useState<string | null>(
-    MOCK_SUNNAH_PRAYERS[0]?.id ?? null
-  );
+  const [expandedSunnahId, setExpandedSunnahId] = useState<string | null>(null);
   const [backupNotice, setBackupNotice] = useState<string | null>(null);
+
+  const sunnahQuery = useSunnahPrayersQuery();
+  const guides = useMemo(() => sunnahQuery.data ?? [], [sunnahQuery.data]);
+  const activeExpandedId = expandedSunnahId ?? guides[0]?.id ?? null;
 
   useEffect(() => {
     void getDailyWorshipLog(todayKey).then(setLog);
@@ -162,62 +164,75 @@ export function IbadahkuPage({ readerScale }: IbadahkuPageProps) {
               Panduan Sholat Sunnah — Bimbingan Abah Anom
             </h2>
             <p className="text-xs text-muted">
-              Syekh Ahmad Shohibul Wafa Tajul Arifin (Pondok Pesantren Suryalaya)
+              Syekh Ahmad Shohibulwafa Tajul Arifin (Pondok Pesantren Suryalaya)
             </p>
           </div>
-          <SuryalayaBadge citation="Rujukan Resmi PP Suryalaya" />
+          <SuryalayaBadge
+            citation={guides[0]?.citationDetails ?? "Rujukan Resmi PP Suryalaya"}
+          />
         </div>
 
-        {MOCK_SUNNAH_PRAYERS.map((guide) => {
-          const open = expandedSunnahId === guide.id;
-          return (
-            <div
-              key={guide.id}
-              className="overflow-hidden rounded-2xl border border-border bg-surface"
-            >
-              <button
-                type="button"
-                onClick={() => setExpandedSunnahId(open ? null : guide.id)}
-                className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-surface-muted/60"
+        {sunnahQuery.isLoading ? (
+          <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
+            Memuat panduan sholat sunnah PP Suryalaya...
+          </div>
+        ) : guides.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
+            Belum ada panduan Sholat Sunnah Abah Anom yang diterbitkan. Pengelola wajib mengisi
+            tuntunan resmi PP_SURYALAYA melalui Panel Admin.
+          </div>
+        ) : (
+          guides.map((guide) => {
+            const open = activeExpandedId === guide.id;
+            return (
+              <div
+                key={guide.id}
+                className="overflow-hidden rounded-2xl border border-border bg-surface"
               >
-                <div>
-                  <h3 className="text-sm font-bold text-text">{guide.prayerName}</h3>
-                  <p className="text-xs text-muted">
-                    {guide.rakaatCount} Rakaat • {guide.recommendedTime}
-                  </p>
-                </div>
-                {open ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                )}
-              </button>
-
-              {open && (
-                <div className="space-y-3 border-t border-border p-4">
-                  <MushafCard
-                    title="Lafaz Niat"
-                    arabicContent={guide.niatArabic}
-                    latinText={guide.niatLatin}
-                    translationText={guide.niatTranslationId}
-                    readerScale={readerScale}
-                    copyPayload={`${guide.prayerName}\n${guide.niatArabic}\n${guide.niatLatin}`}
-                  />
-                  <div className="rounded-xl border border-border bg-surface-elevated p-3.5">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                      Tata Cara Singkat
+                <button
+                  type="button"
+                  onClick={() => setExpandedSunnahId(open ? "" : guide.id)}
+                  className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-surface-muted/60"
+                >
+                  <div>
+                    <h3 className="text-sm font-bold text-text">{guide.prayerName}</h3>
+                    <p className="text-xs text-muted">
+                      {guide.rakaatCount} Rakaat • {guide.recommendedTime}
                     </p>
-                    <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-text">
-                      {guide.procedureSteps.map((step, idx) => (
-                        <li key={idx}>{step}</li>
-                      ))}
-                    </ol>
                   </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                  {open ? (
+                    <ChevronUp className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                  )}
+                </button>
+
+                {open && (
+                  <div className="space-y-3 border-t border-border p-4">
+                    <MushafCard
+                      title="Lafaz Niat"
+                      arabicContent={guide.niatArabic}
+                      latinText={guide.niatLatin}
+                      translationText={guide.niatTranslationId}
+                      readerScale={readerScale}
+                      copyPayload={`${guide.prayerName}\n${guide.niatArabic}\n${guide.niatLatin}`}
+                    />
+                    <div className="rounded-xl border border-border bg-surface-elevated p-3.5">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                        Tata Cara Singkat
+                      </p>
+                      <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-text">
+                        {guide.procedureSteps.map((step, idx) => (
+                          <li key={idx}>{step}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
       </section>
     </div>
   );

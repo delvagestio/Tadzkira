@@ -131,6 +131,7 @@ export interface QuranAyah {
   tajweedSpans: TajweedSpan[];
   transliterationId: string;
   translationId: string;
+  audioUrl?: string | null;
 }
 
 export interface QuranBookmark {
@@ -180,6 +181,8 @@ export interface TqnContentItem {
   id: string;
   categoryId: "DAILY" | "WEEKLY" | "MONTHLY";
   referenceSourceId: string;
+  authorityCode?: AuthorityCode;
+  citationDetails?: string;
   stepOrder: number;
   title: string;
   textArabic: string;
@@ -206,6 +209,8 @@ export interface MaulidSection {
 export interface SunnahPrayerGuide {
   id: string;
   referenceSourceId: string;
+  authorityCode?: AuthorityCode;
+  citationDetails?: string;
   sortOrder: number;
   prayerName: string;
   rakaatCount: number;
@@ -244,4 +249,10 @@ export interface ContentRevision {
   action: "create" | "update" | "publish";
   summary: string;
   createdAt: string;
+}
+
+export interface AdminMe {
+  id: string;
+  email: string;
+  displayName: string;
 }

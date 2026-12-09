@@ -1,15 +1,20 @@
 import { Bookmark, BookmarkCheck, DownloadCloud, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import {
+  useQuranSearchQuery,
+  useSurahDetailQuery,
+  useSurahsQuery,
+} from "../api/queries";
 import { MushafCard } from "../components/MushafCard";
 import { TAJWEED_LEGEND, TajweedText } from "../components/TajweedText";
-import type { QuranBookmark, QuranSurah } from "../core/types";
+import type { QuranBookmark } from "../core/types";
 import {
   deleteQuranBookmark,
+  getOfflineSnapshot,
   listQuranBookmarks,
   saveOfflineSnapshot,
   saveQuranBookmark,
 } from "../core/webDb";
-import { MOCK_QURAN_AYAHS, MOCK_QURAN_SURAHS } from "../mocks/quranMock";
 
 export interface QuranPageProps {
   readerScale: number;
@@ -21,55 +26,78 @@ export function QuranPage({ readerScale, onReaderScaleChange }: QuranPageProps) 
   const [query, setQuery] = useState("");
   const [showTajweed, setShowTajweed] = useState(true);
   const [bookmarks, setBookmarks] = useState<QuranBookmark[]>([]);
-  const [offlineSavedIds, setOfflineSavedIds] = useState<number[]>([1]);
+  const [offlineSavedIds, setOfflineSavedIds] = useState<number[]>([]);
 
-  useEffect(() => {
-    void listQuranBookmarks().then(setBookmarks);
-  }, []);
+  const surahsQuery = useSurahsQuery();
+  const detailQuery = useSurahDetailQuery(selectedSurahId);
+  const trimmedQuery = query.trim();
+
+  const surahs = useMemo(() => surahsQuery.data ?? [], [surahsQuery.data]);
 
   const filteredSurahs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return MOCK_QURAN_SURAHS;
-    return MOCK_QURAN_SURAHS.filter(
+    const q = trimmedQuery.toLowerCase();
+    if (!q) return surahs;
+    return surahs.filter(
       (s) =>
         s.nameLatin.toLowerCase().includes(q) ||
         s.nameTranslationId.toLowerCase().includes(q) ||
         String(s.id) === q
     );
-  }, [query]);
+  }, [surahs, trimmedQuery]);
 
-  const activeSurah: QuranSurah =
-    MOCK_QURAN_SURAHS.find((s) => s.id === selectedSurahId) ?? MOCK_QURAN_SURAHS[0];
+  const searchQuery = useQuranSearchQuery(trimmedQuery, trimmedQuery.length >= 2);
 
-  const ayahs = useMemo(() => {
-    const list = MOCK_QURAN_AYAHS[activeSurah.id] ?? [];
-    const q = query.trim().toLowerCase();
-    if (!q) return list;
-    const surahMatches =
-      activeSurah.nameLatin.toLowerCase().includes(q) ||
-      activeSurah.nameTranslationId.toLowerCase().includes(q);
-    if (surahMatches) return list;
-    return list.filter(
-      (a) =>
-        a.translationId.toLowerCase().includes(q) ||
-        a.transliterationId.toLowerCase().includes(q)
-    );
-  }, [activeSurah, query]);
+  useEffect(() => {
+    void listQuranBookmarks().then(setBookmarks);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void getOfflineSnapshot(`quran:surah:${selectedSurahId}`).then((snap) => {
+      if (!active || !snap) return;
+      setOfflineSavedIds((prev) =>
+        prev.includes(selectedSurahId) ? prev : [...prev, selectedSurahId]
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedSurahId]);
+
+  const activeSurah = useMemo(() => {
+    if (detailQuery.data?.surah) return detailQuery.data.surah;
+    return surahs.find((s) => s.id === selectedSurahId) ?? surahs[0] ?? null;
+  }, [detailQuery.data, selectedSurahId, surahs]);
+
+  const activeAyahs = useMemo(() => {
+    if (trimmedQuery.length >= 2 && searchQuery.data) {
+      return searchQuery.data;
+    }
+    return detailQuery.data?.ayahs ?? [];
+  }, [detailQuery.data, searchQuery.data, trimmedQuery.length]);
+
+  const surahNameMap = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const s of surahs) {
+      map.set(s.id, s.nameLatin);
+    }
+    return map;
+  }, [surahs]);
 
   const bookmarkedIds = useMemo(
     () => new Set(bookmarks.map((b) => b.id)),
     [bookmarks]
   );
 
-  async function toggleBookmark(ayahNumber: number) {
-    const id = `${activeSurah.id}:${ayahNumber}`;
+  async function toggleBookmark(surahId: number, surahName: string, ayahNumber: number) {
+    const id = `${surahId}:${ayahNumber}`;
     if (bookmarkedIds.has(id)) {
       await deleteQuranBookmark(id);
     } else {
       await saveQuranBookmark({
         id,
-        surahId: activeSurah.id,
-        surahName: activeSurah.nameLatin,
+        surahId,
+        surahName,
         ayahNumber,
         updatedAt: new Date().toISOString(),
       });
@@ -78,14 +106,14 @@ export function QuranPage({ readerScale, onReaderScaleChange }: QuranPageProps) 
   }
 
   async function handleSaveSurahOffline() {
-    await saveOfflineSnapshot(`quran:surah:${activeSurah.id}`, {
-      surah: activeSurah,
-      ayahs: MOCK_QURAN_AYAHS[activeSurah.id] ?? [],
-    });
+    if (!detailQuery.data) return;
+    await saveOfflineSnapshot(`quran:surah:${detailQuery.data.surah.id}`, detailQuery.data);
     setOfflineSavedIds((prev) =>
-      prev.includes(activeSurah.id) ? prev : [...prev, activeSurah.id]
+      prev.includes(detailQuery.data.surah.id) ? prev : [...prev, detailQuery.data.surah.id]
     );
   }
+
+  const showingGlobalSearch = trimmedQuery.length >= 2;
 
   return (
     <div className="tadzkira-enter space-y-4">
@@ -94,8 +122,7 @@ export function QuranPage({ readerScale, onReaderScaleChange }: QuranPageProps) 
           <div>
             <h2 className="text-base font-bold text-text">Al-Qur&apos;an Tajwid</h2>
             <p className="text-xs text-muted">
-              Pratinjau UI Tahap 2B (4 surah contoh; 114 surah penuh dimuat dari Rust API pada
-              Tahap 4)
+              Mushaf Kemenag RI • {surahs.length || 114} Surah &amp; Terjemahan Bahasa Indonesia
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -151,20 +178,27 @@ export function QuranPage({ readerScale, onReaderScaleChange }: QuranPageProps) 
 
         {/* Surah Selector Chips */}
         <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
-          {filteredSurahs.map((surah) => (
-            <button
-              key={surah.id}
-              type="button"
-              onClick={() => setSelectedSurahId(surah.id)}
-              className={`tadzkira-press min-h-[44px] shrink-0 rounded-full px-3.5 text-xs font-semibold ${
-                selectedSurahId === surah.id
-                  ? "bg-accent text-accent-contrast"
-                  : "border border-border bg-surface-muted text-text hover:border-accent"
-              }`}
-            >
-              {surah.id}. {surah.nameLatin}
-            </button>
-          ))}
+          {surahsQuery.isLoading ? (
+            <span className="text-xs text-muted">Memuat daftar 114 surah...</span>
+          ) : (
+            filteredSurahs.map((surah) => (
+              <button
+                key={surah.id}
+                type="button"
+                onClick={() => {
+                  setSelectedSurahId(surah.id);
+                  if (trimmedQuery) setQuery("");
+                }}
+                className={`tadzkira-press min-h-[44px] shrink-0 rounded-full px-3.5 text-xs font-semibold ${
+                  selectedSurahId === surah.id && !showingGlobalSearch
+                    ? "bg-accent text-accent-contrast"
+                    : "border border-border bg-surface-muted text-text hover:border-accent"
+                }`}
+              >
+                {surah.id}. {surah.nameLatin}
+              </button>
+            ))
+          )}
         </div>
 
         {showTajweed && (
@@ -190,11 +224,14 @@ export function QuranPage({ readerScale, onReaderScaleChange }: QuranPageProps) 
         <section className="rounded-2xl border border-border bg-surface p-3.5">
           <p className="text-xs font-semibold text-muted">Penanda Tersimpan Lokal</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {bookmarks.slice(0, 4).map((bm) => (
+            {bookmarks.slice(0, 6).map((bm) => (
               <button
                 key={bm.id}
                 type="button"
-                onClick={() => setSelectedSurahId(bm.surahId)}
+                onClick={() => {
+                  setQuery("");
+                  setSelectedSurahId(bm.surahId);
+                }}
                 className="tadzkira-press min-h-[44px] rounded-full border border-accent/30 bg-accent-soft px-3 text-xs font-semibold text-accent"
               >
                 {bm.surahName} • Ayat {bm.ayahNumber}
@@ -205,37 +242,58 @@ export function QuranPage({ readerScale, onReaderScaleChange }: QuranPageProps) 
       )}
 
       {/* Surah Header Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface-elevated px-4 py-3">
-        <div>
-          <h3 className="text-base font-bold text-text">
-            {activeSurah.nameLatin} ({activeSurah.nameTranslationId})
-          </h3>
-          <p className="text-xs text-muted">
-            {activeSurah.revelationPlace} • {activeSurah.totalAyahs} Ayat
-          </p>
-        </div>
+      {!showingGlobalSearch && activeSurah && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface-elevated px-4 py-3">
+          <div>
+            <h3 className="text-base font-bold text-text">
+              {activeSurah.nameLatin} ({activeSurah.nameTranslationId})
+            </h3>
+            <p className="text-xs text-muted">
+              {activeSurah.revelationPlace} • {activeSurah.totalAyahs} Ayat
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={handleSaveSurahOffline}
-          className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-accent hover:bg-accent-soft"
-        >
-          <DownloadCloud className="h-4 w-4" aria-hidden="true" />
-          <span>
-            {offlineSavedIds.includes(activeSurah.id) ? "Tersimpan Offline" : "Simpan Offline"}
-          </span>
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={handleSaveSurahOffline}
+            disabled={!detailQuery.data}
+            className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-accent hover:bg-accent-soft disabled:opacity-50"
+          >
+            <DownloadCloud className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {offlineSavedIds.includes(activeSurah.id) ? "Tersimpan Offline" : "Simpan Offline"}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {showingGlobalSearch && (
+        <div className="rounded-2xl border border-border bg-surface-elevated px-4 py-3 text-xs font-semibold text-text">
+          Hasil pencarian Al-Qur&apos;an untuk &ldquo;{trimmedQuery}&rdquo; ({activeAyahs.length}{" "}
+          ayat ditemukan)
+        </div>
+      )}
 
       {/* Ayah List */}
       <div className="space-y-3">
-        {ayahs.length === 0 ? (
+        {(surahsQuery.isError || detailQuery.isError) && activeAyahs.length === 0 ? (
+          <div className="rounded-2xl border border-danger/30 bg-danger-soft p-6 text-center text-sm text-danger">
+            Gagal memuat ayat Al-Qur&apos;an dari server dan belum ada salinan offline untuk surah
+            ini.
+          </div>
+        ) : detailQuery.isLoading || (showingGlobalSearch && searchQuery.isLoading) ? (
+          <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
+            Memuat ayat Al-Qur&apos;an...
+          </div>
+        ) : activeAyahs.length === 0 ? (
           <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
             Tidak ada ayat yang cocok dengan pencarian Anda.
           </div>
         ) : (
-          ayahs.map((ayah) => {
-            const isBookmarked = bookmarkedIds.has(`${activeSurah.id}:${ayah.ayahNumber}`);
+          activeAyahs.map((ayah) => {
+            const labelSurah =
+              surahNameMap.get(ayah.surahId) ?? activeSurah?.nameLatin ?? `Surah ${ayah.surahId}`;
+            const isBookmarked = bookmarkedIds.has(`${ayah.surahId}:${ayah.ayahNumber}`);
             return (
               <MushafCard
                 key={ayah.id}
@@ -249,16 +307,18 @@ export function QuranPage({ readerScale, onReaderScaleChange }: QuranPageProps) 
                 latinText={ayah.transliterationId}
                 translationText={ayah.translationId}
                 readerScale={readerScale}
-                copyPayload={`${activeSurah.nameLatin} Ayat ${ayah.ayahNumber}\n${ayah.textArabic}\n${ayah.translationId}`}
+                copyPayload={`${labelSurah} Ayat ${ayah.ayahNumber}\n${ayah.textArabic}\n${ayah.translationId}`}
                 footerExtra={
                   <span className="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold tabular-nums text-accent">
-                    Ayat {ayah.ayahNumber}
+                    {showingGlobalSearch
+                      ? `${labelSurah} • Ayat ${ayah.ayahNumber}`
+                      : `Ayat ${ayah.ayahNumber}`}
                   </span>
                 }
                 headerRight={
                   <button
                     type="button"
-                    onClick={() => toggleBookmark(ayah.ayahNumber)}
+                    onClick={() => toggleBookmark(ayah.surahId, labelSurah, ayah.ayahNumber)}
                     aria-label={
                       isBookmarked
                         ? `Hapus penanda ayat ${ayah.ayahNumber}`
