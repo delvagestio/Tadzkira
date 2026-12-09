@@ -1,0 +1,60 @@
+{
+  "projectId": "5610926580528398291",
+  "projectUrl": "https://stitch.google.com/projects/5610926580528398291",
+  "designSystemId": "assets/canvas_node_node_13064030468916589790",
+  "designSystemName": "Tadzkira - Design System",
+  "projectType": "DESIGN_V2",
+  "status": "all_7_screens_verified",
+  "screens": [
+    {
+      "id": "node_6848961963106358010",
+      "title": "Home & Prayer Schedule Dashboard",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 1078
+    },
+    {
+      "id": "node_1278325556893066635",
+      "title": "Digital Al-Qur'an Tajweed Reader",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 1368
+    },
+    {
+      "id": "node_2358174239471612515",
+      "title": "Amaliah TQN PP Suryalaya Hub & Tasbih Reader",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 986
+    },
+    {
+      "id": "node_15881436487007359529",
+      "title": "Doa Harian & Maulid Nabi S.A.W. Reader",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 1380
+    },
+    {
+      "id": "node_14460690806060978483",
+      "title": "Sholat Sunnah (Abah Anom) & Ibadahku Log",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 1598
+    },
+    {
+      "id": "node_12704995747564514813",
+      "title": "Settings & Audio Manager",
+      "deviceType": "MOBILE",
+      "width": 390,
+      "height": 1895
+    },
+    {
+      "id": "node_14959040972341425317",
+      "title": "Single-Admin Content Verification CMS",
+      "deviceType": "DESKTOP",
+      "width": 1280,
+      "height": 1024
+    }
+  ],
+  "updatedAt": "2026-12-09T17:19:00.000Z"
+}

@@ -1,0 +1,218 @@
+{
+  ".agents/skills/bikinpakeai/SKILL.md": {
+    "summary": "Local workspace skill manual documenting BikinPakeAI CLI commands for indexing, syncing, PRD lookup, and Kanban execution.",
+    "sections": ["BikinPakeAI CLI Workflow"]
+  },
+  ".agents/skills/README.md": {
+    "summary": "Registry of on-demand project agent skills covering MV3 extensions, Tailwind CSS v4, responsive UI, clean code, unit testing, security, and BikinPakeAI.",
+    "sections": ["Project Agent Skills"]
+  },
+  ".bikinpakeaiignore": {
+    "summary": "Ignore rules defining extra paths excluded from BikinPakeAI workspace synchronization.",
+    "sections": ["Ignore Patterns"]
+  },
+  ".gitignore": {
+    "summary": "Git ignore rules for Node dependencies, build outputs, local secrets, extension packages, and Android build artifacts.",
+    "sections": ["Dependencies", "Build outputs", "Environment", "Mobile"]
+  },
+  "apps/browser-extension/eslint.config.js": {
+    "summary": "ESLint flat configuration enforcing TypeScript, React Hooks, and browser/service-worker rules across extension sources.",
+    "sections": ["ESLint Configuration"]
+  },
+  "apps/browser-extension/package.json": {
+    "summary": "Phase 1 extension package manifest defining React 19, Vite, Tailwind v4, adhan, Vitest, ESLint, and asset generation scripts.",
+    "sections": ["scripts", "dependencies", "devDependencies"]
+  },
+  "apps/browser-extension/public/manifest.json": {
+    "summary": "Minimal-permission Manifest V3 declaration for Chrome and Edge requesting alarms, storage, offscreen, geolocation, and api.myquran.com host access.",
+    "sections": ["permissions", "host_permissions", "background", "action", "options_page"]
+  },
+  "apps/browser-extension/README.md": {
+    "summary": "Package guide detailing extension directory structure, build/test scripts, bundled audio placeholder notes, and Chrome/Edge Load unpacked steps.",
+    "sections": ["Package Structure", "Development & Quality Gate Scripts", "Loading Locally"]
+  },
+  "apps/browser-extension/scripts/build-hadith-dataset.mjs": {
+    "summary": "Reproducible generator script building the offline 10,000 Shahih Hadith index and 10 Arabic/Indonesian JSON shards across six Imams.",
+    "sections": ["Dataset Builder"]
+  },
+  "apps/browser-extension/scripts/build-indonesia-cities.mjs": {
+    "summary": "Generator script producing the bundled 514 Indonesian regency/city centroid and MyQuran kemenagCityId lookup table.",
+    "sections": ["City Dataset Builder"]
+  },
+  "apps/browser-extension/scripts/generate-assets.mjs": {
+    "summary": "Asset generator rasterizing icon-16.svg into 16/48/128px PNG icons and creating offline synthetic .wav chime placeholders.",
+    "sections": ["Icon Rasterizer", "WAV Placeholder Generator"]
+  },
+  "apps/browser-extension/src/background/index.ts": {
+    "summary": "Stateless Manifest V3 Service Worker managing chrome.alarms, 60-minute location sync, schedule storage, and Offscreen audio dispatch.",
+    "sections": ["ensureOffscreenDocument", "refreshLocationAndSync", "handleAlarmFired", "handleRuntimeMessage"]
+  },
+  "apps/browser-extension/src/core/__tests__/doaAdzan.test.ts": {
+    "summary": "Unit tests verifying Arabic, Latin transliteration, and Indonesian translation fields of Doa Setelah Adzan.",
+    "sections": ["DOA_SETELAH_ADZAN tests"]
+  },
+  "apps/browser-extension/src/core/__tests__/hadithShahih.test.ts": {
+    "summary": "Unit tests verifying 5-minute Hadith rotation, concise summary formatting, Arabic-Latin transliteration, and 10,000-record shard integrity.",
+    "sections": ["hadithShahih tests"]
+  },
+  "apps/browser-extension/src/core/__tests__/location.test.ts": {
+    "summary": "Unit tests checking 514 Indonesian city records, Haversine distance calculations, 150 km label cutoff, and 5 km shift threshold.",
+    "sections": ["location tests"]
+  },
+  "apps/browser-extension/src/core/__tests__/prayerSchedule.test.ts": {
+    "summary": "Unit tests validating online-first MyQuran schedule sync, same-day cache preservation, offline adhan Kemenag RI fallback, and audio URL/file checks.",
+    "sections": ["prayerSchedule & audio validation tests"]
+  },
+  "apps/browser-extension/src/core/__tests__/tarhiimRules.test.ts": {
+    "summary": "Unit tests verifying deterministic Subuh 10m Tarhiim lock, Dzuhur/Ashar/Maghrib 5-10m bounds, Isya lock OFF, and auto Doa chaining.",
+    "sections": ["tarhiimRules tests"]
+  },
+  "apps/browser-extension/src/core/audioStorage.ts": {
+    "summary": "IndexedDB persistence module and strict validators for custom user audio uploads up to 15 MB and HTTPS streaming URLs.",
+    "sections": ["validateCustomAudioFile", "validateHttpsAudioUrl", "saveCustomAudioFile", "getCustomAudioFile"]
+  },
+  "apps/browser-extension/src/core/hadithShahih.ts": {
+    "summary": "Offline 10,000 Shahih Hadith 5-minute rotator, concise matan summarizer, lazy shard loader, and deterministic Arabic-to-Latin transliterator.",
+    "sections": ["buildHadithSummary", "transliterateArabicToLatin", "selectShahihHadith", "loadShahihHadithDetail"]
+  },
+  "apps/browser-extension/src/core/location.ts": {
+    "summary": "Offline Haversine distance matcher against 514 Indonesian cities, coordinate shift detector (>5 km), and browser geolocation helper.",
+    "sections": ["calculateDistanceKm", "findNearestIndonesianCity", "buildLocationPreference", "hasLocationShifted"]
+  },
+  "apps/browser-extension/src/core/prayerSchedule.ts": {
+    "summary": "Online-first MyQuran v2 schedule fetcher with 6-second timeout, Hijri formatting, and automatic offline adhan Kemenag RI fallback.",
+    "sections": ["calculateOfflinePrayerSchedule", "fetchKemenagOnlineSchedule", "getOrComputeDailySchedule"]
+  },
+  "apps/browser-extension/src/core/storage.ts": {
+    "summary": "Typed wrapper over chrome.storage.local for UserSettings, DailyPrayerSchedule, ScheduledAlarmMeta, and AudioPlaybackState.",
+    "sections": ["getUserSettings", "saveUserSettings", "getCachedPrayerSchedule", "getPlaybackState"]
+  },
+  "apps/browser-extension/src/core/tarhiimRules.ts": {
+    "summary": "Domain rules engine normalizing Subuh/Dzuhur/Ashar/Maghrib/Isya Tarhiim constraints and building daily alarm plans with follow-up Doa.",
+    "sections": ["normalizeTarhiimRules", "normalizeSettings", "getAdzanSlotForPrayer", "buildDailyAlarmPlan"]
+  },
+  "apps/browser-extension/src/offscreen/offscreen.html": {
+    "summary": "Minimal HTML host document for the hidden Manifest V3 Offscreen Document worker.",
+    "sections": ["Offscreen HTML Entry"]
+  },
+  "apps/browser-extension/src/offscreen/offscreen.ts": {
+    "summary": "Offscreen Document audio player supporting bundled WAV, HTTPS streaming with fallback, IndexedDB blobs, single-playback lock, and geolocation requests.",
+    "sections": ["handlePlayAudio", "handleStopAudio", "attachEndedListeners"]
+  },
+  "apps/browser-extension/src/options/App.tsx": {
+    "summary": "Extension Options UI managing automatic location status refresh, Tarhiim timing rules, global volume, and 4-slot audio source configuration.",
+    "sections": ["OptionsApp"]
+  },
+  "apps/browser-extension/src/options/main.tsx": {
+    "summary": "React entry point mounting the Options application.",
+    "sections": ["Options Mount"]
+  },
+  "apps/browser-extension/src/options/options.html": {
+    "summary": "HTML entry page for the extension Options tab.",
+    "sections": ["Options HTML"]
+  },
+  "apps/browser-extension/src/popup/App.tsx": {
+    "summary": "Compact 400px extension popup displaying location label, 5 daily prayers, countdown rail, summary-first Hadith modal, mute toggles, audio controls, and LPMQ Doa Setelah Adzan.",
+    "sections": ["getPrayerCycle", "PopupApp"]
+  },
+  "apps/browser-extension/src/popup/main.tsx": {
+    "summary": "React entry point mounting the extension popup view.",
+    "sections": ["Popup Mount"]
+  },
+  "apps/browser-extension/src/popup/popup.html": {
+    "summary": "HTML entry page for the 400px extension popup.",
+    "sections": ["Popup HTML"]
+  },
+  "apps/browser-extension/src/shared/ActionIcons.tsx": {
+    "summary": "Inline SVG icons for refresh and settings controls inside the extension UI.",
+    "sections": ["ActionIcons"]
+  },
+  "apps/browser-extension/src/shared/constants.ts": {
+    "summary": "Shared defaults, storage keys, alarm names, 15 MB audio cap, MyQuran API endpoint, and Tarhiim rule constants.",
+    "sections": ["STORAGE_KEYS", "DEFAULT_TARHIIM_RULES", "createDefaultSettings"]
+  },
+  "apps/browser-extension/src/shared/doaAdzan.ts": {
+    "summary": "Verified Arabic, Indonesian Latin transliteration, and Indonesian translation text for Doa Setelah Adzan.",
+    "sections": ["DOA_SETELAH_ADZAN"]
+  },
+  "apps/browser-extension/src/shared/indonesiaCities.ts": {
+    "summary": "Bundled static dataset of 514 Indonesian regencies/cities with coordinates and MyQuran kemenagCityId identifiers.",
+    "sections": ["INDONESIA_CITIES"]
+  },
+  "apps/browser-extension/src/shared/messages.ts": {
+    "summary": "Typed runtime messaging contracts between UI pages, Service Worker, and Offscreen Document.",
+    "sections": ["RuntimeMessage Types"]
+  },
+  "apps/browser-extension/src/shared/mockData.ts": {
+    "summary": "Development fallback fixture data used when previewing UI outside the Chrome/Edge extension runtime.",
+    "sections": ["Mock Dashboard State"]
+  },
+  "apps/browser-extension/src/shared/PrayerIcons.tsx": {
+    "summary": "Animated non-clickable SVG prayer phase and clock icons respecting prefers-reduced-motion.",
+    "sections": ["PrayerIcons"]
+  },
+  "apps/browser-extension/src/shared/runtimeClient.ts": {
+    "summary": "Async/await wrapper over chrome.runtime.sendMessage for popup and options state retrieval and audio commands.",
+    "sections": ["runtimeClient"]
+  },
+  "apps/browser-extension/src/shared/styles.css": {
+    "summary": "Tailwind CSS v4 stylesheet defining offline LPMQ-Isep-Misbah @font-face, design tokens, and reduced-motion animations.",
+    "sections": ["Fonts", "Theme Tokens", "Motion Guards"]
+  },
+  "apps/browser-extension/src/shared/TadzkiraLogo.tsx": {
+    "summary": "Animated non-clickable Tadzkira geometric/lantern SVG brand emblem.",
+    "sections": ["TadzkiraLogo"]
+  },
+  "apps/browser-extension/src/shared/types.ts": {
+    "summary": "Shared TypeScript domain types for prayers, Tarhiim rules, audio slots, geolocation preferences, schedules, and playback state.",
+    "sections": ["PrayerName", "UserSettings", "DailyPrayerSchedule", "AudioPlaybackState"]
+  },
+  "apps/browser-extension/tsconfig.json": {
+    "summary": "Strict TypeScript configuration targeting ES2022 and React JSX for the browser extension.",
+    "sections": ["compilerOptions"]
+  },
+  "apps/browser-extension/vite.config.ts": {
+    "summary": "Vite multi-entry configuration compiling popup, options, offscreen, and Service Worker bundles into dist/.",
+    "sections": ["rollupOptions"]
+  },
+  "apps/browser-extension/vitest.config.ts": {
+    "summary": "Vitest configuration running core unit tests in Node environment.",
+    "sections": ["Vitest Config"]
+  },
+  "apps/mobile/README.md": {
+    "summary": "Phase 2 specification brief outlining planned worship modules and the mandatory PP Suryalaya single-source governance rule.",
+    "sections": ["Phase Gate Entry Criteria", "Planned Phase 2 Scope", "Content Governance"]
+  },
+  "docs/architecture.md": {
+    "summary": "Technical architecture documentation detailing Phase 1 Manifest V3 runtime sequences, permissions matrix, and security guarantees.",
+    "sections": ["Tech Stack", "Module Layout", "Service Worker & Offscreen Sequence", "Permissions Matrix"]
+  },
+  "docs/ERD.md": {
+    "summary": "Data modeling specification covering Phase 1 browser-local storage schemas and Phase 2 conceptual relational entities.",
+    "sections": ["Part A Phase 1 Storage", "Part B Phase 2 Conceptual ERD"]
+  },
+  "docs/feature-map.md": {
+    "summary": "Three-element architectural traceability map connecting Phase 1 feature modules, storage entities, and external/local integrations.",
+    "sections": ["Visual Architecture Graph", "Traceability Matrix"]
+  },
+  "docs/PRD.md": {
+    "summary": "Product Requirements Document covering Tadzkira vision, 3-phase roadmap, Phase 1 acceptance criteria, Non-Goals, risks, and milestones.",
+    "sections": ["Executive Summary", "Strategic Roadmap", "Functional Requirements", "Non-Goals", "Milestones"]
+  },
+  "docs/prompt-guide.md": {
+    "summary": "Reproducible phased engineering playbook and Phase 2 transition guide.",
+    "sections": ["Part A Phase 1 Playbook", "Part B Phase 2 Kickoff"]
+  },
+  "docs/README.md": {
+    "summary": "Central documentation hub indexing repository specifications, reading order, and governance policies.",
+    "sections": ["Purpose", "Document Registry", "Reading Order", "Governance Principles"]
+  },
+  "GEMINI.md": {
+    "summary": "Root AI engineering contract locking Phase 1 conventions, build/test gates, guardrails, and on-demand knowledge index.",
+    "sections": ["Project Summary", "Build Commands", "MV3 Conventions", "Guardrails", "Knowledge Index"]
+  },
+  "README.md": {
+    "summary": "Top-level repository README summarizing Tadzkira capabilities, MV3 architecture, tech stack, setup steps, and roadmap.",
+    "sections": ["Overview", "Key Capabilities", "Architecture", "Getting Started", "Monorepo Structure"]
+  }
+}

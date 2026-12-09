@@ -1,0 +1,69 @@
+# Kanban Board — Tadzkira
+
+> Auto-generated from `.studio/tasks.json` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T16:45:33.321Z
+
+**Progress:** `[#######...............] 33% (9/27)`
+- **Created (To Do):** 18 | **In Progress:** 0 | **Done:** 9 | **Failed:** 0
+
+## Ringkasan Fitur
+
+| Fitur | Status | Progress |
+| --- | --- | --- |
+| Design System & Stitch Prototypes (`design-system`) | DONE | 2/2 |
+| Web PWA Foundation & Offline Storage (`web-foundation`) | IN PROGRESS | 1/2 |
+| Prayer Schedule, Tarhiim/Adzan & 10k Hadith (`prayer-schedule`) | DONE | 1/1 |
+| Digital Al-Qur'an Tajweed (`quran-tajweed`) | IN PROGRESS | 1/3 |
+| Daily Supplications (Doa Harian) (`daily-dua`) | IN PROGRESS | 1/3 |
+| Amaliah TQN PP Suryalaya (`tqn-amaliah`) | IN PROGRESS | 1/3 |
+| Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log (`maulid-sunnah`) | IN PROGRESS | 1/3 |
+| Single-Admin Content Verification CMS (`admin-governance`) | IN PROGRESS | 1/3 |
+| Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | CREATED | 0/2 |
+| Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | CREATED | 0/3 |
+| Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | CREATED | 0/2 |
+
+## Phase 1 (9/27)
+
+### Layer: prototype
+
+- [x] `design-system/author-design-md` — **Draft DESIGN.md visual system for apps/web** (Design System & Stitch Prototypes) `[DONE]`
+- [x] `design-system/stitch-worship-prototypes` — **Generate Stitch prototypes for worship & admin screens** (Design System & Stitch Prototypes) *(deps: design-system/author-design-md)* `[DONE]`
+
+### Layer: frontend
+
+- [x] `web-foundation/scaffold-pwa-and-indexeddb` — **Scaffold apps/web Vite React PWA, LPMQ font & IndexedDB** (Web PWA Foundation & Offline Storage) *(deps: design-system/stitch-worship-prototypes)* `[DONE]`
+- [x] `prayer-schedule/port-schedule-audio-hadith-ui` — **Build Prayer Dashboard, Tarhiim/Adzan audio & 10k Hadith UI** (Prayer Schedule, Tarhiim/Adzan & 10k Hadith) *(deps: web-foundation/scaffold-pwa-and-indexeddb)* `[DONE]`
+- [x] `quran-tajweed/build-quran-reader-mock` — **Build Digital Al-Qur'an Tajweed reader & bookmarks UI (mock)** (Digital Al-Qur'an Tajweed) *(deps: web-foundation/scaffold-pwa-and-indexeddb)* `[DONE]`
+- [x] `daily-dua/build-dua-reader-mock` — **Build Doa Harian categorized reader UI (mock)** (Daily Supplications (Doa Harian)) *(deps: web-foundation/scaffold-pwa-and-indexeddb)* `[DONE]`
+- [x] `tqn-amaliah/build-tqn-hub-and-tasbih-mock` — **Build Amaliah TQN PP Suryalaya hub & Tasbih UI (mock)** (Amaliah TQN PP Suryalaya) *(deps: web-foundation/scaffold-pwa-and-indexeddb)* `[DONE]`
+- [x] `maulid-sunnah/build-maulid-sunnah-log-ui-mock` — **Build Maulid, Sholat Sunnah Abah Anom & Worship Log UI (mock)** (Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log) *(deps: web-foundation/scaffold-pwa-and-indexeddb)* `[DONE]`
+- [x] `admin-governance/build-admin-cms-ui-mock` — **Build /admin login & PP Suryalaya content CMS UI (mock)** (Single-Admin Content Verification CMS) *(deps: web-foundation/scaffold-pwa-and-indexeddb)* `[DONE]`
+
+### Layer: backend
+
+- [ ] `quran-tajweed/seed-and-expose-quran-api` — **Seed verified Al-Qur'an Tajweed & expose /api/v1/quran endpoints** (Digital Al-Qur'an Tajweed) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
+- [ ] `daily-dua/seed-and-expose-dua-api` — **Seed verified Doa Harian & expose /api/v1/duas endpoints** (Daily Supplications (Doa Harian)) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
+- [ ] `tqn-amaliah/expose-tqn-public-api` — **Expose /api/v1/tqn endpoints with PP_SURYALAYA filter** (Amaliah TQN PP Suryalaya) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
+- [ ] `maulid-sunnah/expose-maulid-sunnah-public-api` — **Expose /api/v1/maulid and /api/v1/sunnah-prayers endpoints** (Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
+- [ ] `admin-governance/implement-admin-auth-and-cms-api` — **Implement Argon2id single-admin auth & /api/v1/admin CMS routes** (Single-Admin Content Verification CMS) *(deps: api-foundation/scaffold-axum-sqlx-openapi)*
+- [ ] `api-foundation/install-rust-and-postgres-dev` — **Install Rust toolchain & start local PostgreSQL dev container** (Rust Axum Backend, PostgreSQL & OpenAPI) *(deps: admin-governance/build-admin-cms-ui-mock)*
+- [ ] `api-foundation/scaffold-axum-sqlx-openapi` — **Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI** (Rust Axum Backend, PostgreSQL & OpenAPI) *(deps: api-foundation/install-rust-and-postgres-dev)*
+
+### Layer: integration
+
+- [ ] `web-foundation/wire-openapi-tanstack-and-offline-cache` — **Generate OpenAPI TS client & wire TanStack Query + IndexedDB** (Web PWA Foundation & Offline Storage) *(deps: quran-tajweed/seed-and-expose-quran-api, daily-dua/seed-and-expose-dua-api, tqn-amaliah/expose-tqn-public-api, maulid-sunnah/expose-maulid-sunnah-public-api, admin-governance/implement-admin-auth-and-cms-api)*
+- [ ] `quran-tajweed/integrate-quran-live-api` — **Connect Al-Qur'an Tajweed UI to live Rust API & remove mock** (Digital Al-Qur'an Tajweed) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, quran-tajweed/build-quran-reader-mock)*
+- [ ] `daily-dua/integrate-dua-live-api` — **Connect Doa Harian UI to live Rust API & remove mock** (Daily Supplications (Doa Harian)) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, daily-dua/build-dua-reader-mock)*
+- [ ] `tqn-amaliah/integrate-tqn-live-api` — **Connect Amaliah TQN PP Suryalaya UI to live API & remove mock** (Amaliah TQN PP Suryalaya) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, tqn-amaliah/build-tqn-hub-and-tasbih-mock)*
+- [ ] `maulid-sunnah/integrate-maulid-sunnah-live-api` — **Connect Maulid & Sholat Sunnah UI to live API & remove mock** (Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, maulid-sunnah/build-maulid-sunnah-log-ui-mock)*
+- [ ] `admin-governance/integrate-admin-cms-live-api` — **Connect /admin CMS UI to live cookie-auth Rust endpoints** (Single-Admin Content Verification CMS) *(deps: web-foundation/wire-openapi-tanstack-and-offline-cache, admin-governance/build-admin-cms-ui-mock)*
+
+### Layer: testing
+
+- [ ] `quality-assurance/run-vitest-and-cargo-tests` — **Run full Vitest & cargo test automated verification** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: prayer-schedule/port-schedule-audio-hadith-ui, quran-tajweed/integrate-quran-live-api, daily-dua/integrate-dua-live-api, tqn-amaliah/integrate-tqn-live-api, maulid-sunnah/integrate-maulid-sunnah-live-api, admin-governance/integrate-admin-cms-live-api)*
+- [ ] `quality-assurance/browser-e2e-qa-with-permission` — **Run agent-browser E2E & responsive UI audit (with permission)** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/run-vitest-and-cargo-tests)*
+- [ ] `quality-assurance/k6-load-and-admin-security-audit` — **Run k6 load test & pre-release admin security audit** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/browser-e2e-qa-with-permission)*
+
+### Layer: deploy
+
+- [ ] `homeserver-apk-release/capacitor-android-and-alarm-bridge` — **Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: quality-assurance/k6-load-and-admin-security-audit)*
+- [ ] `homeserver-apk-release/homeserver-docker-compose-and-docs` — **Prepare homeserver Docker Compose stack & final release sync** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: homeserver-apk-release/capacitor-android-and-alarm-bridge)*

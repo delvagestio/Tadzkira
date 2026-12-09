@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kanban Board — Tadzkira</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b1020; --surface: #121a2e; --card: #18223a; --border: #273556;
+      --text: #e8eefc; --muted: #93a4c8; --todo: #60a5fa; --doing: #fbbf24; --done: #34d399; --failed: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fb; --surface: #ffffff; --card: #ffffff; --border: #dbe3f0;
+        --text: #111827; --muted: #4b5563; --todo: #2563eb; --doing: #d97706; --done: #059669; --failed: #dc2626;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    .wrap { max-width: 1400px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; min-width: 105px; }
+    .stat strong { display: block; font-size: 20px; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .progress-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; }
+    .progress-bar { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; width: 33%; background: var(--done); transition: width .2s ease; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .filters select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+    .board { display: grid; grid-template-columns: repeat(4, minmax(250px, 1fr)); gap: 14px; }
+    @media (max-width: 1024px) { .board { grid-template-columns: repeat(2, minmax(240px, 1fr)); } }
+    @media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
+    .col { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-height: 260px; }
+    .col-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid var(--border); font-weight: 700; font-size: 14px; }
+    .col-todo .col-head { border-bottom-color: var(--todo); color: var(--todo); }
+    .col-doing .col-head { border-bottom-color: var(--doing); color: var(--doing); }
+    .col-done .col-head { border-bottom-color: var(--done); color: var(--done); }
+    .col-failed .col-head { border-bottom-color: var(--failed); color: var(--failed); }
+    .card { background: var(--card); border: 1px solid var(--border); border-left-width: 4px; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .card.status-todo { border-left-color: var(--todo); }
+    .card.status-doing { border-left-color: var(--doing); }
+    .card.status-done { border-left-color: var(--done); }
+    .card.status-failed { border-left-color: var(--failed); }
+    .card-top { display: flex; justify-content: space-between; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .ref { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: var(--muted); word-break: break-all; }
+    .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); text-transform: uppercase; }
+    .card h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .criteria { margin: 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
+    .criteria li { margin-bottom: 3px; }
+    .note { margin-top: 8px; font-size: 12px; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--border) 45%, transparent); }
+    .empty { font-size: 13px; color: var(--muted); font-style: italic; padding: 12px 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Fullstack Studio — Tadzkira</h1>
+        <div class="sub">Updated: 2026-12-09T16:45:33.321Z · Offline Visual Board</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong style="color:var(--todo)">18</strong><span>Created</span></div>
+        <div class="stat"><strong style="color:var(--doing)">0</strong><span>In Progress</span></div>
+        <div class="stat"><strong style="color:var(--done)">9</strong><span>Done</span></div>
+        <div class="stat"><strong style="color:var(--failed)">0</strong><span>Failed</span></div>
+      </div>
+    </header>
+    <div class="progress-wrap">
+      <div>Progress Keseluruhan: <strong>9/27 selesai</strong> (33%)</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </div>
+    <div class="filters">
+      <label for="fPhase">Phase:</label>
+      <select id="fPhase"><option value="all">Semua Phase</option><option value="1">Phase 1</option></select>
+      <label for="fLayer">Layer:</label>
+      <select id="fLayer"><option value="all">Semua Layer</option><option value="prototype">prototype</option><option value="frontend">frontend</option><option value="backend">backend</option><option value="integration">integration</option><option value="testing">testing</option><option value="deploy">deploy</option></select>
+    </div>
+    <main class="board">
+      <section class="col col-todo">
+          <div class="col-head"><span>Task Created</span><span>18</span></div>
+          
+      <article class="card status-todo" data-phase="1" data-layer="backend">
+        <div class="card-top">
+          <span class="ref">quran-tajweed/seed-and-expose-quran-api</span>
+          <span class="pill layer-backend">backend</span>
+        </div>
+        <h3>Seed verified Al-Qur&#39;an Tajweed &amp; expose /api/v1/quran endpoints</h3>
+        <div class="meta">Phase 1 · Digital Al-Qur&#39;an Tajweed</div>
+        <ul class="criteria"><li>Database contains 114 Surahs and 6,236 Ayahs with non-empty Tajweed spans</li><li>GET /api/v1/quran/surahs, /surahs/{id}, and /search return fast validated JSON</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="backend">
+        <div class="card-top">
+          <span class="ref">daily-dua/seed-and-expose-dua-api</span>
+          <span class="pill layer-backend">backend</span>
+        </div>
+        <h3>Seed verified Doa Harian &amp; expose /api/v1/duas endpoints</h3>
+        <div class="meta">Phase 1 · Daily Supplications (Doa Harian)</div>
+        <ul class="criteria"><li>Verified Doa Harian records load idempotently into PostgreSQL</li><li>GET /api/v1/duas filters cleanly by category and search query</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="backend">
+        <div class="card-top">
+          <span class="ref">tqn-amaliah/expose-tqn-public-api</span>
+          <span class="pill layer-backend">backend</span>
+        </div>
+        <h3>Expose /api/v1/tqn endpoints with PP_SURYALAYA filter</h3>
+        <div class="meta">Phase 1 · Amaliah TQN PP Suryalaya</div>
+        <ul class="criteria"><li>Public API returns only published items linked to authority_code = &#39;PP_SURYALAYA&#39;</li><li>Response includes full official PP Suryalaya citation metadata</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="backend">
+        <div class="card-top">
+          <span class="ref">maulid-sunnah/expose-maulid-sunnah-public-api</span>
+          <span class="pill layer-backend">backend</span>
+        </div>
+        <h3>Expose /api/v1/maulid and /api/v1/sunnah-prayers endpoints</h3>
+        <div class="meta">Phase 1 · Maulid Nabi, Sholat Sunnah Abah Anom &amp; Worship Log</div>
+        <ul class="criteria"><li>GET /api/v1/sunnah-prayers enforces PP_SURYALAYA source citation on every row</li><li>GET /api/v1/maulid/sections returns ordered published Maulid sections</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="backend">
+        <div class="card-top">
+          <span class="ref">admin-governance/implement-admin-auth-and-cms-api</span>
+          <span class="pill layer-backend">backend</span>
+        </div>
+        <h3>Implement Argon2id single-admin auth &amp; /api/v1/admin CMS routes</h3>
+        <div class="meta">Phase 1 · Single-Admin Content Verification CMS</div>
+        <ul class="criteria"><li>Invalid credentials return HTTP 401 and enforce brute-force rate limit</li><li>All mutations enforce PP_SURYALAYA rules and record before/after snapshots in content_revisions</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="backend">
+        <div class="card-top">
+          <span class="ref">api-foundation/install-rust-and-postgres-dev</span>
+          <span class="pill layer-backend">backend</span>
+        </div>
+        <h3>Install Rust toolchain &amp; start local PostgreSQL dev container</h3>
+        <div class="meta">Phase 1 · Rust Axum Backend, PostgreSQL &amp; OpenAPI</div>
+        <ul class="criteria"><li>rustc --version and cargo --version succeed cleanly</li><li>Local PostgreSQL 17 dev container accepts SQLx connections without committed secrets</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="backend">
+        <div class="card-top">
+          <span class="ref">api-foundation/scaffold-axum-sqlx-openapi</span>
+          <span class="pill layer-backend">backend</span>
+        </div>
+        <h3>Scaffold apps/api Rust Axum, SQLx migrations &amp; utoipa OpenAPI</h3>
+        <div class="meta">Phase 1 · Rust Axum Backend, PostgreSQL &amp; OpenAPI</div>
+        <ul class="criteria"><li>sqlx migrate run creates all Phase 2 tables and PP_SURYALAYA integrity triggers cleanly</li><li>GET /api/v1/health returns HTTP 200 and OpenAPI 3.1 JSON schema exports cleanly</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="integration">
+        <div class="card-top">
+          <span class="ref">web-foundation/wire-openapi-tanstack-and-offline-cache</span>
+          <span class="pill layer-integration">integration</span>
+        </div>
+        <h3>Generate OpenAPI TS client &amp; wire TanStack Query + IndexedDB</h3>
+        <div class="meta">Phase 1 · Web PWA Foundation &amp; Offline Storage</div>
+        <ul class="criteria"><li>OpenAPI client compiles cleanly with zero TypeScript errors</li><li>TanStack Query serves stale/cached IndexedDB snapshots cleanly when offline</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="integration">
+        <div class="card-top">
+          <span class="ref">quran-tajweed/integrate-quran-live-api</span>
+          <span class="pill layer-integration">integration</span>
+        </div>
+        <h3>Connect Al-Qur&#39;an Tajweed UI to live Rust API &amp; remove mock</h3>
+        <div class="meta">Phase 1 · Digital Al-Qur&#39;an Tajweed</div>
+        <ul class="criteria"><li>All 114 Surahs load from PostgreSQL via Rust API and cache into IndexedDB</li><li>Zero mock Quran fixtures remain in apps/web/</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="integration">
+        <div class="card-top">
+          <span class="ref">daily-dua/integrate-dua-live-api</span>
+          <span class="pill layer-integration">integration</span>
+        </div>
+        <h3>Connect Doa Harian UI to live Rust API &amp; remove mock</h3>
+        <div class="meta">Phase 1 · Daily Supplications (Doa Harian)</div>
+        <ul class="criteria"><li>Doa Harian loads live from Rust API and works offline after first sync</li><li>Zero mock Doa fixtures remain in apps/web/</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="integration">
+        <div class="card-top">
+          <span class="ref">tqn-amaliah/integrate-tqn-live-api</span>
+          <span class="pill layer-integration">integration</span>
+        </div>
+        <h3>Connect Amaliah TQN PP Suryalaya UI to live API &amp; remove mock</h3>
+        <div class="meta">Phase 1 · Amaliah TQN PP Suryalaya</div>
+        <ul class="criteria"><li>Only verified PP_SURYALAYA records render from the live API</li><li>Zero mock TQN fixtures remain in apps/web/</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="integration">
+        <div class="card-top">
+          <span class="ref">maulid-sunnah/integrate-maulid-sunnah-live-api</span>
+          <span class="pill layer-integration">integration</span>
+        </div>
+        <h3>Connect Maulid &amp; Sholat Sunnah UI to live API &amp; remove mock</h3>
+        <div class="meta">Phase 1 · Maulid Nabi, Sholat Sunnah Abah Anom &amp; Worship Log</div>
+        <ul class="criteria"><li>Maulid and Abah Anom Sunnah guides sync cleanly from PostgreSQL and cache offline</li><li>Zero mock Maulid or Sunnah fixtures remain in apps/web/</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="integration">
+        <div class="card-top">
+          <span class="ref">admin-governance/integrate-admin-cms-live-api</span>
+          <span class="pill layer-integration">integration</span>
+        </div>
+        <h3>Connect /admin CMS UI to live cookie-auth Rust endpoints</h3>
+        <div class="meta">Phase 1 · Single-Admin Content Verification CMS</div>
+        <ul class="criteria"><li>Admin login/logout, PP Suryalaya CRUD, and revision audit work end-to-end against PostgreSQL</li><li>Zero mock admin handlers or credentials remain in apps/web/</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="testing">
+        <div class="card-top">
+          <span class="ref">quality-assurance/run-vitest-and-cargo-tests</span>
+          <span class="pill layer-testing">testing</span>
+        </div>
+        <h3>Run full Vitest &amp; cargo test automated verification</h3>
+        <div class="meta">Phase 1 · Automated Tests, Browser QA, k6 &amp; Security Audit</div>
+        <ul class="criteria"><li>Zero TypeScript/ESLint errors and 100% passing Vitest tests in apps/web/</li><li>Zero cargo clippy warnings and 100% passing cargo test suites in apps/api/</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="testing">
+        <div class="card-top">
+          <span class="ref">quality-assurance/browser-e2e-qa-with-permission</span>
+          <span class="pill layer-testing">testing</span>
+        </div>
+        <h3>Run agent-browser E2E &amp; responsive UI audit (with permission)</h3>
+        <div class="meta">Phase 1 · Automated Tests, Browser QA, k6 &amp; Security Audit</div>
+        <ul class="criteria"><li>All 6 worship modules and /admin flows pass visual, keyboard, and responsive checks</li><li>Offline mode serves cached Quran, Doa, Amaliah, and Prayer schedules cleanly</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="testing">
+        <div class="card-top">
+          <span class="ref">quality-assurance/k6-load-and-admin-security-audit</span>
+          <span class="pill layer-testing">testing</span>
+        </div>
+        <h3>Run k6 load test &amp; pre-release admin security audit</h3>
+        <div class="meta">Phase 1 · Automated Tests, Browser QA, k6 &amp; Security Audit</div>
+        <ul class="criteria"><li>k6 load benchmark meets p95 latency and zero 5xx error targets</li><li>Admin security audit verifies zero critical or high findings</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="deploy">
+        <div class="card-top">
+          <span class="ref">homeserver-apk-release/capacitor-android-and-alarm-bridge</span>
+          <span class="pill layer-deploy">deploy</span>
+        </div>
+        <h3>Configure Capacitor Android wrapper, native alarm bridge &amp; GH Actions APK</h3>
+        <div class="meta">Phase 1 · Homeserver Docker Deploy &amp; Capacitor Android APK</div>
+        <ul class="criteria"><li>Capacitor Android project syncs cleanly from apps/web/dist/</li><li>GitHub Actions workflow compiles a clean Android .apk artifact</li></ul>
+        
+      </article>
+      <article class="card status-todo" data-phase="1" data-layer="deploy">
+        <div class="card-top">
+          <span class="ref">homeserver-apk-release/homeserver-docker-compose-and-docs</span>
+          <span class="pill layer-deploy">deploy</span>
+        </div>
+        <h3>Prepare homeserver Docker Compose stack &amp; final release sync</h3>
+        <div class="meta">Phase 1 · Homeserver Docker Deploy &amp; Capacitor Android APK</div>
+        <ul class="criteria"><li>docker compose config validates cleanly and production images build without errors</li><li>All docs, Supermemory, and release notes match verified code before user-approved git push</li></ul>
+        
+      </article>
+        </section><section class="col col-doing">
+          <div class="col-head"><span>In Progress</span><span>0</span></div>
+          <div class="empty">Belum ada task.</div>
+        </section><section class="col col-done">
+          <div class="col-head"><span>Task Done</span><span>9</span></div>
+          
+      <article class="card status-done" data-phase="1" data-layer="prototype">
+        <div class="card-top">
+          <span class="ref">design-system/author-design-md</span>
+          <span class="pill layer-prototype">prototype</span>
+        </div>
+        <h3>Draft DESIGN.md visual system for apps/web</h3>
+        <div class="meta">Phase 1 · Design System &amp; Stitch Prototypes</div>
+        <ul class="criteria"><li>apps/web/DESIGN.md defines color, typography, spacing, Tajweed legend, and motion tokens</li><li>User approves DESIGN.md direction before generating Stitch screens</li></ul>
+        <div class="note">complete: apps/web/DESIGN.md approved by user</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="prototype">
+        <div class="card-top">
+          <span class="ref">design-system/stitch-worship-prototypes</span>
+          <span class="pill layer-prototype">prototype</span>
+        </div>
+        <h3>Generate Stitch prototypes for worship &amp; admin screens</h3>
+        <div class="meta">Phase 1 · Design System &amp; Stitch Prototypes</div>
+        <ul class="criteria"><li>Stitch design system synced from apps/web/DESIGN.md</li><li>Core mobile and desktop prototypes reviewed and approved by user</li></ul>
+        <div class="note">complete: Stitch Design System assets/canvas_node_node_13064030468916589790 active on project 5610926580528398291; user approved proceeding directly to Stage 2B</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="frontend">
+        <div class="card-top">
+          <span class="ref">web-foundation/scaffold-pwa-and-indexeddb</span>
+          <span class="pill layer-frontend">frontend</span>
+        </div>
+        <h3>Scaffold apps/web Vite React PWA, LPMQ font &amp; IndexedDB</h3>
+        <div class="meta">Phase 1 · Web PWA Foundation &amp; Offline Storage</div>
+        <ul class="criteria"><li>npm run typecheck, lint, and build pass cleanly inside apps/web/</li><li>PWA manifest, offline service worker shell, and tadzkira-web-db IndexedDB initialize cleanly</li></ul>
+        <div class="note">complete: apps/web PWA, LPMQ font, IndexedDB tadzkira-web-db, and shared UI shell verified via typecheck and build</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="frontend">
+        <div class="card-top">
+          <span class="ref">prayer-schedule/port-schedule-audio-hadith-ui</span>
+          <span class="pill layer-frontend">frontend</span>
+        </div>
+        <h3>Build Prayer Dashboard, Tarhiim/Adzan audio &amp; 10k Hadith UI</h3>
+        <div class="meta">Phase 1 · Prayer Schedule, Tarhiim/Adzan &amp; 10k Hadith</div>
+        <ul class="criteria"><li>Subuh 10m locked, Dzuhur/Ashar/Maghrib 5-10m, Isya OFF, and auto-Doa Setelah Adzan parity verified</li><li>Browser tab-sleep notice renders clearly when running outside native Android wrapper</li></ul>
+        <div class="note">complete: Prayer Dashboard, Settings, audio engine, and 13/13 unit tests passing</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="frontend">
+        <div class="card-top">
+          <span class="ref">quran-tajweed/build-quran-reader-mock</span>
+          <span class="pill layer-frontend">frontend</span>
+        </div>
+        <h3>Build Digital Al-Qur&#39;an Tajweed reader &amp; bookmarks UI (mock)</h3>
+        <div class="meta">Phase 1 · Digital Al-Qur&#39;an Tajweed</div>
+        <ul class="criteria"><li>Tajweed span renderer displays distinct accessible colors without breaking Arabic ligatures</li><li>Bookmarks and last-read position persist in tadzkira-web-db IndexedDB</li></ul>
+        <div class="note">complete: Al-Qur&#39;an Tajweed reader, search, and local IndexedDB bookmarks built</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="frontend">
+        <div class="card-top">
+          <span class="ref">daily-dua/build-dua-reader-mock</span>
+          <span class="pill layer-frontend">frontend</span>
+        </div>
+        <h3>Build Doa Harian categorized reader UI (mock)</h3>
+        <div class="meta">Phase 1 · Daily Supplications (Doa Harian)</div>
+        <ul class="criteria"><li>Category tabs and keyword search filter Doa items smoothly</li><li>Arabic text renders with LPMQ-Isep-Misbah and adjustable font size</li></ul>
+        <div class="note">complete: Categorized Doa Harian mushaf reader built with mock dataset</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="frontend">
+        <div class="card-top">
+          <span class="ref">tqn-amaliah/build-tqn-hub-and-tasbih-mock</span>
+          <span class="pill layer-frontend">frontend</span>
+        </div>
+        <h3>Build Amaliah TQN PP Suryalaya hub &amp; Tasbih UI (mock)</h3>
+        <div class="meta">Phase 1 · Amaliah TQN PP Suryalaya</div>
+        <ul class="criteria"><li>Every TQN screen displays the Pondok Pesantren Suryalaya official source citation</li><li>Interactive Tasbih counter saves repeat progress in IndexedDB across reloads</li></ul>
+        <div class="note">complete: Amaliah TQN PP Suryalaya hub and interactive Tasbih built</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="frontend">
+        <div class="card-top">
+          <span class="ref">maulid-sunnah/build-maulid-sunnah-log-ui-mock</span>
+          <span class="pill layer-frontend">frontend</span>
+        </div>
+        <h3>Build Maulid, Sholat Sunnah Abah Anom &amp; Worship Log UI (mock)</h3>
+        <div class="meta">Phase 1 · Maulid Nabi, Sholat Sunnah Abah Anom &amp; Worship Log</div>
+        <ul class="criteria"><li>Sholat Sunnah cards display Abah Anom / PP Suryalaya source metadata</li><li>Daily Worship Log records check-ins locally and exports/imports clean JSON backups</li></ul>
+        <div class="note">complete: Maulid Nabi, Sholat Sunnah Abah Anom, and local Ibadahku Worship Log + JSON backup built</div>
+      </article>
+      <article class="card status-done" data-phase="1" data-layer="frontend">
+        <div class="card-top">
+          <span class="ref">admin-governance/build-admin-cms-ui-mock</span>
+          <span class="pill layer-frontend">frontend</span>
+        </div>
+        <h3>Build /admin login &amp; PP Suryalaya content CMS UI (mock)</h3>
+        <div class="meta">Phase 1 · Single-Admin Content Verification CMS</div>
+        <ul class="criteria"><li>Admin editor prevents publishing TQN or Sholat Sunnah items without selecting a PP_SURYALAYA reference source</li><li>Live Arabic LPMQ preview renders accurately inside the editor form</li></ul>
+        <div class="note">complete: Single-admin CMS UI with PP_SURYALAYA enforcement and revision drawer built; typecheck, lint, test (13/13), build passed</div>
+      </article>
+        </section><section class="col col-failed">
+          <div class="col-head"><span>Task Failed</span><span>0</span></div>
+          <div class="empty">Belum ada task.</div>
+        </section>
+    </main>
+  </div>
+  <script>
+    const fPhase = document.getElementById('fPhase');
+    const fLayer = document.getElementById('fLayer');
+    function applyFilter() {
+      const p = fPhase.value, l = fLayer.value;
+      for (const el of document.querySelectorAll('.card')) {
+        const matchP = p === 'all' || el.dataset.phase === p;
+        const matchL = l === 'all' || el.dataset.layer === l;
+        el.classList.toggle('hidden', !(matchP && matchL));
+      }
+    }
+    fPhase.addEventListener('change', applyFilter);
+    fLayer.addEventListener('change', applyFilter);
+  </script>
+</body>
+</html>

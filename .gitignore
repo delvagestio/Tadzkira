@@ -39,3 +39,6 @@ desktop.ini
 *.jks
 .gradle/
 build/
+
+# Rust build artifacts (Phase 2 API)
+target/

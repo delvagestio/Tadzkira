@@ -1,30 +1,26 @@
 # Entity Relationship & Storage Schema — Tadzkira
 
 **Document Control**
-- **Version:** 1.2
+- **Version:** 2.0
 - **Owner:** Delva Gestio
-- **Scope:** Part A (Phase 1 Browser-Local Storage) & Part B (Phase 2 Conceptual Relational ERD)
-- **Last Updated:** 2026-12-08
+- **Scope:** Part A (Phase 1 Browser Extension Local Storage) & Part B (Phase 2 Fullstack PostgreSQL + Device IndexedDB)
+- **Last Updated:** 2026-12-09
 
 ---
 
-## Storage Architecture Decision (Why Phase 1 Uses No RDBMS)
+## Storage Architecture Decision
 
-Per project architecture governance, relational database schemas are designed before tables whenever an RDBMS is required. **Phase 1 explicitly does not use an RDBMS or backend database** because the Chrome & Edge extension is a local-first, single-user, zero-account local browser application. Persisting state through Chromium's native **`chrome.storage.local`** (lightweight JSON configuration/state) and **`IndexedDB`** (binary audio uploads) avoids server hosting overhead, eliminates user authentication risk, and guarantees instant offline availability. **Phase 2** (Part B) introduces a conceptual relational ERD for the fullstack mobile application, subject to review once Phase 1 passes manual QA.
+- **Phase 1 (`apps/browser-extension/`):** Uses zero backend RDBMS and partitions local state across `chrome.storage.local` and `IndexedDB` (`tadzkira-audio-db`).
+- **Phase 2 (`apps/api/` + `apps/web/`):** Splits persistence deliberately by trust and privacy boundary:
+  1. **PostgreSQL 17 + SQLx (`apps/api/`):** Stores verified reference content (Al-Qur'an Tajweed, Doa Harian, Amaliah TQN PP Suryalaya, Maulid, Sholat Sunnah Abah Anom), source attribution (`reference_sources`), revision audit logs (`content_revisions`), and single-admin session state (`admin_accounts`, `admin_sessions`).
+  2. **Device `IndexedDB` (`tadzkira-web-db` in `apps/web/`):** Stores all end-user personal data locally with zero login—prayer location preferences, Tarhiim/mute rules, custom audio uploads (`<= 15 MB`), Al-Qur'an bookmarks, Tasbih counters, daily worship logs, and offline API snapshots.
 
 ---
 
 ## Part A — Phase 1 Local Browser Storage Schema (`apps/browser-extension/`)
 
-Phase 1 partitions persistence across two standard Chromium storage APIs:
-1. **`chrome.storage.local`** — stores structured settings, daily schedule cache, active alarm metadata, and current audio playback state under 4 explicit keys defined in `src/shared/constants.ts`:
-   - `tadzkira_user_settings`
-   - `tadzkira_daily_schedule`
-   - `tadzkira_scheduled_alarms`
-   - `tadzkira_audio_playback`
-2. **`IndexedDB`** (`DB_NAME = "tadzkira-audio-db"`, `DB_VERSION = 1`, store `"custom_audio_files"`, `keyPath: "slot"`) — stores binary user-uploaded audio blobs up to `15 MB` per slot (`src/core/audioStorage.ts`).
-
-### 1. Phase 1 Local Storage Relationship Diagram
+1. **`chrome.storage.local`** — keys defined in `src/shared/constants.ts`: `tadzkira_user_settings`, `tadzkira_daily_schedule`, `tadzkira_scheduled_alarms`, `tadzkira_audio_playback`.
+2. **`IndexedDB`** (`DB_NAME = "tadzkira-audio-db"`, `DB_VERSION = 1`, store `"custom_audio_files"`, `keyPath: "slot"`).
 
 ```mermaid
 erDiagram
@@ -35,8 +31,8 @@ erDiagram
     CUSTOM_AUDIO_FILES ||--o| AUDIO_PLAYBACK_STATE : "streams blob when custom_idb"
 
     USER_SETTINGS {
-        string id PK "Always 'default' (key: tadzkira_user_settings)"
-        object location "latitude, longitude, displayLabel, nearestCityName, kemenagCityId, distanceKm, source, updatedAt, lastError"
+        string id PK "Always 'default'"
+        object location "coords, displayLabel, nearestCityName, kemenagCityId, distanceKm, source"
         object tarhiimRules "Subuh=10 locked; Dzuhur/Ashar/Maghrib=5..10; Isya=off locked"
         object muteMap "Per-prayer boolean mute status"
         number volume "Global playback gain 0.0..1.0"
@@ -45,95 +41,101 @@ erDiagram
     }
 
     DAILY_PRAYER_SCHEDULE {
-        string dateKey PK "YYYY-MM-DD (key: tadzkira_daily_schedule)"
-        string locationLabel "Sekitar <City> or coordinate string"
-        number latitude "Coordinates used for the schedule"
-        number longitude "Coordinates used for the schedule"
+        string dateKey PK "YYYY-MM-DD"
+        string locationLabel "Sekitar City or coordinate string"
+        number latitude "Schedule latitude"
+        number longitude "Schedule longitude"
         string hijriDate "Formatted Hijri date"
         string source "KEMENAG_ONLINE | OFFLINE_ADHAN"
-        string kemenagCityId "Kemenag RI city ID used by MyQuran (absent outside Indonesia)"
-        string syncError "Optional online sync failure message"
-        object times "subuh, dzuhur, ashar, maghrib, isya (HH:mm)"
+        string kemenagCityId "Kemenag RI city ID"
+        string syncError "Optional sync failure note"
+        object times "subuh, dzuhur, ashar, maghrib, isya"
         string fetchedAt "ISO timestamp"
     }
 
     SCHEDULED_ALARM_META {
-        string alarmName PK "Unique alarm ID (key: tadzkira_scheduled_alarms)"
+        string alarmName PK "Unique alarm ID"
         string prayer "subuh | dzuhur | ashar | maghrib | isya"
         string kind "tarhiim | adzan"
         string slot "tarhiim | adzan_regular | adzan_subuh | doa_adzan"
-        number triggerAtMs "Epoch milliseconds for chrome.alarms"
+        number triggerAtMs "Epoch ms"
         string dateKey FK "YYYY-MM-DD"
     }
 
     AUDIO_PLAYBACK_STATE {
-        string id PK "Always 'current' (key: tadzkira_audio_playback)"
-        boolean isPlaying "Active playback state"
-        string prayer "subuh | dzuhur | ashar | maghrib | isya | test | null"
-        string trackSlot "tarhiim | adzan_regular | adzan_subuh | doa_adzan | null"
-        string sourceType "bundled | stream_https | custom_idb | null"
-        string errorMessage "Optional sanitized error message"
+        string id PK "Always 'current'"
+        boolean isPlaying "Active playback flag"
+        string prayer "Prayer name or test or null"
+        string trackSlot "Audio slot or null"
+        string sourceType "Source type or null"
+        string errorMessage "Optional sanitized error"
         string startedAt "ISO timestamp or null"
     }
 
     CUSTOM_AUDIO_FILES {
-        string slot PK "tarhiim | adzan_regular | adzan_subuh | doa_adzan"
+        string slot PK "Audio slot key"
         string fileName "Original uploaded filename"
-        string mimeType "audio/mpeg | audio/mp3 | audio/ogg | audio/wav | audio/x-wav | audio/wave | audio/webm"
-        number sizeBytes "File size in bytes (max 15728640)"
-        blob audioBlob "Binary Blob persisted in IndexedDB tadzkira-audio-db"
+        string mimeType "Allowed audio MIME type"
+        number sizeBytes "Max 15728640 bytes"
+        blob audioBlob "Binary Blob in IndexedDB"
         string uploadedAt "ISO timestamp"
     }
 ```
 
-### 2. Phase 1 Validation Rules & Business Invariants
-
-| Entity / Key | Enforced Business Rule (`src/core/` & `src/shared/`) |
-| :--- | :--- |
-| `USER_SETTINGS.tarhiimRules` | `subuh`: permanently `enabled: true, minutesBefore: 10, locked: true`. `dzuhur`, `ashar`, `maghrib`: toggleable `enabled`, clamped `5..10` min (default `7`). `isya`: permanently `enabled: false, minutesBefore: 0, locked: true`. |
-| `USER_SETTINGS.location` | Stores valid finite `latitude`/`longitude` from `navigator.geolocation` (fallback to last saved coordinates or Jakarta `-6.2088, 106.8456`), offline Haversine `nearestCityName`/`distanceKm`/`kemenagCityId` from 514 Indonesian regencies/cities (`displayLabel` = `Sekitar <City>` and `kemenagCityId` set if `<= 150 km`, else coordinate string and no `kemenagCityId`), `source` (`geolocation` \| `cached` \| `default`), `updatedAt`, and optional `lastError`. Re-syncs the schedule online on every location trigger and re-registers alarms when the schedule changes. Normalization ignores legacy `cityId` and `offsetMinutes` fields during v1.2 migration. |
-| `USER_SETTINGS.audioPrefs` | Each of the 4 slots (`tarhiim`, `adzan_regular`, `adzan_subuh`, `doa_adzan`) selects `bundled`, `stream_https` (validated `https:` URL with automatic fallback to `bundled`), or `custom_idb`. |
-| `DAILY_PRAYER_SCHEDULE.source` | `"KEMENAG_ONLINE"` when synced from MyQuran (Bimas Islam Kemenag RI data) (`api.myquran.com/v2/sholat/jadwal/{kemenagCityId}/{date}`), or `"OFFLINE_ADHAN"` (`adhan` Kemenag RI calculation with `+2` min *ihtiyati*) only when the online sync fails without a valid same-day online cache or the device is outside Indonesia (`syncError` records the failure). |
-| `CUSTOM_AUDIO_FILES` | Accepts non-empty `.mp3`, `.ogg`, `.wav`, or `.webm` files (`MAX_CUSTOM_AUDIO_BYTES = 15 MB`) stored in `IndexedDB` (`tadzkira-audio-db` / `custom_audio_files`). |
-
 ---
 
-## Part B — Phase 2 Conceptual Relational ERD (Android `.apk`)
+## Part B — Phase 2 Fullstack Relational & Local Schema (`apps/api/` + `apps/web/`)
 
-> **Governance Notice:** This relational schema is a **pre-implementation conceptual blueprint** for Phase 2 mobile development (`apps/mobile/`). No user tables, authentication flows, or migrations may be implemented without explicit user confirmation after Phase 1 manual QA is complete.
+### 1. Server PostgreSQL 17 + SQLx Schema (`apps/api/`)
 
-### 1. Conceptual Phase 2 ERD
+> **Security & Governance Notice:** There are **no public user tables** (`users` / `user_preferences` removed). Only `admin_accounts` (single env-bootstrapped owner) and `admin_sessions` exist for `/admin` content verification.
 
 ```mermaid
 erDiagram
-    USERS ||--|| USER_PREFERENCES : "owns"
-    USERS ||--o{ DAILY_WORSHIP_LOGS : "records"
-    QURAN_SURAHS ||--|{ QURAN_AYAHS : "contains"
-    REFERENCE_SOURCES ||--o{ TQN_AMALIAH_CONTENTS : "verifies"
+    ADMIN_ACCOUNTS ||--o{ ADMIN_SESSIONS : "holds sessions"
+    ADMIN_ACCOUNTS ||--o{ CONTENT_REVISIONS : "authors changes"
+    REFERENCE_SOURCES ||--o{ DAILY_DUAS : "verifies"
+    REFERENCE_SOURCES ||--o{ TQN_AMALIAH_CONTENTS : "must enforce PP_SURYALAYA"
     REFERENCE_SOURCES ||--o{ MAULID_GUIDES : "verifies"
-    REFERENCE_SOURCES ||--o{ SUNNAH_PRAYER_GUIDES : "verifies"
+    REFERENCE_SOURCES ||--o{ SUNNAH_PRAYER_GUIDES : "must enforce PP_SURYALAYA"
     TQN_AMALIAH_CATEGORIES ||--|{ TQN_AMALIAH_CONTENTS : "groups"
+    QURAN_SURAHS ||--|{ QURAN_AYAHS : "contains"
 
-    USERS {
+    ADMIN_ACCOUNTS {
         uuid id PK
-        string name
-        string email UK
-        string created_at
+        string email UK "Seeded from ADMIN_EMAIL env"
+        text password_hash "Argon2id hash from ADMIN_PASSWORD_HASH env"
+        string display_name
+        timestamptz created_at
+        timestamptz updated_at
     }
 
-    USER_PREFERENCES {
+    ADMIN_SESSIONS {
         uuid id PK
-        uuid user_id FK
-        string city_id
-        json tarhiim_rules
-        json audio_prefs
-        string updated_at
+        uuid admin_id FK
+        string token_hash UK "SHA-256 hash of HttpOnly session cookie"
+        string ip_address
+        text user_agent
+        timestamptz expires_at
+        timestamptz created_at
+    }
+
+    REFERENCE_SOURCES {
+        uuid id PK
+        string authority_code "PP_SURYALAYA | KEMENAG_RI | OFFICIAL_VERIFIED"
+        string title "Official book, maklumat, or dataset title"
+        string author_or_mursyid "e.g. Syekh Ahmad Shohibul Wafa Tajul Arifin"
+        text citation_details
+        text verification_note
+        boolean is_verified
+        timestamptz created_at
     }
 
     QURAN_SURAHS {
         int id PK "1..114"
         string name_arabic
         string name_latin
+        string name_translation_id
         string revelation_place
         int total_ayahs
     }
@@ -143,66 +145,100 @@ erDiagram
         int surah_id FK
         int ayah_number
         text text_arabic
-        json tajweed_spans "Tajweed rule markers per span"
+        text text_arabic_plain "Diacritic-stripped search text"
+        jsonb tajweed_spans "Array of Tajweed rule offsets and classes"
+        text transliteration_id
         text translation_id
         string audio_url
     }
 
-    REFERENCE_SOURCES {
+    DAILY_DUAS {
         uuid id PK
-        string authority_code "PP_SURYALAYA | OFFICIAL_VERIFIED"
-        string title "Official book / maklumat / verified source title"
-        string author_or_mursyid "e.g. Syekh Ahmad Shohibul Wafa Tajul Arifin (Abah Anom)"
-        text verification_note
+        uuid reference_source_id FK
+        string category
+        int sort_order
+        string title
+        text text_arabic
+        text transliteration_id
+        text translation_id
+        text benefit_note
+        string status "draft | published"
+        timestamptz updated_at
     }
 
     TQN_AMALIAH_CATEGORIES {
         string id PK "DAILY | WEEKLY | MONTHLY"
         string name "Dzikir Harian | Dzikir Khataman | Manaqib"
         string schedule_cycle "daily | weekly | monthly"
+        int sort_order
     }
 
     TQN_AMALIAH_CONTENTS {
         uuid id PK
         string category_id FK
-        uuid reference_source_id FK "Must reference PP_SURYALAYA"
+        uuid reference_source_id FK "Trigger/check enforces PP_SURYALAYA"
         int step_order
         string title
         text text_arabic
-        text transliteration
+        text transliteration_id
         text translation_id
         int default_repeat_count
+        string status "draft | published"
+        timestamptz updated_at
     }
 
     MAULID_GUIDES {
         uuid id PK
         uuid reference_source_id FK
+        string book_name
         int section_order
         string title
         text text_arabic
+        text transliteration_id
         text translation_id
+        string status "draft | published"
+        timestamptz updated_at
     }
 
     SUNNAH_PRAYER_GUIDES {
         uuid id PK
-        uuid reference_source_id FK "Abah Anom mandate - PP Suryalaya"
+        uuid reference_source_id FK "Trigger/check enforces PP_SURYALAYA"
+        int sort_order
         string prayer_name
         int rakaat_count
         string recommended_time
-        text niat_and_procedure
+        text niat_arabic
+        text niat_latin
+        text niat_translation_id
+        text procedure_steps
+        string status "draft | published"
+        timestamptz updated_at
     }
 
-    DAILY_WORSHIP_LOGS {
+    CONTENT_REVISIONS {
         uuid id PK
-        uuid user_id FK
-        date log_date
-        string item_type "SHOLAT | QURAN | DZIKIR_HARIAN | KHATAMAN | MANAQIB | SHOLAT_SUNNAH"
-        string item_ref_id
-        boolean completed
-        string completed_at
+        uuid admin_id FK
+        string entity_type "reference_source | tqn | maulid | sunnah | dua"
+        uuid entity_id
+        string action "create | update | publish | archive"
+        jsonb snapshot_before
+        jsonb snapshot_after
+        timestamptz created_at
     }
 ```
 
-### 2. Phase 2 Data Integrity Principles
-- **Mandatory Single-Source Authority Constraint:** Every row in `TQN_AMALIAH_CONTENTS` (*Dzikir Harian*, *Dzikir Khataman*, *Manaqib Tuan Syekh Abdul Qadir Jailani*) and `SUNNAH_PRAYER_GUIDES` (*Abah Anom* guidance) **MUST** hold a foreign key to `REFERENCE_SOURCES` where `authority_code = 'PP_SURYALAYA'`.
-- **Cross-Platform Settings Compatibility:** `USER_PREFERENCES.tarhiim_rules` and `USER_PREFERENCES.audio_prefs` preserve schema parity with Phase 1 `USER_SETTINGS` so prayer reminder behavior stays identical across desktop and mobile.
+### 2. Device-Local IndexedDB Schema (`tadzkira-web-db` in `apps/web/`)
+
+| Store Name | Key Path | Stored Payload | Privacy / Sync Rule |
+| :--- | :--- | :--- | :--- |
+| `user_preferences` | `"default"` | Geolocation preference, Tarhiim rules (`Subuh` 10m locked, `Isya` off), mute map, volume, audio slot settings, font scale | Never sent to Tadzkira backend; exported/imported locally as JSON |
+| `daily_prayer_schedule_cache` | `dateKey` (`YYYY-MM-DD`) | `KEMENAG_ONLINE` or `OFFLINE_ADHAN` schedule + Hijri date + `kemenagCityId` | Same-day online schedule never downgraded to offline |
+| `custom_audio_files` | `slot` | User `.mp3`/`.ogg`/`.wav`/`.webm` blobs (`<= 15 MB` per slot) | 100% device-local binary blobs |
+| `quran_bookmarks` | `id` | `surahId`, `ayahNumber`, `note`, `updatedAt` + last-read pointer | 100% device-local |
+| `daily_worship_logs` | `dateKey` (`YYYY-MM-DD`) | Daily check-ins (`SHOLAT`, `QURAN`, `DZIKIR_HARIAN`, `KHATAMAN`, `MANAQIB`, `SHOLAT_SUNNAH`) + Tasbih counts | 100% device-local |
+| `offline_content_snapshots` | `cacheKey` | Cached Surahs, Doa Harian, TQN Amaliah, Maulid, and Sholat Sunnah responses from `/api/v1/...` | Stale-while-revalidate via TanStack Query |
+
+### 3. Phase 2 Data Integrity Invariants
+- **Mandatory PP Suryalaya Source Enforcement:** PostgreSQL check constraint / trigger + Axum domain validation ensure every `TQN_AMALIAH_CONTENTS` and `SUNNAH_PRAYER_GUIDES` record references a `REFERENCE_SOURCES` row whose `authority_code = 'PP_SURYALAYA'`.
+- **Immutable Admin Audit Trail:** Every admin mutation in `/api/v1/admin/...` runs inside a SQLx transaction that writes a `CONTENT_REVISIONS` record alongside the entity update.
+- **Cross-Platform Settings Parity:** `user_preferences.tarhiimRules` and `audioPrefs` preserve 100% schema parity with Phase 1 `apps/browser-extension/`.

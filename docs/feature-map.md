@@ -1,14 +1,14 @@
-# Feature Traceability Map — Tadzkira (Phase 1)
+# Feature Traceability Map — Tadzkira (Phase 1 & Phase 2)
 
 **Document Control**
-- **Version:** 1.2
+- **Version:** 2.0
 - **Owner:** Delva Gestio
-- **Scope:** 3-Element Architectural Map (Feature Modules, Data Entities, Integrations)
-- **Last Updated:** 2026-12-08
+- **Scope:** 3-Element Architectural Map (Feature Modules, Data Entities, Integrations) across Phase 1 & Phase 2
+- **Last Updated:** 2026-12-09
 
 ---
 
-## 1. Visual Architecture Graph (Modules, Entities, Integrations)
+## Part A — Phase 1 Traceability (`apps/browser-extension/`)
 
 ```mermaid
 graph TD
@@ -39,30 +39,25 @@ graph TD
 
     U -->|"opens"| M_POP
     U -->|"configures"| M_OPT
-
     M_OPT -->|"persists config"| E_SET
     M_OPT -->|"uploads personal audio"| E_FILE
     M_OPT -->|"triggers test play"| M_AUD
     M_OPT -->|"triggers manual location refresh"| M_SCH
-
     M_POP -->|"reads schedule"| E_DAY
     M_POP -->|"reads prefs and toggles mute"| E_SET
     M_POP -->|"reads device coords on open / retry"| I_GEO
     M_POP -->|"reads playback status"| E_PLAY
     M_POP -->|"sends stop or test audio"| M_AUD
-
     M_SCH -->|"reads and saves location"| E_SET
     M_SCH -->|"matches label and Kemenag city ID"| I_CITIES
     M_SCH -->|"syncs 5 prayer times online"| I_KEMENAG
     M_SCH -->|"falls back when sync fails"| I_OFFCALC
     M_SCH -->|"caches daily schedule"| E_DAY
-
     M_ALM -->|"reads times"| E_DAY
     M_ALM -->|"reads Tarhiim and mute rules"| E_SET
     M_ALM -->|"requests 60m coords"| M_AUD
     M_ALM -->|"records active alarms"| E_META
     M_ALM -->|"dispatches playback"| M_AUD
-
     M_AUD -->|"reads device coords"| I_GEO
     M_AUD -->|"reads source prefs and volume"| E_SET
     M_AUD -->|"reads custom blob"| E_FILE
@@ -71,42 +66,82 @@ graph TD
     M_AUD -->|"updates status"| E_PLAY
 ```
 
-### Node Legend
-- **Green (`Module`):** UI surfaces and background logic modules inside `apps/browser-extension/src/`.
-- **Blue (`Entity`):** Client-side persisted records in `chrome.storage.local` and `IndexedDB`.
-- **Orange (`Integration`):** External HTTP endpoint or local fallback engines/assets.
-
 ---
 
-## 2. Three-Element Traceability Matrix
+## Part B — Phase 2 Traceability (`apps/web/` + `apps/api/` + Android `.apk`)
 
-### A. Feature Modules (`src/`)
+### 1. Visual Architecture Graph
 
-| Module | Primary Responsibility | PRD Feature | Implementation |
+```mermaid
+graph TD
+    classDef modul fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px
+    classDef entitas fill:#E3F2FD,stroke:#1565C0,color:#0D47A1,stroke-width:2px
+    classDef integrasi fill:#FFF3E0,stroke:#EF6C00,color:#E65100,stroke-width:2px
+
+    U["Anonymous Worshiper (Web PWA / Android APK)"]
+    ADM["Content Governance Admin (/admin)"]
+
+    M_PRAY["Module: Prayer Schedule, Tarhiim/Adzan & 10k Hadith"]:::modul
+    M_QUR["Module: Digital Al-Qur'an Tajweed Reader"]:::modul
+    M_DOA["Module: Daily Supplications (Doa Harian)"]:::modul
+    M_TQN["Module: Amaliah TQN PP Suryalaya & Tasbih"]:::modul
+    M_MAU["Module: Maulid Nabi & Sholat Sunnah (Abah Anom)"]:::modul
+    M_LOG["Module: Local Worship Log & Settings"]:::modul
+    M_CMS["Module: Admin Content Verification CMS (Axum)"]:::modul
+
+    E_LOCAL["Entity: Device IndexedDB (Prefs, Schedules, Audio, Bookmarks, Logs, Cache)"]:::entitas
+    E_QUR["Entity: PostgreSQL quran_surahs & quran_ayahs"]:::entitas
+    E_DUA["Entity: PostgreSQL daily_duas"]:::entitas
+    E_SUR["Entity: PostgreSQL reference_sources & tqn_amaliah_contents"]:::entitas
+    E_MSN["Entity: PostgreSQL maulid_guides & sunnah_prayer_guides"]:::entitas
+    E_ADM["Entity: PostgreSQL admin_accounts, admin_sessions & content_revisions"]:::entitas
+
+    I_GEO["Integration: Browser / Capacitor Geolocation + 514 ID Cities"]:::integrasi
+    I_MQ["Integration: MyQuran Schedule API + Offline adhan Fallback"]:::integrasi
+    I_AND["Integration: Capacitor Android Exact Alarm & Audio Bridge"]:::integrasi
+    I_LPMQ["Integration: Bundled Kemenag LPMQ Font & 10k Hadith Shards"]:::integrasi
+    I_SEED["Integration: Verified Quran & Doa Seed Dataset"]:::integrasi
+
+    U --> M_PRAY
+    U --> M_QUR
+    U --> M_DOA
+    U --> M_TQN
+    U --> M_MAU
+    U --> M_LOG
+    ADM --> M_CMS
+
+    M_PRAY --> I_GEO
+    M_PRAY --> I_MQ
+    M_PRAY --> I_AND
+    M_PRAY --> I_LPMQ
+    M_PRAY --> E_LOCAL
+
+    M_QUR --> E_QUR
+    M_QUR --> E_LOCAL
+    M_QUR --> I_LPMQ
+    M_DOA --> E_DUA
+    M_DOA --> E_LOCAL
+    M_TQN --> E_SUR
+    M_TQN --> E_LOCAL
+    M_MAU --> E_MSN
+    M_MAU --> E_LOCAL
+    M_LOG --> E_LOCAL
+
+    M_CMS --> E_ADM
+    M_CMS --> E_SUR
+    M_CMS --> E_MSN
+    M_CMS --> E_DUA
+    I_SEED --> E_QUR
+    I_SEED --> E_DUA
+```
+
+### 2. Phase 2 Module-to-Storage Traceability Matrix
+
+| Module | Primary Responsibility | Server Storage (PostgreSQL) | Device Storage (IndexedDB) |
 | :--- | :--- | :--- | :--- |
-| `Popup UI` | Displays automatic device location label (plus fallback warning and **Coba lagi**), 5 streamlined prayer rows, live countdown rail, rotating 5-minute Shahih Hadith banner showing a concise summary with a single **Tampilkan semua** button (modal with Arabic, Latin, and **Terjemahan**), 1-tap mute, audio controls, and LPMQ mushaf *Doa Setelah Adzan*. | Feature 1 & 4 | `src/popup/App.tsx` |
-| `Options UI` | Displays automatic location status card (nearest city label, active coordinates, last updated timestamp, **Perbarui lokasi**), Tarhiim rules, and 2x2 audio slot sources with inline validation. | Feature 1 & 3 | `src/options/App.tsx` |
-| `Online Schedule & Geolocation Engine` | Syncs 5 daily prayers online from MyQuran (Bimas Islam Kemenag RI data) by `kemenagCityId`, falls back to offline `adhan` Kemenag RI only on sync failure or outside Indonesia, matches offline Haversine labels across 514 Indonesian regencies/cities, and re-syncs on every location trigger. | Feature 1 | `src/core/prayerSchedule.ts`, `src/core/location.ts` |
-| `Service Worker Scheduler` | Enforces Tarhiim rules (`tarhiimRules.ts`), registers `chrome.alarms` + midnight refresh + `60`-minute location refresh, and coordinates background playback/geolocation without mutable globals. | Feature 1 & 2 | `src/background/index.ts` |
-| `Offscreen Audio & Geolocation Worker` | Hosts single `chrome.offscreen` document (`AUDIO_PLAYBACK` + `GEOLOCATION`) to play `tarhiim`, `adzan_regular`, `adzan_subuh`, auto-chained `doa_adzan`, and read background coordinates without interrupting audio. | Feature 1, 2 & 3 | `src/offscreen/offscreen.ts` |
-
-### B. Local Browser Data Entities
-
-| Entity | Storage Mechanism | Stored Payload | Key Identifiers |
-| :--- | :--- | :--- | :--- |
-| `UserSettings` | `chrome.storage.local` | Automatic `location` (coords, display label, source, timestamp, error), Tarhiim rules, `muteMap`, volume, 4-slot `audioPrefs` | `tadzkira_user_settings` |
-| `DailyPrayerSchedule` | `chrome.storage.local` | Daily 5-prayer map (`HH:mm`), coordinates used, display label, Hijri date, `kemenagCityId`, and `"KEMENAG_ONLINE"` or `"OFFLINE_ADHAN"` source | `tadzkira_daily_schedule` |
-| `ScheduledAlarmMeta` | `chrome.storage.local` | Active Tarhiim & Adzan alarm metadata for startup recovery | `tadzkira_scheduled_alarms` |
-| `AudioPlaybackState` | `chrome.storage.local` | Live playback state (`isPlaying`, active slot, source type, timestamp) | `tadzkira_audio_playback` |
-| `CustomAudioFiles` | `IndexedDB` (`tadzkira-audio-db`) | Binary `.mp3`, `.ogg`, `.wav`, or `.webm` files (`<= 15 MB`) uploaded per slot | `custom_audio_files` (`slot`) |
-
-### C. External & Local Integrations
-
-| Integration / Asset | Purpose | Secrets / Auth Required | Security Guardrail |
-| :--- | :--- | :--- | :--- |
-| `Browser Geolocation API` | Reads device latitude/longitude inside popup and single Offscreen Document (60m alarm) | Browser `"geolocation"` permission | 100% local coordinate use; fallback to last saved coordinates or Jakarta on failure |
-| `Offline 514 ID City Labels` | Resolves nearest Indonesian regency/city display label and Kemenag RI city ID via Haversine distance (`<= 150 km`) | None (static extension dataset) | Packaged locally (`src/shared/indonesiaCities.ts`); zero external reverse-geocoding calls |
-| `MyQuran Schedule API (v2)` | Daily 5-prayer times for the resolved `kemenagCityId` (`https://api.myquran.com/v2/sholat/jadwal/{id}/{date}`) | None (public endpoint) | Single `host_permissions` entry; only city ID and date are sent, never coordinates; 6 s timeout then offline fallback |
-| `adhan` (Kemenag RI) | Offline fallback: computes 5 daily prayer times from device coordinates (`+2`m *ihtiyati*) when online sync fails or the device is outside Indonesia | None (100% local math) | Deterministic unit test coverage |
-| `HTTPS Audio Stream` *(optional)* | Plays remote audio URLs configured per slot by user | None | Strict `https:` check; automatic fallback to bundled offline audio on failure |
-| `Bundled Audio & Reference Assets` | Provides 4 offline audio tracks (`*.wav`), Kemenag RI `LPMQ-Isep-Misbah.woff2` font, and full-matan `hadith-shahih.json` + 10 Arabic/Indonesian shards (10,000 narrations) | None (static extension files) | Packaged locally under `public/` with zero runtime network dependency |
+| **Prayer Schedule, Adzan & Hadith** | 5-time schedule (`KEMENAG_ONLINE` / `OFFLINE_ADHAN`), Tarhiim rules, 4-slot audio, 10k Shahih Hadith, Capacitor alarm bridge | None (pure client/public MyQuran) | `user_preferences`, `daily_prayer_schedule_cache`, `custom_audio_files` |
+| **Digital Al-Qur'an Tajweed** | 114 Surahs, color-coded `tajweed_spans`, full-text search, local bookmarks | `quran_surahs`, `quran_ayahs` | `quran_bookmarks`, `offline_content_snapshots` |
+| **Doa Harian** | Categorized daily supplications with LPMQ Arabic, Latin, and Indonesian translation | `daily_duas`, `reference_sources` | `offline_content_snapshots` |
+| **Amaliah TQN PP Suryalaya** | *Dzikir Harian*, *Khataman*, *Manaqib* (`PP_SURYALAYA` strictly enforced) + Tasbih counter | `tqn_amaliah_categories`, `tqn_amaliah_contents`, `reference_sources` | `daily_worship_logs`, `offline_content_snapshots` |
+| **Maulid & Sholat Sunnah (*Abah Anom*)** | Structured Maulid readings + Abah Anom Sunnah prayers (`PP_SURYALAYA` strictly enforced) | `maulid_guides`, `sunnah_prayer_guides`, `reference_sources` | `daily_worship_logs`, `offline_content_snapshots` |
+| **Admin Governance CMS (`/admin`)** | Argon2id + `HttpOnly` cookie session, PP Suryalaya reference verification, revision audit trail | `admin_accounts`, `admin_sessions`, `content_revisions` | None |

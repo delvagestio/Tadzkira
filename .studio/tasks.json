@@ -1,0 +1,699 @@
+{
+  "version": 2,
+  "project": "Tadzkira",
+  "executionMode": "checkpoint",
+  "createdAt": "2026-12-09T16:01:46.413Z",
+  "updatedAt": "2026-12-09T16:45:33.321Z",
+  "lastCompleted": {
+    "ref": "admin-governance/build-admin-cms-ui-mock",
+    "phase": 1,
+    "layer": "frontend",
+    "feature": "admin-governance",
+    "at": "2026-12-09T16:45:33.320Z"
+  },
+  "features": [
+    {
+      "id": "design-system",
+      "name": "Design System & Stitch Prototypes",
+      "phase": 1,
+      "description": "Stage 2A visual tokens (DESIGN.md) and Stitch MCP interactive prototypes for all core worship and admin screens."
+    },
+    {
+      "id": "web-foundation",
+      "name": "Web PWA Foundation & Offline Storage",
+      "phase": 1,
+      "description": "Vite, React 19, TypeScript, Tailwind CSS v4, vite-plugin-pwa, LPMQ Isep Misbah typography, and device IndexedDB (tadzkira-web-db)."
+    },
+    {
+      "id": "prayer-schedule",
+      "name": "Prayer Schedule, Tarhiim/Adzan & 10k Hadith",
+      "phase": 1,
+      "description": "Phase 1 parity prayer schedule engine (MyQuran online + adhan offline), Tarhiim/Adzan/Doa audio rules, and 10,000 Shahih Hadith modal."
+    },
+    {
+      "id": "quran-tajweed",
+      "name": "Digital Al-Qur'an Tajweed",
+      "phase": 1,
+      "description": "114 Surahs and 6,236 Ayahs with Tajweed visual markers, Indonesian translation, PostgreSQL full-text search, and local bookmarks."
+    },
+    {
+      "id": "daily-dua",
+      "name": "Daily Supplications (Doa Harian)",
+      "phase": 1,
+      "description": "Categorized verified Doa Harian reader with LPMQ Arabic, Latin transliteration, Indonesian translation, and offline IndexedDB caching."
+    },
+    {
+      "id": "tqn-amaliah",
+      "name": "Amaliah TQN PP Suryalaya",
+      "phase": 1,
+      "description": "Dzikir Harian, Dzikir Khataman, and Manaqib Tuan Syekh Abdul Qadir Jailani sourced strictly from PP Suryalaya with local Tasbih counter."
+    },
+    {
+      "id": "maulid-sunnah",
+      "name": "Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log",
+      "phase": 1,
+      "description": "Maulid Nabi S.A.W. sections, Sholat Sunnah guided by Abah Anom (PP Suryalaya), and local Daily Worship Log with JSON backup."
+    },
+    {
+      "id": "admin-governance",
+      "name": "Single-Admin Content Verification CMS",
+      "phase": 1,
+      "description": "Env-provisioned single admin auth (Argon2id + HttpOnly cookie) and CMS for PP Suryalaya and Maulid content with audit revisions."
+    },
+    {
+      "id": "api-foundation",
+      "name": "Rust Axum Backend, PostgreSQL & OpenAPI",
+      "phase": 1,
+      "description": "Rust toolchain installation, PostgreSQL Docker dev runtime, Axum + SQLx migrations, utoipa OpenAPI 3.1, and Quran/Doa seeders."
+    },
+    {
+      "id": "quality-assurance",
+      "name": "Automated Tests, Browser QA, k6 & Security Audit",
+      "phase": 1,
+      "description": "Vitest, cargo test, agent-browser E2E QA, k6 load testing, and pre-release admin security audit."
+    },
+    {
+      "id": "homeserver-apk-release",
+      "name": "Homeserver Docker Deploy & Capacitor Android APK",
+      "phase": 1,
+      "description": "Homeserver Docker Compose stack behind custom HTTPS domain plus Capacitor Android wrapper with native alarm bridge via GitHub Actions."
+    }
+  ],
+  "tasks": [
+    {
+      "ref": "design-system/author-design-md",
+      "title": "Draft DESIGN.md visual system for apps/web",
+      "feature": "design-system",
+      "phase": 1,
+      "layer": "prototype",
+      "position": 1,
+      "status": "done",
+      "description": "Create apps/web/DESIGN.md defining warm parchment/emerald design tokens, LPMQ Isep Misbah Arabic typography rules, Tajweed color palette, mobile-first navigation shell, and prefers-reduced-motion policies.",
+      "dependsOn": [],
+      "acceptanceCriteria": [
+        "apps/web/DESIGN.md defines color, typography, spacing, Tajweed legend, and motion tokens",
+        "User approves DESIGN.md direction before generating Stitch screens"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:17:38.527Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:24:08.666Z",
+          "action": "complete",
+          "note": "apps/web/DESIGN.md approved by user"
+        }
+      ],
+      "startedAt": "2026-12-09T16:17:38.526Z",
+      "completedAt": "2026-12-09T16:24:08.666Z"
+    },
+    {
+      "ref": "design-system/stitch-worship-prototypes",
+      "title": "Generate Stitch prototypes for worship & admin screens",
+      "feature": "design-system",
+      "phase": 1,
+      "layer": "prototype",
+      "position": 2,
+      "status": "done",
+      "description": "Upload DESIGN.md to Stitch MCP and generate visual prototypes for Prayer Dashboard, Al-Qur'an Tajweed Reader, Doa Harian, Amaliah TQN PP Suryalaya, Maulid & Sholat Sunnah, Worship Log/Settings, and Admin CMS.",
+      "dependsOn": [
+        "design-system/author-design-md"
+      ],
+      "acceptanceCriteria": [
+        "Stitch design system synced from apps/web/DESIGN.md",
+        "Core mobile and desktop prototypes reviewed and approved by user"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:24:08.721Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:40:05.118Z",
+          "action": "complete",
+          "note": "Stitch Design System assets/canvas_node_node_13064030468916589790 active on project 5610926580528398291; user approved proceeding directly to Stage 2B"
+        }
+      ],
+      "startedAt": "2026-12-09T16:24:08.721Z",
+      "completedAt": "2026-12-09T16:40:05.117Z"
+    },
+    {
+      "ref": "web-foundation/scaffold-pwa-and-indexeddb",
+      "title": "Scaffold apps/web Vite React PWA, LPMQ font & IndexedDB",
+      "feature": "web-foundation",
+      "phase": 1,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Initialize apps/web/ with Vite, React 19, TypeScript, Tailwind CSS v4, vite-plugin-pwa, bundled LPMQ-Isep-Misbah.woff2 font, responsive app shell, and tadzkira-web-db IndexedDB stores without altering apps/browser-extension/.",
+      "dependsOn": [
+        "design-system/stitch-worship-prototypes"
+      ],
+      "acceptanceCriteria": [
+        "npm run typecheck, lint, and build pass cleanly inside apps/web/",
+        "PWA manifest, offline service worker shell, and tadzkira-web-db IndexedDB initialize cleanly"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:40:05.175Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:42:18.328Z",
+          "action": "complete",
+          "note": "apps/web PWA, LPMQ font, IndexedDB tadzkira-web-db, and shared UI shell verified via typecheck and build"
+        }
+      ],
+      "startedAt": "2026-12-09T16:40:05.175Z",
+      "completedAt": "2026-12-09T16:42:18.328Z"
+    },
+    {
+      "ref": "prayer-schedule/port-schedule-audio-hadith-ui",
+      "title": "Build Prayer Dashboard, Tarhiim/Adzan audio & 10k Hadith UI",
+      "feature": "prayer-schedule",
+      "phase": 1,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Port verified Phase 1 MyQuran/adhan schedule math, 514 Indonesian city dataset, deterministic Tarhiim rules, 4-slot audio engine (bundled, IndexedDB upload, HTTPS fallback), LPMQ Doa Setelah Adzan, and 10k Shahih Hadith summary-first modal into apps/web/.",
+      "dependsOn": [
+        "web-foundation/scaffold-pwa-and-indexeddb"
+      ],
+      "acceptanceCriteria": [
+        "Subuh 10m locked, Dzuhur/Ashar/Maghrib 5-10m, Isya OFF, and auto-Doa Setelah Adzan parity verified",
+        "Browser tab-sleep notice renders clearly when running outside native Android wrapper"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:42:18.384Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:43:35.630Z",
+          "action": "complete",
+          "note": "Prayer Dashboard, Settings, audio engine, and 13/13 unit tests passing"
+        }
+      ],
+      "startedAt": "2026-12-09T16:42:18.383Z",
+      "completedAt": "2026-12-09T16:43:35.629Z"
+    },
+    {
+      "ref": "quran-tajweed/build-quran-reader-mock",
+      "title": "Build Digital Al-Qur'an Tajweed reader & bookmarks UI (mock)",
+      "feature": "quran-tajweed",
+      "phase": 1,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Implement Surah index, Ayah search UI, Tajweed color-coded Arabic spans in LPMQ font, Indonesian translation, Tajweed legend drawer, and local IndexedDB bookmarking using typed mock Surah fixtures.",
+      "dependsOn": [
+        "web-foundation/scaffold-pwa-and-indexeddb"
+      ],
+      "acceptanceCriteria": [
+        "Tajweed span renderer displays distinct accessible colors without breaking Arabic ligatures",
+        "Bookmarks and last-read position persist in tadzkira-web-db IndexedDB"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:43:35.683Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:45:32.885Z",
+          "action": "complete",
+          "note": "Al-Qur'an Tajweed reader, search, and local IndexedDB bookmarks built"
+        }
+      ],
+      "startedAt": "2026-12-09T16:43:35.682Z",
+      "completedAt": "2026-12-09T16:45:32.884Z"
+    },
+    {
+      "ref": "daily-dua/build-dua-reader-mock",
+      "title": "Build Doa Harian categorized reader UI (mock)",
+      "feature": "daily-dua",
+      "phase": 1,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Build categorized Doa Harian list, search filter, and mushaf reader card (LPMQ Arabic, Latin, Indonesian translation, font-size A+/A-, copy) using typed mock data.",
+      "dependsOn": [
+        "web-foundation/scaffold-pwa-and-indexeddb"
+      ],
+      "acceptanceCriteria": [
+        "Category tabs and keyword search filter Doa items smoothly",
+        "Arabic text renders with LPMQ-Isep-Misbah and adjustable font size"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:45:32.942Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:45:32.993Z",
+          "action": "complete",
+          "note": "Categorized Doa Harian mushaf reader built with mock dataset"
+        }
+      ],
+      "startedAt": "2026-12-09T16:45:32.941Z",
+      "completedAt": "2026-12-09T16:45:32.992Z"
+    },
+    {
+      "ref": "tqn-amaliah/build-tqn-hub-and-tasbih-mock",
+      "title": "Build Amaliah TQN PP Suryalaya hub & Tasbih UI (mock)",
+      "feature": "tqn-amaliah",
+      "phase": 1,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Build guided reader views for Dzikir Harian, Dzikir Khataman, and Manaqib Tuan Syekh Abdul Qadir Jailani with explicit Pondok Pesantren Suryalaya attribution badge and interactive local Tasbih counter.",
+      "dependsOn": [
+        "web-foundation/scaffold-pwa-and-indexeddb"
+      ],
+      "acceptanceCriteria": [
+        "Every TQN screen displays the Pondok Pesantren Suryalaya official source citation",
+        "Interactive Tasbih counter saves repeat progress in IndexedDB across reloads"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:45:33.048Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:45:33.103Z",
+          "action": "complete",
+          "note": "Amaliah TQN PP Suryalaya hub and interactive Tasbih built"
+        }
+      ],
+      "startedAt": "2026-12-09T16:45:33.047Z",
+      "completedAt": "2026-12-09T16:45:33.102Z"
+    },
+    {
+      "ref": "maulid-sunnah/build-maulid-sunnah-log-ui-mock",
+      "title": "Build Maulid, Sholat Sunnah Abah Anom & Worship Log UI (mock)",
+      "feature": "maulid-sunnah",
+      "phase": 1,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Build structured Maulid Nabi S.A.W. reader, Sholat Sunnah (Abah Anom) guide cards, and device-local Daily Worship Log checklist with JSON export/import backup.",
+      "dependsOn": [
+        "web-foundation/scaffold-pwa-and-indexeddb"
+      ],
+      "acceptanceCriteria": [
+        "Sholat Sunnah cards display Abah Anom / PP Suryalaya source metadata",
+        "Daily Worship Log records check-ins locally and exports/imports clean JSON backups"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:45:33.160Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:45:33.213Z",
+          "action": "complete",
+          "note": "Maulid Nabi, Sholat Sunnah Abah Anom, and local Ibadahku Worship Log + JSON backup built"
+        }
+      ],
+      "startedAt": "2026-12-09T16:45:33.159Z",
+      "completedAt": "2026-12-09T16:45:33.213Z"
+    },
+    {
+      "ref": "admin-governance/build-admin-cms-ui-mock",
+      "title": "Build /admin login & PP Suryalaya content CMS UI (mock)",
+      "feature": "admin-governance",
+      "phase": 1,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Build protected /admin login form, reference_sources registry, Arabic/Latin/Indonesian editor with live LPMQ preview for TQN, Maulid, and Sholat Sunnah, and revision history drawer using mock handlers.",
+      "dependsOn": [
+        "web-foundation/scaffold-pwa-and-indexeddb"
+      ],
+      "acceptanceCriteria": [
+        "Admin editor prevents publishing TQN or Sholat Sunnah items without selecting a PP_SURYALAYA reference source",
+        "Live Arabic LPMQ preview renders accurately inside the editor form"
+      ],
+      "log": [
+        {
+          "at": "2026-12-09T16:45:33.268Z",
+          "action": "start",
+          "note": "Task dimulai"
+        },
+        {
+          "at": "2026-12-09T16:45:33.321Z",
+          "action": "complete",
+          "note": "Single-admin CMS UI with PP_SURYALAYA enforcement and revision drawer built; typecheck, lint, test (13/13), build passed"
+        }
+      ],
+      "startedAt": "2026-12-09T16:45:33.267Z",
+      "completedAt": "2026-12-09T16:45:33.320Z"
+    },
+    {
+      "ref": "api-foundation/install-rust-and-postgres-dev",
+      "title": "Install Rust toolchain & start local PostgreSQL dev container",
+      "feature": "api-foundation",
+      "phase": 1,
+      "layer": "backend",
+      "position": 1,
+      "status": "todo",
+      "description": "Install rustup/rustc/cargo on the local workstation (currently missing) and configure a local PostgreSQL 17 Docker dev instance plus .env.example for SQLx compile-time checks.",
+      "dependsOn": [
+        "admin-governance/build-admin-cms-ui-mock"
+      ],
+      "acceptanceCriteria": [
+        "rustc --version and cargo --version succeed cleanly",
+        "Local PostgreSQL 17 dev container accepts SQLx connections without committed secrets"
+      ],
+      "log": []
+    },
+    {
+      "ref": "api-foundation/scaffold-axum-sqlx-openapi",
+      "title": "Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI",
+      "feature": "api-foundation",
+      "phase": 1,
+      "layer": "backend",
+      "position": 2,
+      "status": "todo",
+      "description": "Initialize apps/api/ Cargo workspace with Axum, Tokio, SQLx, utoipa OpenAPI 3.1, CORS, structured logging, healthcheck, and SQLx migrations matching docs/ERD.md Part B (including PP_SURYALAYA check constraints/triggers).",
+      "dependsOn": [
+        "api-foundation/install-rust-and-postgres-dev"
+      ],
+      "acceptanceCriteria": [
+        "sqlx migrate run creates all Phase 2 tables and PP_SURYALAYA integrity triggers cleanly",
+        "GET /api/v1/health returns HTTP 200 and OpenAPI 3.1 JSON schema exports cleanly"
+      ],
+      "log": []
+    },
+    {
+      "ref": "quran-tajweed/seed-and-expose-quran-api",
+      "title": "Seed verified Al-Qur'an Tajweed & expose /api/v1/quran endpoints",
+      "feature": "quran-tajweed",
+      "phase": 1,
+      "layer": "backend",
+      "position": 1,
+      "status": "todo",
+      "description": "Write reproducible Rust/SQLx seeder importing all 114 Surahs and 6,236 Ayahs with verified Tajweed spans and Indonesian translation, and expose paginated Surah, Ayah, and full-text search REST endpoints.",
+      "dependsOn": [
+        "api-foundation/scaffold-axum-sqlx-openapi"
+      ],
+      "acceptanceCriteria": [
+        "Database contains 114 Surahs and 6,236 Ayahs with non-empty Tajweed spans",
+        "GET /api/v1/quran/surahs, /surahs/{id}, and /search return fast validated JSON"
+      ],
+      "log": []
+    },
+    {
+      "ref": "daily-dua/seed-and-expose-dua-api",
+      "title": "Seed verified Doa Harian & expose /api/v1/duas endpoints",
+      "feature": "daily-dua",
+      "phase": 1,
+      "layer": "backend",
+      "position": 1,
+      "status": "todo",
+      "description": "Seed verified daily supplications linked to reference_sources and implement GET /api/v1/duas with category and search filtering.",
+      "dependsOn": [
+        "api-foundation/scaffold-axum-sqlx-openapi"
+      ],
+      "acceptanceCriteria": [
+        "Verified Doa Harian records load idempotently into PostgreSQL",
+        "GET /api/v1/duas filters cleanly by category and search query"
+      ],
+      "log": []
+    },
+    {
+      "ref": "tqn-amaliah/expose-tqn-public-api",
+      "title": "Expose /api/v1/tqn endpoints with PP_SURYALAYA filter",
+      "feature": "tqn-amaliah",
+      "phase": 1,
+      "layer": "backend",
+      "position": 1,
+      "status": "todo",
+      "description": "Implement GET /api/v1/tqn/categories and GET /api/v1/tqn/contents returning published Dzikir Harian, Khataman, and Manaqib entries strictly joined to PP_SURYALAYA reference_sources.",
+      "dependsOn": [
+        "api-foundation/scaffold-axum-sqlx-openapi"
+      ],
+      "acceptanceCriteria": [
+        "Public API returns only published items linked to authority_code = 'PP_SURYALAYA'",
+        "Response includes full official PP Suryalaya citation metadata"
+      ],
+      "log": []
+    },
+    {
+      "ref": "maulid-sunnah/expose-maulid-sunnah-public-api",
+      "title": "Expose /api/v1/maulid and /api/v1/sunnah-prayers endpoints",
+      "feature": "maulid-sunnah",
+      "phase": 1,
+      "layer": "backend",
+      "position": 1,
+      "status": "todo",
+      "description": "Implement GET /api/v1/maulid/sections and GET /api/v1/sunnah-prayers enforcing published status and PP_SURYALAYA source authority for Abah Anom Sunnah guides.",
+      "dependsOn": [
+        "api-foundation/scaffold-axum-sqlx-openapi"
+      ],
+      "acceptanceCriteria": [
+        "GET /api/v1/sunnah-prayers enforces PP_SURYALAYA source citation on every row",
+        "GET /api/v1/maulid/sections returns ordered published Maulid sections"
+      ],
+      "log": []
+    },
+    {
+      "ref": "admin-governance/implement-admin-auth-and-cms-api",
+      "title": "Implement Argon2id single-admin auth & /api/v1/admin CMS routes",
+      "feature": "admin-governance",
+      "phase": 1,
+      "layer": "backend",
+      "position": 1,
+      "status": "todo",
+      "description": "Implement env-bootstrapped admin login/logout/me (Argon2id + SHA-256 HttpOnly cookie sessions in admin_sessions + rate limiting + Origin/CSRF check), CRUD endpoints for sources/tqn/maulid/sunnah/duas, and immutable content_revisions audit logging.",
+      "dependsOn": [
+        "api-foundation/scaffold-axum-sqlx-openapi"
+      ],
+      "acceptanceCriteria": [
+        "Invalid credentials return HTTP 401 and enforce brute-force rate limit",
+        "All mutations enforce PP_SURYALAYA rules and record before/after snapshots in content_revisions"
+      ],
+      "log": []
+    },
+    {
+      "ref": "web-foundation/wire-openapi-tanstack-and-offline-cache",
+      "title": "Generate OpenAPI TS client & wire TanStack Query + IndexedDB",
+      "feature": "web-foundation",
+      "phase": 1,
+      "layer": "integration",
+      "position": 1,
+      "status": "todo",
+      "description": "Generate TypeScript types from the Rust utoipa OpenAPI spec via openapi-typescript and configure TanStack Query persist/sync helpers backed by tadzkira-web-db IndexedDB offline snapshots.",
+      "dependsOn": [
+        "quran-tajweed/seed-and-expose-quran-api",
+        "daily-dua/seed-and-expose-dua-api",
+        "tqn-amaliah/expose-tqn-public-api",
+        "maulid-sunnah/expose-maulid-sunnah-public-api",
+        "admin-governance/implement-admin-auth-and-cms-api"
+      ],
+      "acceptanceCriteria": [
+        "OpenAPI client compiles cleanly with zero TypeScript errors",
+        "TanStack Query serves stale/cached IndexedDB snapshots cleanly when offline"
+      ],
+      "log": []
+    },
+    {
+      "ref": "quran-tajweed/integrate-quran-live-api",
+      "title": "Connect Al-Qur'an Tajweed UI to live Rust API & remove mock",
+      "feature": "quran-tajweed",
+      "phase": 1,
+      "layer": "integration",
+      "position": 1,
+      "status": "todo",
+      "description": "Wire Surah list, Ayah reader, and full-text search to /api/v1/quran/* with offline Surah caching in IndexedDB, and delete mock Quran data.",
+      "dependsOn": [
+        "web-foundation/wire-openapi-tanstack-and-offline-cache",
+        "quran-tajweed/build-quran-reader-mock"
+      ],
+      "acceptanceCriteria": [
+        "All 114 Surahs load from PostgreSQL via Rust API and cache into IndexedDB",
+        "Zero mock Quran fixtures remain in apps/web/"
+      ],
+      "log": []
+    },
+    {
+      "ref": "daily-dua/integrate-dua-live-api",
+      "title": "Connect Doa Harian UI to live Rust API & remove mock",
+      "feature": "daily-dua",
+      "phase": 1,
+      "layer": "integration",
+      "position": 1,
+      "status": "todo",
+      "description": "Connect Doa Harian reader to GET /api/v1/duas with offline IndexedDB snapshot caching and remove mock Doa fixtures.",
+      "dependsOn": [
+        "web-foundation/wire-openapi-tanstack-and-offline-cache",
+        "daily-dua/build-dua-reader-mock"
+      ],
+      "acceptanceCriteria": [
+        "Doa Harian loads live from Rust API and works offline after first sync",
+        "Zero mock Doa fixtures remain in apps/web/"
+      ],
+      "log": []
+    },
+    {
+      "ref": "tqn-amaliah/integrate-tqn-live-api",
+      "title": "Connect Amaliah TQN PP Suryalaya UI to live API & remove mock",
+      "feature": "tqn-amaliah",
+      "phase": 1,
+      "layer": "integration",
+      "position": 1,
+      "status": "todo",
+      "description": "Connect Dzikir Harian, Khataman, and Manaqib views to /api/v1/tqn/* with offline caching and remove mock TQN fixtures.",
+      "dependsOn": [
+        "web-foundation/wire-openapi-tanstack-and-offline-cache",
+        "tqn-amaliah/build-tqn-hub-and-tasbih-mock"
+      ],
+      "acceptanceCriteria": [
+        "Only verified PP_SURYALAYA records render from the live API",
+        "Zero mock TQN fixtures remain in apps/web/"
+      ],
+      "log": []
+    },
+    {
+      "ref": "maulid-sunnah/integrate-maulid-sunnah-live-api",
+      "title": "Connect Maulid & Sholat Sunnah UI to live API & remove mock",
+      "feature": "maulid-sunnah",
+      "phase": 1,
+      "layer": "integration",
+      "position": 1,
+      "status": "todo",
+      "description": "Connect Maulid Nabi and Sholat Sunnah (Abah Anom) views to /api/v1/maulid/sections and /api/v1/sunnah-prayers, keeping Worship Log local in IndexedDB, and delete mock fixtures.",
+      "dependsOn": [
+        "web-foundation/wire-openapi-tanstack-and-offline-cache",
+        "maulid-sunnah/build-maulid-sunnah-log-ui-mock"
+      ],
+      "acceptanceCriteria": [
+        "Maulid and Abah Anom Sunnah guides sync cleanly from PostgreSQL and cache offline",
+        "Zero mock Maulid or Sunnah fixtures remain in apps/web/"
+      ],
+      "log": []
+    },
+    {
+      "ref": "admin-governance/integrate-admin-cms-live-api",
+      "title": "Connect /admin CMS UI to live cookie-auth Rust endpoints",
+      "feature": "admin-governance",
+      "phase": 1,
+      "layer": "integration",
+      "position": 1,
+      "status": "todo",
+      "description": "Connect /admin login, session checks, CRUD forms, and revision viewer to live /api/v1/admin/* endpoints using credentials: 'include', and remove mock admin handlers.",
+      "dependsOn": [
+        "web-foundation/wire-openapi-tanstack-and-offline-cache",
+        "admin-governance/build-admin-cms-ui-mock"
+      ],
+      "acceptanceCriteria": [
+        "Admin login/logout, PP Suryalaya CRUD, and revision audit work end-to-end against PostgreSQL",
+        "Zero mock admin handlers or credentials remain in apps/web/"
+      ],
+      "log": []
+    },
+    {
+      "ref": "quality-assurance/run-vitest-and-cargo-tests",
+      "title": "Run full Vitest & cargo test automated verification",
+      "feature": "quality-assurance",
+      "phase": 1,
+      "layer": "testing",
+      "position": 1,
+      "status": "todo",
+      "description": "Run apps/web typecheck, lint, Vitest unit suites (Tarhiim, schedule fallback, Hadith, local storage), and apps/api cargo clippy + cargo test (PostgreSQL constraints, auth, public/admin routes).",
+      "dependsOn": [
+        "prayer-schedule/port-schedule-audio-hadith-ui",
+        "quran-tajweed/integrate-quran-live-api",
+        "daily-dua/integrate-dua-live-api",
+        "tqn-amaliah/integrate-tqn-live-api",
+        "maulid-sunnah/integrate-maulid-sunnah-live-api",
+        "admin-governance/integrate-admin-cms-live-api"
+      ],
+      "acceptanceCriteria": [
+        "Zero TypeScript/ESLint errors and 100% passing Vitest tests in apps/web/",
+        "Zero cargo clippy warnings and 100% passing cargo test suites in apps/api/"
+      ],
+      "log": []
+    },
+    {
+      "ref": "quality-assurance/browser-e2e-qa-with-permission",
+      "title": "Run agent-browser E2E & responsive UI audit (with permission)",
+      "feature": "quality-assurance",
+      "phase": 1,
+      "layer": "testing",
+      "position": 2,
+      "status": "todo",
+      "description": "Obtain explicit user permission to run local dev servers and execute agent-browser E2E checks across desktop and mobile viewports covering all 6 modules, offline cache, and /admin workflow.",
+      "dependsOn": [
+        "quality-assurance/run-vitest-and-cargo-tests"
+      ],
+      "acceptanceCriteria": [
+        "All 6 worship modules and /admin flows pass visual, keyboard, and responsive checks",
+        "Offline mode serves cached Quran, Doa, Amaliah, and Prayer schedules cleanly"
+      ],
+      "log": []
+    },
+    {
+      "ref": "quality-assurance/k6-load-and-admin-security-audit",
+      "title": "Run k6 load test & pre-release admin security audit",
+      "feature": "quality-assurance",
+      "phase": 1,
+      "layer": "testing",
+      "position": 3,
+      "status": "todo",
+      "description": "Execute k6 load tests against Rust Axum read endpoints (target p95 < 50 ms) and run basic admin security audit verifying Argon2id, HttpOnly/SameSite/Secure flags, rate limiting, CSRF/Origin guards, and zero secret exposure.",
+      "dependsOn": [
+        "quality-assurance/browser-e2e-qa-with-permission"
+      ],
+      "acceptanceCriteria": [
+        "k6 load benchmark meets p95 latency and zero 5xx error targets",
+        "Admin security audit verifies zero critical or high findings"
+      ],
+      "log": []
+    },
+    {
+      "ref": "homeserver-apk-release/capacitor-android-and-alarm-bridge",
+      "title": "Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK",
+      "feature": "homeserver-apk-release",
+      "phase": 1,
+      "layer": "deploy",
+      "position": 1,
+      "status": "todo",
+      "description": "Add Capacitor Android configuration in apps/web/, implement the native Android exact-alarm & audio bridge for background Tarhiim/Adzan/Doa playback, and create .github/workflows/android-apk.yml.",
+      "dependsOn": [
+        "quality-assurance/k6-load-and-admin-security-audit"
+      ],
+      "acceptanceCriteria": [
+        "Capacitor Android project syncs cleanly from apps/web/dist/",
+        "GitHub Actions workflow compiles a clean Android .apk artifact"
+      ],
+      "log": []
+    },
+    {
+      "ref": "homeserver-apk-release/homeserver-docker-compose-and-docs",
+      "title": "Prepare homeserver Docker Compose stack & final release sync",
+      "feature": "homeserver-apk-release",
+      "phase": 1,
+      "layer": "deploy",
+      "position": 2,
+      "status": "todo",
+      "description": "Create deploy/docker-compose.yml (PostgreSQL 17, multi-stage Rust API, Nginx PWA) + .env.example for the user's custom-domain Linux homeserver, run production build verification, sync docs and Supermemory, and confirm git push.",
+      "dependsOn": [
+        "homeserver-apk-release/capacitor-android-and-alarm-bridge"
+      ],
+      "acceptanceCriteria": [
+        "docker compose config validates cleanly and production images build without errors",
+        "All docs, Supermemory, and release notes match verified code before user-approved git push"
+      ],
+      "log": []
+    }
+  ]
+}

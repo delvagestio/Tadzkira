@@ -1,0 +1,391 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "LPMQ";
+  src: url("/fonts/LPMQ-Isep-Misbah.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --control-size: 44px;
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-muted: #ebf1ec;
+  --surface-elevated: #fbfdfb;
+  --text: #10241b;
+  --muted: #4a6156;
+  --border: #d1ded6;
+  --border-strong: #b3c7bc;
+  --accent: #12633d;
+  --accent-hover: #0d4e2f;
+  --accent-soft: #e2f1e8;
+  --accent-contrast: #ffffff;
+  --gold: #8c5f0d;
+  --gold-soft: #f8f1e1;
+  --danger: #b42318;
+  --danger-soft: #fee4e2;
+  --danger-contrast: #ffffff;
+  --hero-bg: #115736;
+  --hero-surface: rgba(255, 255, 255, 0.14);
+  --hero-border: rgba(255, 255, 255, 0.2);
+  --hero-text: #f7fbf8;
+  --hero-muted: rgba(247, 251, 248, 0.8);
+  --hero-bar: #f0c352;
+  --tajweed-ghunnah: #b45309;
+  --tajweed-ikhfa: #7e22ce;
+  --tajweed-iqlab: #1d4ed8;
+  --tajweed-qalqalah: #0f766e;
+  --tajweed-mad: #be123c;
+  --tajweed-silent: #64748b;
+}
+
+:root.dark {
+  --bg: #0b1410;
+  --surface: #122019;
+  --surface-muted: #182b22;
+  --surface-elevated: #16261e;
+  --text: #edf4ef;
+  --muted: #9eb3a7;
+  --border: #253d31;
+  --border-strong: #365746;
+  --accent: #2ea06c;
+  --accent-hover: #38b57c;
+  --accent-soft: #173a29;
+  --accent-contrast: #0b1410;
+  --gold: #e9c46a;
+  --gold-soft: #2e240e;
+  --danger: #fb7185;
+  --danger-soft: #2e1218;
+  --danger-contrast: #0b1410;
+  --hero-bg: #103725;
+  --hero-surface: rgba(255, 255, 255, 0.08);
+  --hero-border: rgba(114, 214, 165, 0.22);
+  --hero-text: #f1f7f3;
+  --hero-muted: rgba(237, 244, 239, 0.76);
+  --hero-bar: #f0c352;
+  --tajweed-ghunnah: #f59e0b;
+  --tajweed-ikhfa: #c084fc;
+  --tajweed-iqlab: #60a5fa;
+  --tajweed-qalqalah: #2dd4bf;
+  --tajweed-mad: #fb7185;
+  --tajweed-silent: #94a3b8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg: #0b1410;
+    --surface: #122019;
+    --surface-muted: #182b22;
+    --surface-elevated: #16261e;
+    --text: #edf4ef;
+    --muted: #9eb3a7;
+    --border: #253d31;
+    --border-strong: #365746;
+    --accent: #2ea06c;
+    --accent-hover: #38b57c;
+    --accent-soft: #173a29;
+    --accent-contrast: #0b1410;
+    --gold: #e9c46a;
+    --gold-soft: #2e240e;
+    --danger: #fb7185;
+    --danger-soft: #2e1218;
+    --danger-contrast: #0b1410;
+    --hero-bg: #103725;
+    --hero-surface: rgba(255, 255, 255, 0.08);
+    --hero-border: rgba(114, 214, 165, 0.22);
+    --hero-text: #f1f7f3;
+    --hero-muted: rgba(237, 244, 239, 0.76);
+    --hero-bar: #f0c352;
+    --tajweed-ghunnah: #f59e0b;
+    --tajweed-ikhfa: #c084fc;
+    --tajweed-iqlab: #60a5fa;
+    --tajweed-qalqalah: #2dd4bf;
+    --tajweed-mad: #fb7185;
+    --tajweed-silent: #94a3b8;
+  }
+}
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-contrast: var(--danger-contrast);
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mushaf: "LPMQ", "LPMQ Isep Misbah", "Amiri", "Traditional Arabic", serif;
+}
+
+.tadzkira-mushaf-text {
+  font-family: var(--font-mushaf);
+  font-feature-settings: "liga" 1, "calt" 1;
+  font-kerning: normal;
+  line-height: 2.2;
+}
+
+.tadzkira-press {
+  transition:
+    background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 60ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tadzkira-press:active {
+  transform: scale(0.97);
+}
+
+@keyframes tadzkiraEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tadzkira-enter {
+  animation: tadzkiraEnter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes logoGlow {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes logoCrescentFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.35px);
+  }
+}
+
+@keyframes logoWavePulse {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.tadzkira-logo-shell {
+  cursor: default;
+  transition:
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tadzkira-logo-glow {
+  animation: logoGlow 4.5s ease-in-out infinite;
+}
+
+.tadzkira-logo-crescent {
+  animation: logoCrescentFloat 5s ease-in-out infinite;
+}
+
+.tadzkira-logo-wave-1 {
+  animation: logoWavePulse 2.8s ease-in-out infinite;
+}
+
+.tadzkira-logo-wave-2 {
+  animation: logoWavePulse 2.8s ease-in-out 550ms infinite;
+}
+
+@keyframes prayerRaysBreathe {
+  0%,
+  100% {
+    transform: translateY(0.4px);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-0.8px);
+    opacity: 1;
+  }
+}
+
+@keyframes prayerSunSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes prayerCloudDrift {
+  0%,
+  100% {
+    transform: translateX(-0.6px);
+  }
+  50% {
+    transform: translateX(0.8px);
+  }
+}
+
+@keyframes prayerSunsetDip {
+  0%,
+  100% {
+    transform: translateY(-0.4px);
+  }
+  50% {
+    transform: translateY(0.7px);
+  }
+}
+
+@keyframes prayerMoonSway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes prayerStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.prayer-phase-badge {
+  cursor: default;
+}
+
+.prayer-icon-subuh-rays {
+  animation: prayerRaysBreathe 4.2s ease-in-out infinite;
+}
+
+.prayer-icon-dzuhur-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayerSunSpin 24s linear infinite;
+}
+
+.prayer-icon-ashar-sun {
+  animation: prayerRaysBreathe 4.8s ease-in-out infinite;
+}
+
+.prayer-icon-ashar-cloud {
+  animation: prayerCloudDrift 4.4s ease-in-out infinite;
+}
+
+.prayer-icon-maghrib-sun {
+  animation: prayerSunsetDip 4.4s ease-in-out infinite;
+}
+
+.prayer-icon-maghrib-wave {
+  animation: logoWavePulse 3.6s ease-in-out infinite;
+}
+
+.prayer-icon-isya-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayerMoonSway 5.5s ease-in-out infinite;
+}
+
+.prayer-icon-isya-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prayerStarTwinkle 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tadzkira-enter,
+  .tadzkira-press,
+  .tadzkira-logo-shell,
+  .tadzkira-logo-glow,
+  .tadzkira-logo-crescent,
+  .tadzkira-logo-wave-1,
+  .tadzkira-logo-wave-2,
+  .prayer-icon-subuh-rays,
+  .prayer-icon-dzuhur-rays,
+  .prayer-icon-ashar-sun,
+  .prayer-icon-ashar-cloud,
+  .prayer-icon-maghrib-sun,
+  .prayer-icon-maghrib-wave,
+  .prayer-icon-isya-moon,
+  .prayer-icon-isya-star {
+    animation: none;
+    transition: none;
+  }
+}
+
+.tadzkira-dialog::backdrop {
+  background-color: rgba(11, 20, 16, 0.58);
+  backdrop-filter: blur(2px);
+}
+
+.tadzkira-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.tadzkira-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: var(--surface);
+  border: 2.5px solid var(--accent);
+}
+
+.tadzkira-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: var(--surface);
+  border: 2.5px solid var(--accent);
+}
+
+html {
+  scroll-padding-top: 72px;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  margin: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}

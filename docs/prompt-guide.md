@@ -1,39 +1,49 @@
 # Phased Build & Transition Playbook — Tadzkira
 
 **Document Control**
-- **Version:** 1.1
+- **Version:** 2.0
 - **Owner:** Delva Gestio
-- **Purpose:** Reproducible AI Engineering Prompts & Phase Gate Transition Guide
-- **Last Updated:** 2026-12-08
+- **Purpose:** Reproducible AI Engineering Prompts & Fullstack Studio Execution Playbook
+- **Last Updated:** 2026-12-09
 
 ---
 
 ## How to Use This Playbook
 
-Prompts in **Part A** capture the exact sequential build plan used to construct **Phase 1 (`apps/browser-extension/`)**. **Part B** defines the locked kickoff prompt for **Phase 2 (`apps/mobile/`)**, gated behind live Chrome and Edge manual verification (`M6b`).
+- **Part A** preserves the build steps used for **Phase 1 (`apps/browser-extension/`)**.
+- **Part B** defines the sequential **Fullstack Studio (6-Stage)** execution guide for **Phase 2 (`apps/web/`, `apps/api/`, `deploy/`, and Capacitor Android `.apk`)**, backed by `.studio/tasks.json` and `.studio/board.html`.
 
 ---
 
-## Part A — Phase 1 Reference Playbook (Core Implemented)
+## Part A — Phase 1 Reference Playbook (`apps/browser-extension/`)
 
-### Step 1 — MV3 Extension Scaffolding (`M1`) — *Completed*
-> "Read `GEMINI.md`, `docs/PRD.md`, and `docs/architecture.md`. Initialize the Chrome and Edge Manifest V3 extension inside `apps/browser-extension/` using TypeScript, React, Tailwind CSS v4, and Vite. Configure `public/manifest.json` with minimal permissions (`alarms`, `storage`, `offscreen`), generate `16/48/128` px icons, and ensure `npm run build` outputs a clean `dist/` folder ready for Load unpacked."
+### Steps 1–4 — MV3 Extension Core, Schedule Engine, Offscreen Audio, & UI (`M1–M5`, `M7`) — *Completed*
+- Implemented TypeScript + React 19 + Tailwind CSS v4 Manifest V3 extension with online-first MyQuran sync + `adhan` offline fallback, 514 Indonesian cities Haversine matching, deterministic Tarhiim rules, 4-slot Offscreen audio (`bundled`, `custom_idb`, `stream_https`), LPMQ Isep Misbah *Doa Setelah Adzan*, and 10,000-narration Shahih Hadith summary-first card + modal.
 
-### Step 2 — Minimalist Popup & Options UI (`M5`) — *Completed*
-> "Read `docs/PRD.md` Feature 4 and Non-Goals. Build `src/popup/` (5-time schedule, live countdown + prayer cycle rail, quick audio stop/volume/test controls, 1-tap mute, and Doa Setelah Adzan) and `src/options/` (city presets + search, coordinates, `-15..+15` minute offsets, Subuh 10m / Dzuhur-Ashar-Maghrib 5–10m / Isya off Tarhiim rules, and 4-slot bundled/stream/upload audio settings)."
-
-### Step 3 — Hybrid Prayer Engine & Local Persistence (`M2`) — *Completed*
-> "Read `docs/ERD.md` Part A and `docs/feature-map.md`. Implement `src/core/` to fetch schedules from MyQuran API v2, cache daily schedules in `chrome.storage.local`, fall back automatically to local `adhan` Kemenag RI calculation offline, and store custom audio uploads in `IndexedDB`. Cover Tarhiim rules, schedule fallback, and Doa data with Vitest unit tests."
-
-### Step 4 — Stateless Service Worker & Offscreen Audio (`M3 & M4`) — *Completed*
-> "Read `docs/architecture.md` and the `chrome-extensions` skill. Implement `src/background/index.ts` (stateless Service Worker using `chrome.alarms`) and `src/offscreen/offscreen.ts` (background audio player supporting bundled `.wav`, HTTPS streaming with offline fallback, `IndexedDB` uploads, single-playback lock, and auto-chained `doa_adzan`), then wire them cleanly to Popup and Options via `async/await` runtime messaging."
-
-### Step 5 — Automated Verification & Chrome/Edge Manual QA (`M6`) — *Automated Pass / Manual QA Pending*
-> "Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` in `apps/browser-extension/`. Once all automated checks pass cleanly, load `apps/browser-extension/dist/` in Google Chrome (`chrome://extensions`) and Microsoft Edge (`edge://extensions`) via Developer mode to manually verify Tarhiim lead times, Adzan Subuh, Adzan Reguler, automatic Doa Setelah Adzan playback, and quick stop controls."
+### Step 5 — Automated Verification & Chrome/Edge Manual QA (`M6`) — *Automated 41/41 Passed / Manual QA Pending*
+- Automated gates verified (`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`).
+- Manual `Load unpacked` QA in Google Chrome (`chrome://extensions`) and Microsoft Edge (`edge://extensions`) remains pending owner sign-off.
 
 ---
 
-## Part B — Phase 2 Kickoff Prompt (Gated Until M6b Sign-Off)
+## Part B — Phase 2 Fullstack Studio Playbook (`apps/web/` + `apps/api/` + Android `.apk`)
 
-### Step 6 — Transition to Phase 2 Mobile `.apk` (`apps/mobile/`) — *Upcoming*
-> "Phase 1 Chrome and Edge extension manual QA (`M6b`) is signed off and stable. Read `docs/PRD.md`, `docs/ERD.md` Part B, and `apps/mobile/README.md` to review product goals, relational entity modeling, and target mobile tech stack options for `apps/mobile/` (Android `.apk`). Enforce the absolute content governance rule: all Amaliah TQN PP Suryalaya content (*Dzikir Harian*, *Dzikir Khataman*, *Manaqib Tuan Syekh Abdul Qadir Jailani*) and *Sholat Sunnah* instructions guided by *Abah Anom* MUST originate exclusively from official Pondok Pesantren Suryalaya references, and obtain explicit user approval before creating any user auth or database migration."
+Execute tasks atomically via `node "$env:USERPROFILE\.gemini\config\skills\fullstack-studio\scripts\studio.mjs" next` in strict `phase -> layer -> feature -> position` order:
+
+### Stage 2A — Frontend Prototype (`layer: "prototype"`)
+> "Read `.studio/PRD.md` Section 4 and follow the `design-taste-frontend` / `stitch-ui-workflow` guidelines. Draft `apps/web/DESIGN.md` aligned with Phase 1's warm parchment/emerald LPMQ mushaf tokens, then generate Stitch MCP screen prototypes for the Prayer Dashboard, Al-Qur'an Tajweed Reader, Amaliah TQN PP Suryalaya Hub, Maulid & Sholat Sunnah Reader, Settings/Worship Log, and Admin CMS."
+
+### Stage 2B — Frontend Web PWA with Mock/Local Data (`layer: "frontend"`)
+> "Load `frontend-tailwind`, `responsive-design`, and `clean-code`. Scaffold `apps/web/` with Vite, React 19, TypeScript, Tailwind CSS v4, `vite-plugin-pwa`, bundled `LPMQ-Isep-Misbah.woff2`, and `IndexedDB` (`tadzkira-web-db`). Build all 6 worship views, local Worship Log, and `/admin` UI against typed mock datasets first without touching `apps/browser-extension/`."
+
+### Stage 3 — Rust Backend & PostgreSQL (`layer: "backend"`)
+> "Verify/install the Rust toolchain (`rustup`, `rustc`, `cargo`) and local PostgreSQL Docker runtime first. Scaffold `apps/api/` with Rust + Axum + SQLx + `utoipa` OpenAPI 3.1 + Argon2id (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`). Implement SQLx migrations enforcing `authority_code = 'PP_SURYALAYA'` on TQN and Sunnah Prayer guides, seed verified Al-Qur'an Tajweed and Doa Harian datasets, and expose versioned REST endpoints."
+
+### Stage 4 — Integration & Mock Removal (`layer: "integration"`)
+> "Generate `apps/web/` TypeScript API types via `openapi-typescript` from the Rust `utoipa` spec. Wire TanStack Query + `IndexedDB` offline caching to live `/api/v1/...` endpoints and `/api/v1/admin/*` cookie auth, then delete all Phase 2 mock data fixtures."
+
+### Stage 5 — Testing & Security Audit (`layer: "testing"`)
+> "Run `vitest` (`apps/web/`) and `cargo test` (`apps/api/`). Request explicit user permission before running `agent-browser` E2E verification, then execute `k6` load benchmarks and the pre-release admin security audit (Argon2id, `HttpOnly`/`SameSite=Lax`/`Secure` cookies, CSRF/Origin checks, rate limits)."
+
+### Stage 6 — Homeserver Docker Deploy & GitHub Actions Android `.apk` (`layer: "deploy"`)
+> "Create `deploy/docker-compose.yml` (`postgres:17`, multi-stage Rust `apps/api`, Nginx `apps/web`), configure Capacitor Android (`apps/web/capacitor.config.ts`) with the native exact-alarm/audio bridge for background Adzan, add `.github/workflows/android-apk.yml`, verify production builds, sync documentation and Supermemory, and confirm with the user before `git push`."
