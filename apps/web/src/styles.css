@@ -10,6 +10,42 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: light dark;
   --control-size: 44px;
@@ -19,11 +55,12 @@
   --surface-elevated: #fbfdfb;
   --text: #10241b;
   --muted: #4a6156;
-  --border: #d1ded6;
-  --border-strong: #b3c7bc;
+  --border: #c2d4ca;
+  --border-strong: #7b9688;
   --accent: #12633d;
   --accent-hover: #0d4e2f;
   --accent-soft: #e2f1e8;
+  --accent-ink: #12633d;
   --accent-contrast: #ffffff;
   --gold: #8c5f0d;
   --gold-soft: #f8f1e1;
@@ -41,7 +78,7 @@
   --tajweed-iqlab: #1d4ed8;
   --tajweed-qalqalah: #0f766e;
   --tajweed-mad: #be123c;
-  --tajweed-silent: #64748b;
+  --tajweed-silent: #475569;
 }
 
 :root.dark {
@@ -51,11 +88,12 @@
   --surface-elevated: #16261e;
   --text: #edf4ef;
   --muted: #9eb3a7;
-  --border: #253d31;
-  --border-strong: #365746;
+  --border: #2c4739;
+  --border-strong: #527d66;
   --accent: #2ea06c;
   --accent-hover: #38b57c;
   --accent-soft: #173a29;
+  --accent-ink: #6ee7b7;
   --accent-contrast: #0b1410;
   --gold: #e9c46a;
   --gold-soft: #2e240e;
@@ -84,11 +122,12 @@
     --surface-elevated: #16261e;
     --text: #edf4ef;
     --muted: #9eb3a7;
-    --border: #253d31;
-    --border-strong: #365746;
+    --border: #2c4739;
+    --border-strong: #527d66;
     --accent: #2ea06c;
     --accent-hover: #38b57c;
     --accent-soft: #173a29;
+    --accent-ink: #6ee7b7;
     --accent-contrast: #0b1410;
     --gold: #e9c46a;
     --gold-soft: #2e240e;
@@ -122,6 +161,7 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-contrast: var(--accent-contrast);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
@@ -340,45 +380,95 @@
   .prayer-icon-maghrib-sun,
   .prayer-icon-maghrib-wave,
   .prayer-icon-isya-moon,
-  .prayer-icon-isya-star {
+  .prayer-icon-isya-star,
+  .animate-spin,
+  .animate-pulse,
+  .tadzkira-progress-fill {
     animation: none;
     transition: none;
   }
 }
 
-.tadzkira-dialog::backdrop {
-  background-color: rgba(11, 20, 16, 0.58);
-  backdrop-filter: blur(2px);
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-main-pb {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .safe-main-pb {
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .tadzkira-slider {
   -webkit-appearance: none;
   appearance: none;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tadzkira-slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  cursor: pointer;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
 }
 
 .tadzkira-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  margin-top: -10px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
   background-color: var(--surface);
-  border: 2.5px solid var(--accent);
+  border: 3px solid var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.tadzkira-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
 }
 
 .tadzkira-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
   background-color: var(--surface);
-  border: 2.5px solid var(--accent);
+  border: 3px solid var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--accent-ink);
+}
+
+:where(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
 }
 
 html {
-  scroll-padding-top: 72px;
+  scroll-padding-top: 120px;
+  overscroll-behavior-y: contain;
 }
 
 body {
@@ -387,5 +477,6 @@ body {
   font-family: var(--font-sans);
   margin: 0;
   overflow-x: clip;
+  overscroll-behavior-y: contain;
   -webkit-font-smoothing: antialiased;
 }

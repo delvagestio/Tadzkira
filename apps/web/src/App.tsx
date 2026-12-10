@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell, type AppTab } from "./components/AppShell";
+import { createDefaultPreferences } from "./core/constants";
 import { webAudioEngine } from "./core/audioEngine";
-import { clampNumber } from "./core/tarhiimRules";
 import { buildLocationPreference, requestBrowserGeolocation } from "./core/location";
 import { scheduleNativePrayerReminders } from "./core/nativeBridge";
 import { calculateOfflinePrayerSchedule, getOrComputeDailySchedule } from "./core/prayerSchedule";
-import { createDefaultPreferences } from "./core/constants";
+import { clampNumber } from "./core/tarhiimRules";
 import type {
   AudioPlaybackState,
   AudioSlot,
   DailyPrayerSchedule,
   PrayerName,
+  TqnCategory,
   UserPreferences,
 } from "./core/types";
 import { getUserPreferences, saveUserPreferences } from "./core/webDb";
@@ -26,6 +27,10 @@ export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>(() =>
     window.location.hash === "#/admin" ? "admin" : "jadwal"
   );
+  const [selectedSurahId, setSelectedSurahId] = useState<number>(1);
+  const [doaSection, setDoaSection] = useState<"doa" | "maulid">("doa");
+  const [tqnCategory, setTqnCategory] = useState<TqnCategory["id"]>("DAILY");
+
   const [prefs, setPrefs] = useState<UserPreferences>(() => createDefaultPreferences());
   const [schedule, setSchedule] = useState<DailyPrayerSchedule>(() =>
     calculateOfflinePrayerSchedule(createDefaultPreferences())
@@ -41,15 +46,22 @@ export function App() {
     const onHashChange = () => {
       if (window.location.hash === "#/admin") {
         setActiveTab("admin");
+      } else {
+        setActiveTab((prev) => (prev === "admin" ? "jadwal" : prev));
       }
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  const reminderPrefs = useMemo(
+    () => ({ muteMap: prefs.muteMap, tarhiimRules: prefs.tarhiimRules }),
+    [prefs.muteMap, prefs.tarhiimRules]
+  );
+
   useEffect(() => {
-    void scheduleNativePrayerReminders(schedule, prefs);
-  }, [schedule, prefs]);
+    void scheduleNativePrayerReminders(schedule, reminderPrefs);
+  }, [schedule, reminderPrefs]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -97,6 +109,26 @@ export function App() {
     await syncSchedule(currentPrefs, true);
     setIsRefreshingLocation(false);
   }, [syncSchedule]);
+
+  const handleSelectManualCity = useCallback(
+    async (latitude: number, longitude: number) => {
+      setIsRefreshingLocation(true);
+      const currentPrefs = await getUserPreferences();
+      const updatedLocation = buildLocationPreference(latitude, longitude, {
+        source: "manual",
+      });
+      const nextPrefs: UserPreferences = {
+        ...currentPrefs,
+        location: updatedLocation,
+        updatedAt: new Date().toISOString(),
+      };
+      setPrefs(nextPrefs);
+      await saveUserPreferences(nextPrefs);
+      await syncSchedule(nextPrefs, true);
+      setIsRefreshingLocation(false);
+    },
+    [syncSchedule]
+  );
 
   useEffect(() => {
     let active = true;
@@ -196,6 +228,8 @@ export function App() {
           playback={playback}
           isRefreshingLocation={isRefreshingLocation}
           onRefreshLocation={() => void handleRefreshLocation()}
+          onSyncSchedule={() => void syncSchedule(prefs, true)}
+          onOpenSettings={() => handleTabChange("settings")}
           onToggleMute={(p) => void handleToggleMute(p)}
           onVolumeChange={(v) => void handleVolumeChange(v)}
           onPlaySlot={handlePlaySlot}
@@ -206,6 +240,8 @@ export function App() {
 
       {activeTab === "quran" && (
         <QuranPage
+          selectedSurahId={selectedSurahId}
+          onSelectSurahId={setSelectedSurahId}
           readerScale={prefs.readerScale}
           onReaderScaleChange={(d) => void handleReaderScaleChange(d)}
         />
@@ -213,6 +249,8 @@ export function App() {
 
       {activeTab === "doa" && (
         <DoaMaulidPage
+          section={doaSection}
+          onSectionChange={setDoaSection}
           readerScale={prefs.readerScale}
           onReaderScaleChange={(d) => void handleReaderScaleChange(d)}
         />
@@ -220,23 +258,35 @@ export function App() {
 
       {activeTab === "tqn" && (
         <TqnAmaliahPage
+          selectedCategory={tqnCategory}
+          onSelectCategory={setTqnCategory}
           readerScale={prefs.readerScale}
+          onReaderScaleChange={(d) => void handleReaderScaleChange(d)}
           tasbihCounts={prefs.tasbihCounts}
           onUpdateTasbihCount={(id, c) => void handleUpdateTasbihCount(id, c)}
           onOpenAdmin={() => handleTabChange("admin")}
         />
       )}
 
-      {activeTab === "ibadahku" && <IbadahkuPage readerScale={prefs.readerScale} />}
+      {activeTab === "ibadahku" && (
+        <IbadahkuPage
+          readerScale={prefs.readerScale}
+          onReaderScaleChange={(d) => void handleReaderScaleChange(d)}
+        />
+      )}
 
       {activeTab === "settings" && (
         <SettingsPage
           prefs={prefs}
           schedule={schedule}
+          playback={playback}
           isRefreshingLocation={isRefreshingLocation}
           onRefreshLocation={() => void handleRefreshLocation()}
+          onSelectCity={(lat, lon) => void handleSelectManualCity(lat, lon)}
           onSavePreferences={persistPrefs}
+          onVolumeChange={(v) => void handleVolumeChange(v)}
           onPlaySlot={(slot) => handlePlaySlot(slot, "test")}
+          onStopAudio={() => webAudioEngine.stop()}
           onOpenAdmin={() => handleTabChange("admin")}
         />
       )}

@@ -1,6 +1,6 @@
 # Catatan Review & Pembelajaran Mandiri AI
 
-> Auto-generated from `.studio/lessons.json` | Total pelajaran: 12
+> Auto-generated from `.studio/lessons.json` | Total pelajaran: 13
 
 ### [Fase 1] Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor
 - **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
@@ -73,3 +73,9 @@
 - **Pemicu:** Build Tadzkira Android APK gagal di langkah android-actions/setup-android@v3 pada ubuntu-latest
 - **Perubahan Perilaku AI:** Ganti ke actions v5 dan gunakan sdkmanager bawaan runner plus normalisasi CRLF gradlew sebelum assembleDebug
 - **Dicatat:** 2026-12-10T01:58:30.000Z
+
+### [Fase 6] Revisi UI/UX menyeluruh memperbaiki kontras mode gelap (--accent-ink), font offline Plus Jakarta Sans, safe-area Android EdgeToEdge, index 114 surah, pemilih 514 kota, step selector/undo Tasbih, dialog Escape/fokus, dan mengganti ikon bawaan Capacitor dengan logo resmi Tadzkira
+- **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Tinjauan menyeluruh /impeccable (dual-agent Assessment A & B) dan ikon launcher Android APK Tadzkira
+- **Perubahan Perilaku AI:** Selalu jalankan detektor impeccable serta uji penuh Web PWA + sync Capacitor sebelum membangun ulang Android APK
+- **Dicatat:** 2026-12-10T03:05:00.000Z

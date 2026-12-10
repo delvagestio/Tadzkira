@@ -8,7 +8,7 @@ export type AudioSlot =
 
 export type AudioSourceType = "bundled" | "stream_https" | "custom_idb";
 export type ScheduleSource = "KEMENAG_ONLINE" | "OFFLINE_ADHAN";
-export type LocationSource = "geolocation" | "cached" | "default";
+export type LocationSource = "geolocation" | "cached" | "default" | "manual";
 export type ThemePreference = "system" | "light" | "dark";
 
 export interface GeoCoordinates {

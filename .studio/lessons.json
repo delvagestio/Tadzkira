@@ -133,6 +133,17 @@
       "action": "Ganti ke actions v5 dan gunakan sdkmanager bawaan runner plus normalisasi CRLF gradlew sebelum assembleDebug",
       "supermemorySynced": false,
       "createdAt": "2026-12-10T01:58:30.000Z"
+    },
+    {
+      "id": "lesson-1796872000003",
+      "phase": 6,
+      "category": "architecture",
+      "scope": "project",
+      "trigger": "Tinjauan menyeluruh /impeccable (dual-agent Assessment A & B) dan ikon launcher Android APK Tadzkira",
+      "summary": "Revisi UI/UX menyeluruh memperbaiki kontras mode gelap (--accent-ink), font offline Plus Jakarta Sans, safe-area Android EdgeToEdge, index 114 surah, pemilih 514 kota, step selector/undo Tasbih, dialog Escape/fokus, dan mengganti ikon bawaan Capacitor dengan logo resmi Tadzkira",
+      "action": "Selalu jalankan detektor impeccable serta uji penuh Web PWA + sync Capacitor sebelum membangun ulang Android APK",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-10T03:05:00.000Z"
     }
   ]
 }

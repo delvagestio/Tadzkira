@@ -51,7 +51,7 @@ function parseLocalPrayerDate(dateKey: string, hhmm: string): Date | null {
  */
 export function buildNativeReminderPlan(
   schedule: DailyPrayerSchedule,
-  prefs: UserPreferences,
+  prefs: Pick<UserPreferences, "muteMap" | "tarhiimRules">,
   nowMs = Date.now()
 ): PlannedNotificationItem[] {
   const items: PlannedNotificationItem[] = [];
@@ -105,7 +105,7 @@ export function buildNativeReminderPlan(
  */
 export async function scheduleNativePrayerReminders(
   schedule: DailyPrayerSchedule,
-  prefs: UserPreferences
+  prefs: Pick<UserPreferences, "muteMap" | "tarhiimRules">
 ): Promise<number> {
   if (!Capacitor.isNativePlatform()) {
     return 0;

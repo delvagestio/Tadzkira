@@ -13,9 +13,9 @@ Tadzkira embodies a serene, manuscript-inspired Islamic sanctuary aesthetic carr
 * **Warm Alabaster Green (`#fbfdfb`):** Dedicated reading card backdrop for extended Al-Qur'an, Doa, Maulid, and Amaliah passages.
 * **Deep Forest Ink (`#10241b`):** Primary high-contrast body copy, headings, and tabular prayer times.
 * **Soft Pine Slate (`#4a6156`):** Secondary muted labels, Hijri dates, helper captions, and source subtitles.
-* **Sage Hairline (`#d1ded6`):** Subtle 1px structural card and input borders.
-* **Strong Sage Divider (`#b3c7bc`):** Focused input outlines, modal dividers, and interactive boundary edges.
-* **Sanctuary Emerald (`#12633d`):** Primary brand accent, active bottom navigation items, primary CTA buttons, and active mute/toggle states.
+* **Sage Hairline (`#c2d4ca`):** Subtle 1px structural card and input borders.
+* **Strong Sage Divider (`#7b9688`):** Focused input outlines, WCAG 1.4.11 (`>= 3:1`) control boundaries, and interactive dividers.
+* **Sanctuary Emerald (`#12633d`):** Primary brand accent, active navigation pills, primary CTA buttons, and active mute/toggle fills (`--accent-ink` matches `#12633d` on light soft surfaces).
 * **Deep Hover Emerald (`#0d4e2f`):** Pressed and hover states for primary Sanctuary Emerald actions.
 * **Soft Emerald Wash (`#e2f1e8`):** Active row highlights, positive status badges, and subtle selected chip fills.
 * **Heritage Ochre Gold (`#8c5f0d`):** Spiritual heritage accent used for Pondok Pesantren Suryalaya attribution icons, active prayer badges, and manuscript flourishes.
@@ -33,8 +33,9 @@ Tadzkira embodies a serene, manuscript-inspired Islamic sanctuary aesthetic carr
 * **Elevated Pine Surface (`#16261e`):** Elevated mushaf reading pane and modal container background.
 * **Soft Parchment Ink (`#edf4ef`):** Primary readable light text on dark surfaces.
 * **Muted Sage Ink (`#9eb3a7`):** Secondary metadata, Hijri dates, and captions in dark mode.
-* **Deep Pine Border (`#253d31`):** Crisp hairline separators in dark mode (`#365746` for active borders).
-* **Emerald Glow Accent (`#2ea06c`):** Primary interactive buttons and active states (`#38b57c` hover, `#173a29` soft wash).
+* **Deep Pine Border (`#2c4739`):** Crisp hairline separators in dark mode (`#527d66` `--border-strong` for WCAG `>= 3:1` control boundaries).
+* **Emerald Glow Accent (`#2ea06c`):** Primary filled buttons paired with `#0b1410` dark contrast text (`#38b57c` hover, `#173a29` soft wash).
+* **Emerald Soft-Wash Ink (`#6ee7b7` `--accent-ink`):** High-contrast dark-mode emerald text/icon ink rendered on dark `#173a29` soft-wash badges and pills (`>= 7:1` WCAG AA/AAA).
 * **Warm Lantern Gold (`#e9c46a`):** Dark-mode Heritage Gold text and PP Suryalaya citation icon (`#2e240e` warm dark badge surface).
 * **Deep Hero Pine (`#103725`):** Calm deep forest hero countdown card surface paired with `#f1f7f3` hero text.
 
@@ -45,21 +46,22 @@ Designed to remain clearly distinguishable and accessible without harsh neon sat
 * **Iqlab:** Calm Sapphire Indigo (`#1d4ed8` light / `#60a5fa` dark)
 * **Qalqalah:** Deep Teal Cerulean (`#0f766e` light / `#2dd4bf` dark)
 * **Mad Wajib & Jaiz:** Muted Crimson Rose (`#be123c` light / `#fb7185` dark)
-* **Idgham Bilaghunnah & Silent Letters:** Soft Stone Gray (`#64748b` light / `#94a3b8` dark)
+* **Idgham Bilaghunnah & Silent Letters:** Soft Slate Charcoal (`#475569` light / `#94a3b8` dark)
 
 ## 3. Typography Rules
-* **UI & Latin Transliteration Font:** Plus Jakarta Sans with clean humanist geometry—bold weight (700) for hero countdowns and screen titles, semi-bold (600) for section headers and button labels, and regular (400) for Indonesian translations and helper copy. All digital prayer clocks, countdown timers, and Tasbih counters enforce `tabular-nums` so digits never jitter as seconds tick.
+* **UI & Latin Transliteration Font:** Self-hosted variable **Plus Jakarta Sans** (`400`–`700`, normal & italic `.woff2` under `apps/web/public/fonts/`)—bold weight (700) for hero countdowns and screen titles, semi-bold (600) for section headers and button labels, and regular (400) for Indonesian translations and helper copy. All digital prayer clocks, countdown timers, and Tasbih counters enforce `tabular-nums` so digits never jitter as seconds tick.
 * **Sacred Arabic Mushaf Font:** Official Kemenag RI **LPMQ Isep Misbah** (`LPMQ-Isep-Misbah.woff2`, bundled offline), right-to-left (`dir="rtl"`), Arabic ligatures enabled (`"liga" 1, "calt" 1`), generous `2.2` line height and spacious vertical padding so diacritics (harakat), Tajweed colors, and verse markers never clip or collide.
 * **Reader Accessibility Scale:** User-adjustable `A-` / `A+` typography scale persisted locally for Al-Qur'an, Doa Harian, Amaliah TQN, Maulid, and Sholat Sunnah.
 
 ## 4. Component Stylings
-* **Buttons:** Gently pill-shaped (`9999px`) for quick filters and audio controls, and softly rounded (`12px`) for primary Sanctuary Emerald form actions. All interactive targets enforce a minimum `44px` touch height with crisp tactile press feedback (`scale(0.97)` on active tap).
-* **Cards & Containers:** Softly rounded (`16px`) cards framed by a crisp `1px` Sage Hairline border with whisper-soft elevation instead of heavy drop shadows.
-* **Inputs & Forms:** Crisp Ivory White fill with `12px` rounded corners, Sage Hairline border, and a clear Sanctuary Emerald focus ring.
-* **Mobile Bottom Navigation:** Calm fixed 5-item bottom tab bar (`Jadwal`, `Al-Qur'an`, `Doa & Maulid`, `Amaliah TQN`, `Ibadahku`) with generous touch spacing and top-right Settings icon access.
-* **Mushaf Reading Cards:** Warm Alabaster Green or Crisp Ivory surfaces pairing spacious RTL LPMQ Arabic text at the top, optional muted Latin transliteration below, and clear Indonesian translation with quick Copy and Bookmark actions.
+* **Buttons:** Gently pill-shaped (`9999px`) for quick filters and audio controls, and softly rounded (`12px`) for primary Sanctuary Emerald form actions. All interactive targets (including custom range sliders and steppers) enforce a minimum `44px` touch height with `:focus-visible` outlines, `aria-current`/`aria-pressed` semantics, and crisp tactile press feedback (`scale(0.97)` on active tap).
+* **Cards & Containers:** Softly rounded (`16px`) cards framed by a crisp `1px` Sage Hairline border with whisper-soft elevation instead of nested bordered clutter.
+* **Accessible Dialogs (`ModalDialog`):** Center modals and drawers support `Escape` dismissal, backdrop clicks, body scroll lock, initial focus assignment, and focus restoration.
+* **Mobile Bottom Navigation & Android Edge-to-Edge Safe Areas:** Calm fixed 5-item bottom tab bar (`Jadwal`, `Al-Qur'an`, `Doa & Maulid`, `Amaliah TQN`, `Ibadahku`) using `env(safe-area-inset-top)` / `env(safe-area-inset-bottom)` padding and `overscroll-behavior-y: contain`, keeping admin access focused inside Settings and `#/admin`.
+* **Official Tadzkira Brand & Android Adaptive Icons:** Android APK (`ic_launcher`, `ic_launcher_round`, adaptive `ic_launcher_foreground` + Android 13 monochrome vector, mipmaps `mdpi`–`xxxhdpi`) and PWA manifest (`192px`, `512px`, `maskable`, `apple-touch-icon`) use the official emerald-gold dome, mihrab, crescent moon, and twin acoustic wave emblem.
+* **Mushaf Reading Cards:** Warm Alabaster Green or Crisp Ivory surfaces (with flat inline mode inside accordions) pairing spacious RTL LPMQ Arabic text at the top, optional muted Latin transliteration below, and clear Indonesian translation with guarded Copy and Bookmark jump actions.
 * **PP Suryalaya Verification Badge:** Pill-shaped Warm Parchment Gold badge with Heritage Ochre Gold border and verification icon reading official Pondok Pesantren Suryalaya citation metadata on every TQN Amaliah and Sholat Sunnah (*Abah Anom*) screen.
-* **Interactive Tasbih Counter:** Ergonomic centered circular Sanctuary Emerald tap ring with large `tabular-nums` current count / target cycle (e.g., 33, 99, 165), subtle ripple feedback, and guarded Reset confirmation.
+* **Interactive Tasbih Counter:** Ergonomic centered circular Sanctuary Emerald tap ring allowing step-item selection, standalone `33`/`99`/`165` presets, `-1` undo correction, large `tabular-nums` current count / target cycle, round completion indicator, and guarded Reset `alertdialog`.
 * **Decorative Non-Clickable Emblems:** The Tadzkira geometric lantern logo and per-prayer phase icons use `cursor: default`, zero press scaling, and calm animations strictly wrapped in `prefers-reduced-motion` guards.
 
 ## 5. Layout Principles & UI Hygiene Guardrails
