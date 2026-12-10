@@ -1,0 +1,22 @@
+# Host-loopback Compose override for Linux homeservers where native PostgreSQL
+# binds strictly to 127.0.0.1:5432 and cloudflared runs in host network mode.
+services:
+  api:
+    network_mode: host
+    ports: !reset []
+    extra_hosts: !reset []
+    environment:
+      BIND_HOST: "127.0.0.1"
+
+  web:
+    network_mode: host
+    ports: !reset []
+    environment:
+      NGINX_LISTEN: "127.0.0.1:8088"
+      API_UPSTREAM: "http://127.0.0.1:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8088/index.html"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

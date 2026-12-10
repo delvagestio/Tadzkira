@@ -31,7 +31,56 @@ export function formatHijriDate(date: Date): string {
   }
 }
 
-function formatClockHHmm(date: Date): string {
+const WIT_PROVINCE_PREFIXES = new Set(["31", "32", "33", "34"]);
+const WITA_PROVINCE_PREFIXES = new Set([
+  "17",
+  "18",
+  "19",
+  "21",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "30",
+]);
+
+export function resolveIndonesianTimeZone(kemenagCityId?: string): string | undefined {
+  if (!kemenagCityId || kemenagCityId.length < 2) {
+    return undefined;
+  }
+  const prefix = kemenagCityId.slice(0, 2);
+  if (WIT_PROVINCE_PREFIXES.has(prefix)) {
+    return "Asia/Jayapura";
+  }
+  if (WITA_PROVINCE_PREFIXES.has(prefix)) {
+    return "Asia/Makassar";
+  }
+  return "Asia/Jakarta";
+}
+
+function formatClockHHmm(date: Date, timeZone?: string): string {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone,
+      }).formatToParts(date);
+      const rawHour = parts.find((part) => part.type === "hour")?.value;
+      const rawMinute = parts.find((part) => part.type === "minute")?.value;
+      if (rawHour && rawMinute) {
+        const hh = rawHour === "24" ? "00" : rawHour.padStart(2, "0");
+        const mm = rawMinute.padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+    } catch {
+      // Fall back to device local clock below if Intl timezone is unsupported.
+    }
+  }
   const hh = String(date.getHours()).padStart(2, "0");
   const mm = String(date.getMinutes()).padStart(2, "0");
   return `${hh}:${mm}`;
@@ -51,12 +100,13 @@ export function calculateOfflinePrayerSchedule(
   params.adjustments.isha = 2;
 
   const times = new PrayerTimes(coordinates, date, params);
+  const timeZone = resolveIndonesianTimeZone(prefs.location.kemenagCityId);
   const prayerTimes: PrayerTimesMap = {
-    subuh: formatClockHHmm(times.fajr),
-    dzuhur: formatClockHHmm(times.dhuhr),
-    ashar: formatClockHHmm(times.asr),
-    maghrib: formatClockHHmm(times.maghrib),
-    isya: formatClockHHmm(times.isha),
+    subuh: formatClockHHmm(times.fajr, timeZone),
+    dzuhur: formatClockHHmm(times.dhuhr, timeZone),
+    ashar: formatClockHHmm(times.asr, timeZone),
+    maghrib: formatClockHHmm(times.maghrib, timeZone),
+    isya: formatClockHHmm(times.isha, timeZone),
   };
 
   return {

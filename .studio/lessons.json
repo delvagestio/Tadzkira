@@ -111,6 +111,28 @@
       "action": "Jaga dokumentasi README, docs, GEMINI.md, serta .studio selalu selaras dengan hasil uji otomatis aktual sebelum rilis",
       "supermemorySynced": false,
       "createdAt": "2026-12-09T19:09:44.731Z"
+    },
+    {
+      "id": "lesson-1796867800001",
+      "phase": 5,
+      "category": "mistake",
+      "scope": "global",
+      "trigger": "Tadzkira CI gagal di ubuntu-latest (UTC) pada prayerSchedule.test.ts web-pwa dan browser-extension",
+      "summary": "Fungsi formatClockHHmm memakai jam lokal OS sehingga uji jadwal sholat Indonesia gagal di runner CI bertipe UTC",
+      "action": "Petakan zona waktu WIB/WITA/WIT dari kode kota Kemenag via Intl.DateTimeFormat di apps/web dan set TZ Asia/Jakarta di CI",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-10T01:58:00.000Z"
+    },
+    {
+      "id": "lesson-1796867800002",
+      "phase": 6,
+      "category": "mistake",
+      "scope": "project",
+      "trigger": "Build Tadzkira Android APK gagal di langkah android-actions/setup-android@v3 pada ubuntu-latest",
+      "summary": "Action setup-android@v3 gagal dan memakai Node 20 deprecated, padahal runner ubuntu-latest sudah menyertakan Android SDK di ANDROID_HOME",
+      "action": "Ganti ke actions v5 dan gunakan sdkmanager bawaan runner plus normalisasi CRLF gradlew sebelum assembleDebug",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-10T01:58:30.000Z"
     }
   ]
 }

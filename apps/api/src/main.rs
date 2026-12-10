@@ -1,4 +1,4 @@
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 
 use sqlx::postgres::PgPoolOptions;
 use tadzkira_api::{
@@ -40,7 +40,12 @@ async fn main() {
         .await
         .expect("Gagal menyelaraskan akun admin dari environment");
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], config.port));
+    let bind_ip: IpAddr = config
+        .bind_host
+        .parse()
+        .map_err(|_| format!("BIND_HOST tidak valid: {}", config.bind_host))
+        .expect("BIND_HOST harus berupa alamat IP valid");
+    let addr = SocketAddr::new(bind_ip, config.port);
     let app = build_router(AppState {
         pool,
         config,

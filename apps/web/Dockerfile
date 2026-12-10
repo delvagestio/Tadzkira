@@ -12,7 +12,11 @@ RUN npm run build
 
 FROM nginx:1.27-alpine AS runtime
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+ENV NGINX_LISTEN=80
+ENV API_UPSTREAM=http://api:8080
+ENV NGINX_ENVSUBST_FILTER="^(NGINX_LISTEN|API_UPSTREAM)$"
+
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80

@@ -3,6 +3,7 @@ use std::env;
 #[derive(Clone, Debug)]
 pub struct AppConfig {
     pub database_url: String,
+    pub bind_host: String,
     pub port: u16,
     pub cors_allowed_origins: Vec<String>,
     pub admin_email: String,
@@ -18,6 +19,11 @@ impl AppConfig {
 
         let database_url = env::var("DATABASE_URL")
             .map_err(|_| "DATABASE_URL wajib diisi pada environment atau .env".to_string())?;
+        let bind_host = env::var("BIND_HOST")
+            .ok()
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| "0.0.0.0".to_string());
         let port = env::var("PORT")
             .ok()
             .and_then(|v| v.parse::<u16>().ok())
@@ -43,6 +49,7 @@ impl AppConfig {
 
         Ok(Self {
             database_url,
+            bind_host,
             port,
             cors_allowed_origins,
             admin_email,

@@ -1,6 +1,6 @@
 # Catatan Review & Pembelajaran Mandiri AI
 
-> Auto-generated from `.studio/lessons.json` | Total pelajaran: 10
+> Auto-generated from `.studio/lessons.json` | Total pelajaran: 12
 
 ### [Fase 1] Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor
 - **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
@@ -61,3 +61,15 @@
 - **Pemicu:** Tahap 6 penyelesaian Capacitor Android APK, Docker Compose homeserver, dan dokumentasi rilis
 - **Perubahan Perilaku AI:** Jaga dokumentasi README, docs, GEMINI.md, serta .studio selalu selaras dengan hasil uji otomatis aktual sebelum rilis
 - **Dicatat:** 2026-12-09T19:09:44.731Z
+
+### [Fase 5] Fungsi formatClockHHmm memakai jam lokal OS sehingga uji jadwal sholat Indonesia gagal di runner CI bertipe UTC
+- **Kategori:** mistake | **Cakupan:** global | **Supermemory:** Lokal
+- **Pemicu:** Tadzkira CI gagal di ubuntu-latest (UTC) pada prayerSchedule.test.ts web-pwa dan browser-extension
+- **Perubahan Perilaku AI:** Petakan zona waktu WIB/WITA/WIT dari kode kota Kemenag via Intl.DateTimeFormat di apps/web dan set TZ Asia/Jakarta di CI
+- **Dicatat:** 2026-12-10T01:58:00.000Z
+
+### [Fase 6] Action setup-android@v3 gagal dan memakai Node 20 deprecated, padahal runner ubuntu-latest sudah menyertakan Android SDK di ANDROID_HOME
+- **Kategori:** mistake | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Build Tadzkira Android APK gagal di langkah android-actions/setup-android@v3 pada ubuntu-latest
+- **Perubahan Perilaku AI:** Ganti ke actions v5 dan gunakan sdkmanager bawaan runner plus normalisasi CRLF gradlew sebelum assembleDebug
+- **Dicatat:** 2026-12-10T01:58:30.000Z

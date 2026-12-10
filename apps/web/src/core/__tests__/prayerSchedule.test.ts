@@ -6,6 +6,7 @@ import {
   calculateOfflinePrayerSchedule,
   fetchKemenagOnlineSchedule,
   getOrComputeDailySchedule,
+  resolveIndonesianTimeZone,
 } from "../prayerSchedule";
 
 const KEMENAG_TIMES = {
@@ -32,16 +33,32 @@ function mockFailingFetch(): typeof fetch {
 }
 
 describe("prayerSchedule & audio validation", () => {
-  it("menghitung jadwal 5 waktu offline Kemenag RI yang valid", () => {
+  it("memetakan zona waktu Indonesia (WIB, WITA, WIT) dari kode kota Kemenag", () => {
+    expect(resolveIndonesianTimeZone("1301")).toBe("Asia/Jakarta");
+    expect(resolveIndonesianTimeZone("1701")).toBe("Asia/Makassar");
+    expect(resolveIndonesianTimeZone("3301")).toBe("Asia/Jayapura");
+    expect(resolveIndonesianTimeZone(undefined)).toBeUndefined();
+  });
+
+  it("menghitung jadwal 5 waktu offline Kemenag RI yang valid di WIB dan WIT", () => {
     const jakarta = calculateOfflinePrayerSchedule(
       createDefaultPreferences(),
-      new Date(2026, 11, 9)
+      new Date(Date.UTC(2026, 11, 9, 5, 0, 0))
     );
-    expect(jakarta.source).toBe("OFFLINE_ADHAN");
-    expect(jakarta.times.subuh < jakarta.times.dzuhur).toBe(true);
-    expect(jakarta.times.dzuhur < jakarta.times.ashar).toBe(true);
-    expect(jakarta.times.ashar < jakarta.times.maghrib).toBe(true);
-    expect(jakarta.times.maghrib < jakarta.times.isya).toBe(true);
+    const jayapura = calculateOfflinePrayerSchedule(
+      {
+        ...createDefaultPreferences(),
+        location: buildLocationPreference(-2.5916, 140.669),
+      },
+      new Date(Date.UTC(2026, 11, 9, 5, 0, 0))
+    );
+    for (const schedule of [jakarta, jayapura]) {
+      expect(schedule.source).toBe("OFFLINE_ADHAN");
+      expect(schedule.times.subuh < schedule.times.dzuhur).toBe(true);
+      expect(schedule.times.dzuhur < schedule.times.ashar).toBe(true);
+      expect(schedule.times.ashar < schedule.times.maghrib).toBe(true);
+      expect(schedule.times.maghrib < schedule.times.isya).toBe(true);
+    }
   });
 
   it("menyinkronkan jadwal online MyQuran dan memakai cadangan offline saat gagal", async () => {
