@@ -8,6 +8,11 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
+    SystemBars: {
+      insetsHandling: "native",
+      style: "DEFAULT",
+      hidden: false,
+    },
     LocalNotifications: {
       iconColor: "#115736",
     },

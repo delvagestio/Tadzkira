@@ -144,6 +144,17 @@
       "action": "Selalu jalankan detektor impeccable serta uji penuh Web PWA + sync Capacitor sebelum membangun ulang Android APK",
       "supermemorySynced": false,
       "createdAt": "2026-12-10T03:05:00.000Z"
+    },
+    {
+      "id": "lesson-1796950000004",
+      "phase": 6,
+      "category": "mistake",
+      "scope": "project",
+      "trigger": "Uji perangkat Android nyata: WebView bertabrakan dengan jam/baterai atas dan tombol navigasi bawah, plus integrasi komponen shadcn/ui",
+      "summary": "Gabungan viewport-fit=cover + EdgeToEdge membuat Capacitor 9 SystemBars me-nol-kan padding DecorView di WebView>=140 sementara label tab bawah 2 kata terpotong",
+      "action": "Hapus viewport-fit=cover, set SystemBars insetsHandling=native + sync tema di Android, gunakan 1-kata tab seluler, dan pasang komponen Radix/shadcn/ui (Sheet, Tabs, Accordion, Dialog, Slider, Switch, Sonner)",
+      "supermemorySynced": false,
+      "createdAt": "2026-12-11T05:05:00.000Z"
     }
   ]
 }

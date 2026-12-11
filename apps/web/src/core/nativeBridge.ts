@@ -1,6 +1,11 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
-import type { DailyPrayerSchedule, PrayerName, UserPreferences } from "./types";
+import type {
+  DailyPrayerSchedule,
+  PrayerName,
+  ThemePreference,
+  UserPreferences,
+} from "./types";
 
 export interface PlannedNotificationItem {
   id: number;
@@ -32,6 +37,26 @@ export function getRuntimePlatform(): "android" | "web" {
     return "android";
   }
   return "web";
+}
+
+/**
+ * Sync native Android status bar and navigation bar icon contrast with active theme.
+ */
+export async function syncNativeSystemBars(theme: ThemePreference): Promise<void> {
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
+  try {
+    const style =
+      theme === "light"
+        ? SystemBarsStyle.Light
+        : theme === "dark"
+          ? SystemBarsStyle.Dark
+          : SystemBarsStyle.Default;
+    await SystemBars.setStyle({ style });
+  } catch {
+    // Ignore when WebView SystemBars bridge is unavailable.
+  }
 }
 
 function parseLocalPrayerDate(dateKey: string, hhmm: string): Date | null {

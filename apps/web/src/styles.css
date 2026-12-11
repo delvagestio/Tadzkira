@@ -390,64 +390,51 @@
 }
 
 .safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
 }
 
 .safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
 }
 
 .safe-main-pb {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(5rem + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
 }
 
 @media (min-width: 768px) {
   .safe-main-pb {
-    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(2.5rem + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
   }
 }
 
-.tadzkira-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 44px;
-  background: transparent;
-  cursor: pointer;
+@keyframes accordionDown {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
 }
 
-.tadzkira-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 9999px;
-  background-color: var(--surface-muted);
-  border: 1px solid var(--border);
+@keyframes accordionUp {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
 }
 
-.tadzkira-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  margin-top: -10px;
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  background-color: var(--surface);
-  border: 3px solid var(--accent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+.tadzkira-accordion-content[data-state="open"] {
+  animation: accordionDown 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.tadzkira-slider::-moz-range-track {
-  height: 6px;
-  border-radius: 9999px;
-  background-color: var(--surface-muted);
-  border: 1px solid var(--border);
-}
-
-.tadzkira-slider::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  background-color: var(--surface);
-  border: 3px solid var(--accent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+.tadzkira-accordion-content[data-state="closed"] {
+  animation: accordionUp 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 ::selection {

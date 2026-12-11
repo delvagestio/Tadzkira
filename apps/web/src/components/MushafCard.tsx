@@ -1,5 +1,7 @@
 import { AlertCircle, Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export interface MushafCardProps {
   id?: string;
@@ -54,8 +56,10 @@ export function MushafCard({
       }
       await navigator.clipboard.writeText(copyPayload);
       setCopyStatus("copied");
+      toast.success("Naskah disalin ke papan klip.");
     } catch {
       setCopyStatus("failed");
+      toast.error("Gagal menyalin naskah di peramban ini.");
     }
 
     timerRef.current = window.setTimeout(() => setCopyStatus("idle"), 2000);
@@ -92,7 +96,7 @@ export function MushafCard({
       {latinText && (
         <p
           style={{ fontSize: `${Math.round(13 * Math.max(0.92, readerScale * 0.95))}px` }}
-          className="mt-3 max-w-[70ch] italic leading-relaxed text-muted"
+          className="mt-3 max-w-[70ch] leading-relaxed text-muted italic"
         >
           {latinText}
         </p>
@@ -109,11 +113,11 @@ export function MushafCard({
         <footer className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
           <div>{footerExtra}</div>
           {copyPayload && (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="pill"
               onClick={handleCopy}
               aria-live="polite"
-              className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-text hover:bg-surface-muted"
             >
               {copyStatus === "copied" ? (
                 <>
@@ -123,7 +127,7 @@ export function MushafCard({
               ) : copyStatus === "failed" ? (
                 <>
                   <AlertCircle className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
-                  <span className="text-danger">Gagal menyalin</span>
+                  <span className="text-danger">Gagal</span>
                 </>
               ) : (
                 <>
@@ -131,7 +135,7 @@ export function MushafCard({
                   <span>Salin</span>
                 </>
               )}
-            </button>
+            </Button>
           )}
         </footer>
       )}

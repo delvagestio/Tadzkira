@@ -16,11 +16,22 @@
   "dependencies": {
     "@capacitor/core": "^9.1.1",
     "@capacitor/local-notifications": "^9.0.0",
+    "@radix-ui/react-accordion": "^1.3.4",
+    "@radix-ui/react-alert-dialog": "^1.2.4",
+    "@radix-ui/react-dialog": "^1.3.4",
+    "@radix-ui/react-separator": "^1.2.3",
+    "@radix-ui/react-slider": "^1.6.4",
+    "@radix-ui/react-switch": "^1.4.4",
+    "@radix-ui/react-tabs": "^1.2.4",
     "@tanstack/react-query": "^5.108.7",
     "adhan": "^4.4.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
     "zod": "^3.24.0"
   },
   "devDependencies": {

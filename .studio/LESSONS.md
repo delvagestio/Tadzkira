@@ -1,6 +1,6 @@
 # Catatan Review & Pembelajaran Mandiri AI
 
-> Auto-generated from `.studio/lessons.json` | Total pelajaran: 13
+> Auto-generated from `.studio/lessons.json` | Total pelajaran: 14
 
 ### [Fase 1] Tahap 2 membangun Web PWA fullstack terlebih dahulu baru dibungkus menjadi APK Android via Capacitor
 - **Kategori:** architecture | **Cakupan:** project | **Supermemory:** Lokal
@@ -79,3 +79,9 @@
 - **Pemicu:** Tinjauan menyeluruh /impeccable (dual-agent Assessment A & B) dan ikon launcher Android APK Tadzkira
 - **Perubahan Perilaku AI:** Selalu jalankan detektor impeccable serta uji penuh Web PWA + sync Capacitor sebelum membangun ulang Android APK
 - **Dicatat:** 2026-12-10T03:05:00.000Z
+
+### [Fase 6] Gabungan viewport-fit=cover + EdgeToEdge membuat Capacitor 9 SystemBars me-nol-kan padding DecorView di WebView>=140 sementara label tab bawah 2 kata terpotong
+- **Kategori:** mistake | **Cakupan:** project | **Supermemory:** Lokal
+- **Pemicu:** Uji perangkat Android nyata: WebView bertabrakan dengan jam/baterai atas dan tombol navigasi bawah, plus integrasi komponen shadcn/ui
+- **Perubahan Perilaku AI:** Hapus viewport-fit=cover, set SystemBars insetsHandling=native + sync tema di Android, gunakan 1-kata tab seluler, dan pasang komponen Radix/shadcn/ui (Sheet, Tabs, Accordion, Dialog, Slider, Switch, Sonner)
+- **Dicatat:** 2026-12-11T05:05:00.000Z

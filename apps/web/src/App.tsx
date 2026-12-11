@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell, type AppTab } from "./components/AppShell";
 import { createDefaultPreferences } from "./core/constants";
+import { Toaster } from "./components/ui/sonner";
 import { webAudioEngine } from "./core/audioEngine";
 import { buildLocationPreference, requestBrowserGeolocation } from "./core/location";
-import { scheduleNativePrayerReminders } from "./core/nativeBridge";
+import { scheduleNativePrayerReminders, syncNativeSystemBars } from "./core/nativeBridge";
 import { calculateOfflinePrayerSchedule, getOrComputeDailySchedule } from "./core/prayerSchedule";
 import { clampNumber } from "./core/tarhiimRules";
 import type {
@@ -68,6 +69,7 @@ export function App() {
     root.classList.remove("light", "dark");
     if (prefs.theme === "light") root.classList.add("light");
     if (prefs.theme === "dark") root.classList.add("dark");
+    void syncNativeSystemBars(prefs.theme);
   }, [prefs.theme]);
 
   const syncSchedule = useCallback(
@@ -292,6 +294,7 @@ export function App() {
       )}
 
       {activeTab === "admin" && <AdminPage onExitAdmin={() => handleTabChange("jadwal")} />}
+      <Toaster />
     </AppShell>
   );
 }

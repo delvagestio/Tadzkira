@@ -3,17 +3,34 @@ import {
   AlertTriangle,
   BookOpen,
   Check,
-  ChevronDown,
   Copy,
   MapPin,
   RefreshCw,
   Square,
   Volume2,
   VolumeX,
-  X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ModalDialog } from "../components/ModalDialog";
+import { toast } from "sonner";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 import { MushafCard } from "../components/MushafCard";
 import { PrayerPhaseIcon } from "../components/PrayerIcons";
 import { ReaderScaleControl } from "../components/ReaderScaleControl";
@@ -283,11 +300,15 @@ export function DashboardPage({
       }
       await navigator.clipboard.writeText(text);
       setCopyStatus("copied");
+      toast.success("Hadits disalin ke papan klip.");
     } catch {
       setCopyStatus("failed");
+      toast.error("Gagal menyalin hadits.");
     }
     copyTimerRef.current = window.setTimeout(() => setCopyStatus("idle"), 2000);
   }
+
+  const volumePct = Math.round(prefs.volume * 100);
 
   return (
     <div className="tadzkira-enter space-y-4">
@@ -304,25 +325,27 @@ export function DashboardPage({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={onOpenSettings}
-              className="tadzkira-press inline-flex min-h-[44px] items-center rounded-full border border-gold/50 bg-surface px-3.5 text-xs font-semibold text-gold hover:bg-surface-muted"
+              className="border-gold/50 text-gold"
             >
               Pilih kota
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={onRefreshLocation}
               disabled={isRefreshingLocation}
-              className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-gold/50 bg-surface px-3.5 text-xs font-semibold text-gold hover:bg-surface-muted disabled:opacity-60"
+              className="border-gold/50 text-gold"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshingLocation ? "animate-spin" : ""}`}
                 aria-hidden="true"
               />
               <span>Coba lagi</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -333,17 +356,12 @@ export function DashboardPage({
           className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface-elevated px-4 py-2.5 text-xs text-muted"
         >
           <p className="min-w-0 flex-1">
-            Sinkron online Kemenag RI tertunda ({schedule.syncError}). Jadwal dihitung offline dengan
-            standar Kemenag RI.
+            Sinkron online Kemenag RI tertunda ({schedule.syncError}). Jadwal dihitung offline.
           </p>
-          <button
-            type="button"
-            onClick={onSyncSchedule}
-            className="tadzkira-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-accent-ink hover:bg-accent-soft"
-          >
+          <Button variant="soft" size="sm" onClick={onSyncSchedule}>
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Sinkron lagi</span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -354,22 +372,23 @@ export function DashboardPage({
       />
 
       {/* Streamlined 5 Daily Prayer Rows */}
-      <section aria-label="Jadwal Sholat 5 Waktu" className="rounded-2xl border border-border bg-surface">
+      <Card aria-label="Jadwal Sholat 5 Waktu">
         <header className="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 className="text-sm font-semibold text-text">Jadwal Sholat Hari Ini</h2>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={onRefreshLocation}
             disabled={isRefreshingLocation}
             aria-label="Perbarui Lokasi & Jadwal"
-            className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-accent-ink hover:bg-accent-soft disabled:opacity-60"
+            className="text-accent-ink hover:bg-accent-soft"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshingLocation ? "animate-spin" : ""}`}
               aria-hidden="true"
             />
             <span>Perbarui</span>
-          </button>
+          </Button>
         </header>
 
         <ul className="divide-y divide-border">
@@ -393,19 +412,16 @@ export function DashboardPage({
                     <PrayerPhaseIcon prayer={prayer} className="h-5 w-5" />
                   </span>
                   <span className="text-sm font-semibold text-text">{PRAYER_LABELS[prayer]}</span>
-                  {isNext && (
-                    <span className="rounded-full border border-border-strong bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-accent-ink">
-                      Berikutnya
-                    </span>
-                  )}
+                  {isNext && <Badge variant="outline" className="text-accent-ink">Berikutnya</Badge>}
                 </div>
 
                 <div className="flex items-center gap-2.5">
                   <span className="font-mono text-base font-bold tabular-nums text-text">
                     {schedule.times[prayer]}
                   </span>
-                  <button
-                    type="button"
+                  <Button
+                    variant={isMuted ? "secondary" : "soft"}
+                    size="icon"
                     onClick={() => onToggleMute(prayer)}
                     aria-pressed={isMuted}
                     aria-label={
@@ -413,114 +429,105 @@ export function DashboardPage({
                         ? `Aktifkan pengingat ${PRAYER_LABELS[prayer]}`
                         : `Bisukan pengingat ${PRAYER_LABELS[prayer]}`
                     }
-                    className={`tadzkira-press inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border ${
-                      isMuted
-                        ? "border-border bg-surface-muted text-muted"
-                        : "border-accent/30 bg-accent-soft text-accent-ink"
-                    }`}
+                    className={isMuted ? "text-muted" : ""}
                   >
                     {isMuted ? (
                       <VolumeX className="h-4 w-4" aria-hidden="true" />
                     ) : (
                       <Volume2 className="h-4 w-4" aria-hidden="true" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </li>
             );
           })}
         </ul>
-      </section>
+      </Card>
 
       {/* Summary-first 5-minute Shahih Hadith Card */}
-      <section
-        aria-label="Hadits Shahih 5 Menit"
-        className="rounded-2xl border border-border bg-surface-elevated p-4"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            <span>Hadits Shahih • 5 Menit</span>
-          </span>
-          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-muted">
-            {activeHadith.narrator} No. {activeHadith.number}
-          </span>
-        </div>
-
-        <p className="mt-2.5 max-w-[70ch] text-sm leading-relaxed text-text">{hadithSummary}</p>
-
-        <div className="mt-3 flex justify-end">
-          <button
-            type="button"
-            onClick={handleOpenHadithModal}
-            className="tadzkira-press inline-flex min-h-[44px] items-center rounded-full bg-accent-soft px-4 text-xs font-semibold text-accent-ink hover:bg-accent hover:text-accent-contrast"
-          >
-            Tampilkan semua
-          </button>
-        </div>
-      </section>
-
-      {/* Quick Audio Controls */}
-      <section aria-label="Kontrol Audio Cepat" className="rounded-2xl border border-border bg-surface p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-text">Kontrol Audio Pengingat</h2>
-            <p className="text-xs text-muted">
-              {playback.isPlaying && playback.trackSlot
-                ? `Sedang memutar: ${AUDIO_SLOT_LABELS[playback.trackSlot]}`
-                : playback.errorMessage ?? "Siap memutar Tarhiim, Adzan, dan Doa."}
-            </p>
+      <Card aria-label="Hadits Shahih 5 Menit" className="bg-surface-elevated">
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <span>Hadits Shahih • 5 Menit</span>
+            </span>
+            <Badge variant="muted">
+              {activeHadith.narrator} No. {activeHadith.number}
+            </Badge>
           </div>
-          {playback.isPlaying && (
-            <button
-              type="button"
-              onClick={onStopAudio}
-              className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-danger px-4 text-xs font-semibold text-danger-contrast"
-            >
-              <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              <span>Hentikan</span>
-            </button>
-          )}
-        </div>
 
-        <div className="mt-2 flex items-center gap-3">
-          <Volume2 className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(prefs.volume * 100)}
-            onChange={(e) => onVolumeChange(Number(e.target.value) / 100)}
-            aria-label="Volume audio pengingat"
-            className="tadzkira-slider w-full"
-          />
-          <span className="w-10 text-right font-mono text-xs font-semibold tabular-nums text-muted">
-            {Math.round(prefs.volume * 100)}%
-          </span>
-        </div>
+          <p className="max-w-[70ch] text-sm leading-relaxed text-text">{hadithSummary}</p>
 
-        <details className="group mt-2 border-t border-border/70 pt-2">
-          <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-xs font-semibold text-accent-ink">
-            <span>Uji suara pengingat</span>
-            <ChevronDown
-              className="h-4 w-4 transition-transform group-open:rotate-180"
-              aria-hidden="true"
+          <div className="flex justify-end">
+            <Button variant="soft" size="pill" onClick={handleOpenHadithModal}>
+              Tampilkan semua
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Quick Audio Controls with shadcn Slider & Accordion disclosure */}
+      <Card aria-label="Kontrol Audio Cepat">
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-text">Kontrol Audio Pengingat</h2>
+              <p className="text-xs text-muted">
+                {playback.isPlaying && playback.trackSlot
+                  ? `Sedang memutar: ${AUDIO_SLOT_LABELS[playback.trackSlot]}`
+                  : playback.errorMessage ?? "Siap memutar Tarhiim, Adzan, dan Doa."}
+              </p>
+            </div>
+            {playback.isPlaying && (
+              <Button variant="destructive" size="pill" onClick={onStopAudio}>
+                <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Hentikan</span>
+              </Button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Volume2 className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+            <Slider
+              min={0}
+              max={100}
+              step={1}
+              value={[volumePct]}
+              onValueChange={(vals) => onVolumeChange((vals[0] ?? 0) / 100)}
+              aria-label="Volume audio pengingat"
+              className="flex-1"
             />
-          </summary>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {(["tarhiim", "adzan_subuh", "adzan_regular", "doa_adzan"] as const).map((slot) => (
-              <button
-                key={slot}
-                type="button"
-                onClick={() => onPlaySlot(slot, "test")}
-                className="tadzkira-press min-h-[44px] rounded-full border border-border bg-surface-muted px-3.5 text-xs font-semibold text-text hover:border-accent"
-              >
-                Uji {AUDIO_SLOT_LABELS[slot]}
-              </button>
-            ))}
+            <span className="w-10 text-right font-mono text-xs font-semibold tabular-nums text-muted">
+              {volumePct}%
+            </span>
           </div>
-        </details>
-      </section>
+
+          <Accordion type="single" collapsible>
+            <AccordionItem value="test-audio" className="border-border/80">
+              <AccordionTrigger className="min-h-[44px] py-2 text-xs text-accent-ink">
+                Uji suara pengingat
+              </AccordionTrigger>
+              <AccordionContent className="pt-3">
+                <div className="flex flex-wrap gap-2">
+                  {(["tarhiim", "adzan_subuh", "adzan_regular", "doa_adzan"] as const).map(
+                    (slot) => (
+                      <Button
+                        key={slot}
+                        variant="secondary"
+                        size="pill"
+                        onClick={() => onPlaySlot(slot, "test")}
+                      >
+                        Uji {AUDIO_SLOT_LABELS[slot]}
+                      </Button>
+                    )
+                  )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </CardContent>
+      </Card>
 
       {/* Doa Setelah Adzan Mushaf Card */}
       <MushafCard
@@ -540,115 +547,95 @@ export function DashboardPage({
         }
       />
 
-      {/* Full Hadith Reader Modal */}
-      <ModalDialog
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        titleId="hadith-modal-title"
-      >
-        <header className="flex items-start justify-between gap-3 border-b border-border pb-3">
-          <div>
-            <h3 id="hadith-modal-title" className="text-base font-bold text-text">
-              Hadits Shahih Lengkap
-            </h3>
-            <p className="text-xs text-muted">
+      {/* Full Hadith Reader Radix Dialog */}
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Hadits Shahih Lengkap</DialogTitle>
+            <DialogDescription>
               {activeHadith.narrator} No. {activeHadith.number}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setModalOpen(false)}
-            aria-label="Tutup modal hadits"
-            className="tadzkira-press inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-muted hover:bg-surface-muted hover:text-text"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="mt-4 space-y-4">
-          {loadingDetail ? (
-            <div className="space-y-3" aria-label="Memuat naskah lengkap hadits...">
-              <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
-              <div className="h-16 animate-pulse rounded-xl bg-surface-muted" />
-            </div>
-          ) : modalDetail ? (
-            <>
-              <div
-                dir="rtl"
-                lang="ar"
-                className="tadzkira-mushaf-text rounded-xl border border-border bg-surface-elevated p-4 text-right text-xl text-text"
-              >
-                {modalDetail.arabic}
+          <div className="mt-4 space-y-4">
+            {loadingDetail ? (
+              <div className="space-y-3" aria-label="Memuat naskah lengkap hadits...">
+                <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
+                <div className="h-16 animate-pulse rounded-xl bg-surface-muted" />
               </div>
-              <div>
-                <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                  Teks Latin
-                </p>
-                <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-muted italic">
-                  {modalDetail.latin}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                  Terjemahan
-                </p>
-                <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-text">
-                  {modalDetail.fullText}
-                </p>
-              </div>
-            </>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm leading-relaxed text-text">{activeHadith.text}</p>
-              {detailError && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs text-danger">
-                  <span>Naskah Arab lengkap belum dapat dimuat dari penyimpanan lokal.</span>
-                  <button
-                    type="button"
-                    onClick={handleOpenHadithModal}
-                    className="tadzkira-press min-h-[44px] rounded-full border border-danger/40 bg-surface px-3 font-semibold text-danger"
-                  >
-                    Coba lagi
-                  </button>
+            ) : modalDetail ? (
+              <>
+                <div
+                  dir="rtl"
+                  lang="ar"
+                  className="tadzkira-mushaf-text rounded-xl border border-border bg-surface-elevated p-4 text-right text-xl text-text"
+                >
+                  {modalDetail.arabic}
                 </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        <footer className="mt-5 flex items-center justify-end gap-2 border-t border-border pt-3">
-          <button
-            type="button"
-            onClick={handleCopyHadith}
-            aria-live="polite"
-            className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface-muted px-4 text-xs font-semibold text-text"
-          >
-            {copyStatus === "copied" ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" />
-                <span className="text-accent-ink">Tersalin</span>
-              </>
-            ) : copyStatus === "failed" ? (
-              <>
-                <AlertCircle className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
-                <span className="text-danger">Gagal menyalin</span>
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                    Teks Latin
+                  </p>
+                  <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-muted italic">
+                    {modalDetail.latin}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                    Terjemahan
+                  </p>
+                  <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-text">
+                    {modalDetail.fullText}
+                  </p>
+                </div>
               </>
             ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Salin Hadits</span>
-              </>
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-text">{activeHadith.text}</p>
+                {detailError && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs text-danger">
+                    <span>Naskah Arab lengkap belum dapat dimuat dari penyimpanan lokal.</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleOpenHadithModal}
+                      className="border-danger/40 text-danger"
+                    >
+                      Coba lagi
+                    </Button>
+                  </div>
+                )}
+              </div>
             )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setModalOpen(false)}
-            className="tadzkira-press inline-flex min-h-[44px] items-center rounded-full bg-accent px-5 text-xs font-semibold text-accent-contrast"
-          >
-            Tutup
-          </button>
-        </footer>
-      </ModalDialog>
+          </div>
+
+          <DialogFooter>
+            <Button variant="secondary" size="pill" onClick={handleCopyHadith} aria-live="polite">
+              {copyStatus === "copied" ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" />
+                  <span className="text-accent-ink">Tersalin</span>
+                </>
+              ) : copyStatus === "failed" ? (
+                <>
+                  <AlertCircle className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
+                  <span className="text-danger">Gagal menyalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Salin Hadits</span>
+                </>
+              )}
+            </Button>
+            <DialogClose asChild>
+              <Button variant="default" size="pill">
+                Tutup
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

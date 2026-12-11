@@ -1,5 +1,8 @@
 import { RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDuasQuery, useMaulidSectionsQuery } from "../api/queries";
 import { MushafCard } from "../components/MushafCard";
 import { ReaderScaleControl } from "../components/ReaderScaleControl";
@@ -64,102 +67,90 @@ export function DoaMaulidPage({
     });
   }, [allMaulid, query, selectedBook]);
 
-  function switchSection(next: "doa" | "maulid") {
-    onSectionChange(next);
+  function handleSectionValueChange(nextValue: string) {
+    onSectionChange(nextValue === "maulid" ? "maulid" : "doa");
     setQuery("");
   }
 
   return (
     <div className="tadzkira-enter space-y-4">
-      <section className="rounded-2xl border border-border bg-surface p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="grid flex-1 grid-cols-2 gap-1 rounded-full bg-surface-muted p-1">
-            <button
-              type="button"
-              onClick={() => switchSection("doa")}
-              aria-pressed={section === "doa"}
-              className={`tadzkira-press min-h-[44px] rounded-full px-4 text-xs font-semibold ${
-                section === "doa" ? "bg-accent text-accent-contrast shadow-xs" : "text-muted"
-              }`}
+      <Card>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Tabs
+              value={section}
+              onValueChange={handleSectionValueChange}
+              className="min-w-[220px] flex-1"
             >
-              Doa Harian
-            </button>
-            <button
-              type="button"
-              onClick={() => switchSection("maulid")}
-              aria-pressed={section === "maulid"}
-              className={`tadzkira-press min-h-[44px] rounded-full px-4 text-xs font-semibold ${
-                section === "maulid" ? "bg-accent text-accent-contrast shadow-xs" : "text-muted"
-              }`}
-            >
-              Maulid Nabi SAW
-            </button>
+              <TabsList className="grid-cols-2 rounded-full">
+                <TabsTrigger value="doa" className="rounded-full">
+                  Doa Harian
+                </TabsTrigger>
+                <TabsTrigger value="maulid" className="rounded-full">
+                  Maulid Nabi SAW
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <ReaderScaleControl
+              readerScale={readerScale}
+              onReaderScaleChange={onReaderScaleChange}
+              labelPrefix="huruf bacaan"
+            />
           </div>
 
-          <ReaderScaleControl
-            readerScale={readerScale}
-            onReaderScaleChange={onReaderScaleChange}
-            labelPrefix="huruf bacaan"
-          />
-        </div>
-
-        <div className="relative mt-3">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={section === "doa" ? "Cari doa harian" : "Cari bagian Maulid Nabi S.A.W."}
-            placeholder={
-              section === "doa" ? "Cari doa harian..." : "Cari bagian Maulid Nabi S.A.W...."
-            }
-            className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
-          />
-        </div>
-
-        {section === "doa" && (
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                aria-pressed={selectedCategory === cat}
-                className={`tadzkira-press min-h-[44px] shrink-0 rounded-full px-3.5 text-xs font-semibold ${
-                  selectedCategory === cat
-                    ? "bg-accent text-accent-contrast"
-                    : "border border-border bg-surface-muted text-text"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label={section === "doa" ? "Cari doa harian" : "Cari bagian Maulid Nabi S.A.W."}
+              placeholder={
+                section === "doa" ? "Cari doa harian..." : "Cari bagian Maulid Nabi S.A.W...."
+              }
+              className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
+            />
           </div>
-        )}
 
-        {section === "maulid" && books.length > 2 && (
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
-            {books.map((book) => (
-              <button
-                key={book}
-                type="button"
-                onClick={() => setSelectedBook(book)}
-                aria-pressed={selectedBook === book}
-                className={`tadzkira-press min-h-[44px] shrink-0 rounded-full px-3.5 text-xs font-semibold ${
-                  selectedBook === book
-                    ? "bg-accent text-accent-contrast"
-                    : "border border-border bg-surface-muted text-text"
-                }`}
-              >
-                {book}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
+          {section === "doa" && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {categories.map((cat) => (
+                <Button
+                  key={cat}
+                  variant={selectedCategory === cat ? "default" : "secondary"}
+                  size="pill"
+                  onClick={() => setSelectedCategory(cat)}
+                  aria-pressed={selectedCategory === cat}
+                  className="shrink-0"
+                >
+                  {cat}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          {section === "maulid" && books.length > 2 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {books.map((book) => (
+                <Button
+                  key={book}
+                  variant={selectedBook === book ? "default" : "secondary"}
+                  size="pill"
+                  onClick={() => setSelectedBook(book)}
+                  aria-pressed={selectedBook === book}
+                  className="shrink-0"
+                >
+                  {book}
+                </Button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="space-y-3">
         {section === "doa" ? (
@@ -168,29 +159,30 @@ export function DoaMaulidPage({
           ) : duasQuery.isError && allDuas.length === 0 ? (
             <div className="space-y-3 rounded-2xl border border-danger/30 bg-danger-soft p-6 text-center text-sm text-danger">
               <p>Gagal memuat doa harian dari server. Periksa koneksi lalu coba muat ulang.</p>
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="pill"
                 onClick={() => void duasQuery.refetch()}
-                className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-danger/40 bg-surface px-4 text-xs font-semibold text-danger"
+                className="border-danger/40 text-danger"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Coba lagi</span>
-              </button>
+              </Button>
             </div>
           ) : filteredDuas.length === 0 ? (
             <div className="space-y-3 rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
               <p>Tidak ada doa yang sesuai dengan kata kunci tersebut.</p>
               {(query || selectedCategory !== "Semua") && (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="pill"
                   onClick={() => {
                     setQuery("");
                     setSelectedCategory("Semua");
                   }}
-                  className="tadzkira-press min-h-[44px] rounded-full border border-border bg-surface-muted px-4 text-xs font-semibold text-text"
                 >
                   Tampilkan semua doa
-                </button>
+                </Button>
               )}
             </div>
           ) : (
@@ -212,14 +204,15 @@ export function DoaMaulidPage({
         ) : maulidQuery.isError && allMaulid.length === 0 ? (
           <div className="space-y-3 rounded-2xl border border-danger/30 bg-danger-soft p-6 text-center text-sm text-danger">
             <p>Gagal memuat naskah Maulid Nabi S.A.W. dari server.</p>
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="pill"
               onClick={() => void maulidQuery.refetch()}
-              className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-danger/40 bg-surface px-4 text-xs font-semibold text-danger"
+              className="border-danger/40 text-danger"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Coba lagi</span>
-            </button>
+            </Button>
           </div>
         ) : allMaulid.length === 0 ? (
           <div className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
@@ -229,16 +222,16 @@ export function DoaMaulidPage({
         ) : filteredMaulid.length === 0 ? (
           <div className="space-y-3 rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted">
             <p>Tidak ada pasal Maulid yang cocok dengan pencarian Anda.</p>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="pill"
               onClick={() => {
                 setQuery("");
                 setSelectedBook("Semua");
               }}
-              className="tadzkira-press min-h-[44px] rounded-full border border-border bg-surface-muted px-4 text-xs font-semibold text-text"
             >
               Hapus pencarian
-            </button>
+            </Button>
           </div>
         ) : (
           filteredMaulid.map((sec) => (

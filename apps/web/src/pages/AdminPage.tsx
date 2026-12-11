@@ -9,9 +9,20 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
-  X,
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { ApiError } from "../api/client";
 import {
   useAdminLoginMutation,
@@ -29,7 +40,6 @@ import {
   useSunnahPrayersQuery,
   useTqnContentsQuery,
 } from "../api/queries";
-import { ModalDialog } from "../components/ModalDialog";
 import { SuryalayaBadge } from "../components/SuryalayaBadge";
 import { TadzkiraLogo } from "../components/TadzkiraLogo";
 import type { AuthorityCode, TqnCategory } from "../core/types";
@@ -62,7 +72,6 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
   const [section, setSection] = useState<AdminSection>("tqn");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Content editor state
   const [tqnCategoryId, setTqnCategoryId] = useState<TqnCategory["id"]>("DAILY");
   const [title, setTitle] = useState("");
   const [arabicText, setArabicText] = useState("");
@@ -80,7 +89,6 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
   const [benefitNote, setBenefitNote] = useState("");
   const [publishStatus, setPublishStatus] = useState<"published" | "draft">("published");
 
-  // Published entries preview queries
   const existingTqnQuery = useTqnContentsQuery(tqnCategoryId);
   const existingSunnahQuery = useSunnahPrayersQuery();
   const existingMaulidQuery = useMaulidSectionsQuery();
@@ -105,7 +113,6 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
   const effectiveSourceId = selectedSourceId || defaultSourceId;
   const selectedSource = sources.find((s) => s.id === effectiveSourceId);
 
-  // New source state
   const [newSrcAuthority, setNewSrcAuthority] = useState<AuthorityCode>("PP_SURYALAYA");
   const [newSrcTitle, setNewSrcTitle] = useState("");
   const [newSrcAuthor, setNewSrcAuthor] = useState("");
@@ -160,6 +167,7 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
         password: loginPassword,
       });
       setLoginPassword("");
+      toast.success("Berhasil masuk ke Panel Admin Tadzkira.");
     } catch (err) {
       setLoginError(
         err instanceof ApiError ? err.message : "Gagal masuk ke server Admin."
@@ -190,11 +198,14 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
       setNewSrcCitation("");
       setNewSrcNote("");
       setSelectedSourceId(created.id);
-      setPublishSuccess(`Sumber "${created.title}" (${created.authorityCode}) berhasil ditambahkan.`);
+      const msg = `Sumber "${created.title}" (${created.authorityCode}) berhasil ditambahkan.`;
+      setPublishSuccess(msg);
+      toast.success(msg);
     } catch (err) {
-      setPublishError(
-        err instanceof ApiError ? err.message : "Gagal menyimpan sumber rujukan."
-      );
+      const errMsg =
+        err instanceof ApiError ? err.message : "Gagal menyimpan sumber rujukan.";
+      setPublishError(errMsg);
+      toast.error(errMsg);
     }
   }
 
@@ -219,6 +230,7 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
     }
 
     try {
+      let msg = "";
       if (section === "tqn") {
         const res = await createTqnMutation.mutateAsync({
           category_id: tqnCategoryId,
@@ -231,7 +243,7 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
           default_repeat_count: Math.max(1, repeatCount),
           status: publishStatus,
         });
-        setPublishSuccess(`Amaliah TQN "${res.title}" tersimpan ke PostgreSQL (${res.status}).`);
+        msg = `Amaliah TQN "${res.title}" tersimpan ke PostgreSQL (${res.status}).`;
       } else if (section === "sunnah") {
         const steps = procedureStepsRaw
           .split("\n")
@@ -249,7 +261,7 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
           procedure_steps: steps,
           status: publishStatus,
         });
-        setPublishSuccess(`Panduan "${res.prayerName}" tersimpan ke PostgreSQL (${res.status}).`);
+        msg = `Panduan "${res.prayerName}" tersimpan ke PostgreSQL (${res.status}).`;
       } else if (section === "maulid") {
         const res = await createMaulidMutation.mutateAsync({
           reference_source_id: effectiveSourceId,
@@ -261,7 +273,7 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
           translation_id: translationText.trim(),
           status: publishStatus,
         });
-        setPublishSuccess(`Bagian Maulid "${res.title}" tersimpan ke PostgreSQL (${res.status}).`);
+        msg = `Bagian Maulid "${res.title}" tersimpan ke PostgreSQL (${res.status}).`;
       } else if (section === "dua") {
         const res = await createDuaMutation.mutateAsync({
           reference_source_id: effectiveSourceId,
@@ -274,12 +286,15 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
           benefit_note: benefitNote.trim() || null,
           status: publishStatus,
         });
-        setPublishSuccess(`Doa Harian "${res.title}" tersimpan ke PostgreSQL (${res.status}).`);
+        msg = `Doa Harian "${res.title}" tersimpan ke PostgreSQL (${res.status}).`;
       }
+      setPublishSuccess(msg);
+      toast.success(msg);
     } catch (err) {
-      setPublishError(
-        err instanceof ApiError ? err.message : "Gagal menyimpan konten ke server."
-      );
+      const errMsg =
+        err instanceof ApiError ? err.message : "Gagal menyimpan konten ke server.";
+      setPublishError(errMsg);
+      toast.error(errMsg);
     }
   }
 
@@ -298,91 +313,96 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
 
     return (
       <main id="admin-main" className="safe-top safe-bottom flex min-h-dvh items-center justify-center bg-bg p-4">
-        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-sm">
-          <button
-            type="button"
-            onClick={onExitAdmin}
-            className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-muted hover:text-text"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Kembali ke Tadzkira</span>
-          </button>
-
-          <div className="mt-4 flex items-center gap-2.5">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
-              <Lock className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h1 className="text-lg font-bold text-text">Panel Admin Konten</h1>
-              <p className="text-xs text-muted">
-                Masuk dengan akun pengelola resmi Tadzkira untuk mengelola naskah ibadah
-              </p>
-            </div>
-          </div>
-
-          {serverDownError && (
-            <div
-              role="alert"
-              className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-xs text-danger"
+        <Card className="w-full max-w-md shadow-sm">
+          <CardContent className="p-6">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onExitAdmin}
+              className="px-2"
             >
-              <span>Server API tidak dapat dijangkau saat ini.</span>
-              <button
-                type="button"
-                onClick={() => void meQuery.refetch()}
-                className="inline-flex min-h-[44px] items-center gap-1 font-semibold underline"
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Kembali ke Tadzkira</span>
+            </Button>
+
+            <div className="mt-4 flex items-center gap-2.5">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+                <Lock className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h1 className="text-lg font-bold text-text">Panel Admin Konten</h1>
+                <p className="text-xs text-muted">
+                  Masuk dengan akun pengelola resmi Tadzkira untuk mengelola naskah ibadah
+                </p>
+              </div>
+            </div>
+
+            {serverDownError && (
+              <div
+                role="alert"
+                className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-xs text-danger"
               >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Coba lagi</span>
-              </button>
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
-            <div>
-              <label htmlFor="admin-email" className="block text-xs font-semibold text-text">
-                Email Pengelola
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="admin@domain-anda.id"
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 text-base text-text focus:border-accent sm:text-sm"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="admin-password" className="block text-xs font-semibold text-text">
-                Kata Sandi
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                placeholder="Masukkan kata sandi pengelola"
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 text-base text-text focus:border-accent sm:text-sm"
-              />
-            </div>
-
-            {loginError && (
-              <p role="alert" className="text-xs font-medium text-danger">
-                {loginError}
-              </p>
+                <span>Server API tidak dapat dijangkau saat ini.</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void meQuery.refetch()}
+                  className="border-danger/40 text-danger"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Coba lagi</span>
+                </Button>
+              </div>
             )}
 
-            <button
-              type="submit"
-              disabled={loginMutation.isPending}
-              className="tadzkira-press min-h-[44px] w-full rounded-xl bg-accent text-sm font-semibold text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
-            >
-              {loginMutation.isPending ? "Memverifikasi..." : "Masuk Panel Admin"}
-            </button>
-          </form>
-        </div>
+            <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
+              <div>
+                <label htmlFor="admin-email" className="block text-xs font-semibold text-text">
+                  Email Pengelola
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="admin@domain-anda.id"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 text-base text-text focus:border-accent sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="admin-password" className="block text-xs font-semibold text-text">
+                  Kata Sandi
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi pengelola"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 text-base text-text focus:border-accent sm:text-sm"
+                />
+              </div>
+
+              {loginError && (
+                <p role="alert" className="text-xs font-medium text-danger">
+                  {loginError}
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                disabled={loginMutation.isPending}
+                className="w-full"
+              >
+                {loginMutation.isPending ? "Memverifikasi..." : "Masuk Panel Admin"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </main>
     );
   }
@@ -429,14 +449,15 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
               <p className="text-[11px] text-muted">{meQuery.data.displayName}</p>
             </div>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="icon"
             onClick={onExitAdmin}
             aria-label="Keluar ke aplikasi utama"
-            className="tadzkira-press inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-border text-muted hover:text-text"
+            className="rounded-xl text-muted hover:text-text"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         <nav aria-label="Menu bagian Admin CMS" className="mt-4 flex flex-wrap gap-1.5 lg:flex-col">
@@ -451,56 +472,50 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
           ).map((item) => {
             const active = section === item.id;
             return (
-              <button
+              <Button
                 key={item.id}
-                type="button"
+                variant={active ? "default" : "ghost"}
                 aria-current={active ? "page" : undefined}
                 onClick={() => handleSectionChange(item.id)}
-                className={`tadzkira-press min-h-[44px] rounded-xl px-3 text-left text-xs font-semibold ${
-                  active
-                    ? "bg-accent text-accent-contrast"
-                    : "text-muted hover:bg-surface-muted hover:text-text"
-                }`}
+                className="justify-start text-left"
               >
                 {item.label}
-              </button>
+              </Button>
             );
           })}
         </nav>
 
-        <div className="mt-6 border-t border-border pt-4">
-          <button
-            type="button"
-            disabled={logoutMutation.isPending}
-            onClick={() => void logoutMutation.mutateAsync()}
-            className="tadzkira-press inline-flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-xs font-semibold text-danger hover:bg-danger-soft disabled:opacity-50"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>{logoutMutation.isPending ? "Keluar..." : "Keluar Sesi Admin"}</span>
-          </button>
-        </div>
+        <Separator className="my-5" />
+
+        <Button
+          variant="ghost"
+          disabled={logoutMutation.isPending}
+          onClick={() => void logoutMutation.mutateAsync()}
+          className="w-full justify-start text-danger hover:bg-danger-soft hover:text-danger"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <span>{logoutMutation.isPending ? "Keluar..." : "Keluar Sesi Admin"}</span>
+        </Button>
       </aside>
 
       {/* Main Workspace */}
       <main id="admin-main" className="min-w-0 flex-1 p-4 sm:p-6">
-        <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4">
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-ink">
-              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="break-all">Admin Terautentikasi ({meQuery.data.email})</span>
-            </span>
-            {requiresSuryalaya && <SuryalayaBadge citation="Wajib Rujukan PP Suryalaya" />}
-          </div>
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <Badge variant="soft" className="max-w-full px-3 py-1 text-xs">
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="break-all">Admin Terautentikasi ({meQuery.data.email})</span>
+              </Badge>
+              {requiresSuryalaya && <SuryalayaBadge citation="Wajib Rujukan PP Suryalaya" />}
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="tadzkira-press inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-border bg-surface-muted px-4 text-xs font-semibold text-text hover:border-accent"
-          >
-            <History className="h-4 w-4" aria-hidden="true" />
-            <span>Riwayat Revisi ({revisions.length})</span>
-          </button>
-        </header>
+            <Button variant="secondary" size="pill" onClick={() => setDrawerOpen(true)}>
+              <History className="h-4 w-4" aria-hidden="true" />
+              <span>Riwayat Revisi ({revisions.length})</span>
+            </Button>
+          </CardContent>
+        </Card>
 
         {section === "sources" ? (
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -518,19 +533,18 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
                 </div>
               ) : (
                 sources.map((src) => (
-                  <div
-                    key={src.id}
-                    className="rounded-2xl border border-border bg-surface p-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-text">{src.title}</h3>
-                      <span className="rounded-full bg-gold-soft px-3 py-1 text-[11px] font-semibold text-gold">
-                        {src.authorityCode}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-muted">{src.authorOrMursyid}</p>
-                    <p className="mt-1 text-xs text-text">{src.citationDetails}</p>
-                  </div>
+                  <Card key={src.id}>
+                    <CardContent>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-text">{src.title}</h3>
+                        <Badge variant="gold" className="px-3 py-1">
+                          {src.authorityCode}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 text-xs text-muted">{src.authorOrMursyid}</p>
+                      <p className="mt-1 text-xs text-text">{src.citationDetails}</p>
+                    </CardContent>
+                  </Card>
                 ))
               )}
             </section>
@@ -613,13 +627,14 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
                   {publishSuccess}
                 </div>
               )}
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 disabled={createSourceMutation.isPending}
-                className="tadzkira-press min-h-[44px] w-full rounded-xl bg-accent text-sm font-semibold text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
+                className="w-full"
               >
                 {createSourceMutation.isPending ? "Menyimpan..." : "Simpan Sumber Rujukan"}
-              </button>
+              </Button>
             </form>
           </div>
         ) : (
@@ -631,14 +646,10 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-text">Editor Naskah Resmi</h2>
-                <button
-                  type="button"
-                  onClick={resetEditorFields}
-                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-accent-ink"
-                >
+                <Button variant="ghost" size="sm" onClick={resetEditorFields} className="text-accent-ink">
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Entri Baru</span>
-                </button>
+                </Button>
               </div>
 
               <div>
@@ -896,144 +907,135 @@ export function AdminPage({ onExitAdmin }: AdminPageProps) {
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={isPublishing}
-                className="tadzkira-press min-h-[44px] w-full rounded-xl bg-accent text-sm font-semibold text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
-              >
+              <Button type="submit" size="lg" disabled={isPublishing} className="w-full">
                 {isPublishing ? "Menyimpan..." : "Simpan & Terbitkan Naskah"}
-              </button>
+              </Button>
             </form>
 
             {/* Live Mushaf Preview + Published Records */}
             <div className="space-y-4">
-              <section className="rounded-2xl border border-border bg-surface p-5">
-                <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-                  <h2 className="text-base font-bold text-text">Pratinjau Langsung Pembaca</h2>
-                  <span className="text-xs font-medium text-muted">Tampilan Aplikasi</span>
-                </div>
+              <Card>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+                    <h2 className="text-base font-bold text-text">Pratinjau Langsung Pembaca</h2>
+                    <span className="text-xs font-medium text-muted">Tampilan Aplikasi</span>
+                  </div>
 
-                <div className="mt-4 space-y-3 rounded-2xl border border-border bg-surface-elevated p-4">
-                  {selectedSource?.authorityCode === "PP_SURYALAYA" && (
+                  <div className="space-y-3 rounded-2xl border border-border bg-surface-elevated p-4">
+                    {selectedSource?.authorityCode === "PP_SURYALAYA" && (
+                      <div>
+                        <SuryalayaBadge citation={selectedSource.citationDetails} />
+                      </div>
+                    )}
                     <div>
-                      <SuryalayaBadge citation={selectedSource.citationDetails} />
+                      <h3 className="text-base font-bold text-text">{title || "Judul Naskah"}</h3>
+                      {section === "tqn" && (
+                        <p className="mt-0.5 text-xs font-semibold text-gold tabular-nums">
+                          Target bacaan: {repeatCount || 0}x
+                        </p>
+                      )}
+                      {section === "sunnah" && (
+                        <p className="mt-0.5 text-xs font-semibold text-gold tabular-nums">
+                          {rakaatCount || 2} Rakaat • {recommendedTime}
+                        </p>
+                      )}
+                      {section === "maulid" && (
+                        <p className="mt-0.5 text-xs text-muted">{bookName}</p>
+                      )}
+                      {section === "dua" && (
+                        <p className="mt-0.5 text-xs text-muted">
+                          {duaCategory}
+                          {benefitNote ? ` • ${benefitNote}` : ""}
+                        </p>
+                      )}
                     </div>
-                  )}
-                  <div>
-                    <h3 className="text-base font-bold text-text">{title || "Judul Naskah"}</h3>
-                    {section === "tqn" && (
-                      <p className="mt-0.5 text-xs font-semibold text-gold tabular-nums">
-                        Target bacaan: {repeatCount || 0}x
-                      </p>
+                    <div
+                      dir="rtl"
+                      lang="ar"
+                      className="tadzkira-mushaf-text rounded-xl border border-border bg-gold-soft/45 p-4 text-right text-2xl text-text dark:bg-gold-soft/55"
+                    >
+                      {arabicText || "النص العربي"}
+                    </div>
+                    {latinText && (
+                      <p className="text-sm leading-relaxed text-muted italic">{latinText}</p>
                     )}
-                    {section === "sunnah" && (
-                      <p className="mt-0.5 text-xs font-semibold text-gold tabular-nums">
-                        {rakaatCount || 2} Rakaat • {recommendedTime}
-                      </p>
-                    )}
-                    {section === "maulid" && (
-                      <p className="mt-0.5 text-xs text-muted">{bookName}</p>
-                    )}
-                    {section === "dua" && (
-                      <p className="mt-0.5 text-xs text-muted">
-                        {duaCategory}
-                        {benefitNote ? ` • ${benefitNote}` : ""}
-                      </p>
+                    <p className="text-sm leading-relaxed text-text">
+                      {translationText || "Terjemahan Bahasa Indonesia tampil di sini."}
+                    </p>
+                    {section === "sunnah" && parsedPreviewSteps.length > 0 && (
+                      <div className="border-t border-border/70 pt-3">
+                        <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                          Tata Cara Singkat
+                        </p>
+                        <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-xs text-text">
+                          {parsedPreviewSteps.map((st, idx) => (
+                            <li key={idx}>{st}</li>
+                          ))}
+                        </ol>
+                      </div>
                     )}
                   </div>
-                  <div
-                    dir="rtl"
-                    lang="ar"
-                    className="tadzkira-mushaf-text rounded-xl border border-border bg-gold-soft/45 p-4 text-right text-2xl text-text dark:bg-gold-soft/55"
-                  >
-                    {arabicText || "النص العربي"}
-                  </div>
-                  {latinText && <p className="text-sm leading-relaxed text-muted italic">{latinText}</p>}
-                  <p className="text-sm leading-relaxed text-text">
-                    {translationText || "Terjemahan Bahasa Indonesia tampil di sini."}
-                  </p>
-                  {section === "sunnah" && parsedPreviewSteps.length > 0 && (
-                    <div className="border-t border-border/70 pt-3">
-                      <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                        Tata Cara Singkat
-                      </p>
-                      <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-xs text-text">
-                        {parsedPreviewSteps.map((st, idx) => (
-                          <li key={idx}>{st}</li>
-                        ))}
-                      </ol>
-                    </div>
-                  )}
-                </div>
-              </section>
+                </CardContent>
+              </Card>
 
-              <section className="rounded-2xl border border-border bg-surface p-5">
-                <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-                  <h2 className="text-sm font-bold text-text">Data Terpublikasi Saat Ini</h2>
-                  <span className="text-xs text-muted">{publishedRows.length} entri tampil</span>
-                </div>
-                {publishedRows.length === 0 ? (
-                  <p className="mt-3 text-xs text-muted">
-                    Belum ada entri terpublikasi pada bagian ini.
-                  </p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
-                    {publishedRows.map((row) => (
-                      <li key={row.id} className="px-3.5 py-2.5">
-                        <p className="text-xs font-semibold text-text">{row.title}</p>
-                        <p className="text-[11px] text-muted">{row.meta}</p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+              <Card>
+                <CardContent>
+                  <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+                    <h2 className="text-sm font-bold text-text">Data Terpublikasi Saat Ini</h2>
+                    <Badge variant="muted">{publishedRows.length} entri tampil</Badge>
+                  </div>
+                  {publishedRows.length === 0 ? (
+                    <p className="mt-3 text-xs text-muted">
+                      Belum ada entri terpublikasi pada bagian ini.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
+                      {publishedRows.map((row) => (
+                        <li key={row.id} className="px-3.5 py-2.5">
+                          <p className="text-xs font-semibold text-text">{row.title}</p>
+                          <p className="text-[11px] text-muted">{row.meta}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           </div>
         )}
       </main>
 
-      <ModalDialog
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        variant="drawer"
-        titleId="revisions-title"
-      >
-        <header className="flex items-center justify-between border-b border-border pb-3">
-          <h2 id="revisions-title" className="text-base font-bold text-text">
-            Riwayat Revisi Konten
-          </h2>
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(false)}
-            aria-label="Tutup riwayat revisi"
-            className="tadzkira-press inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-muted hover:bg-surface-muted"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
-        <ul className="mt-4 space-y-3">
-          {revisionsQuery.isLoading ? (
-            <li className="text-xs text-muted">Memuat riwayat revisi...</li>
-          ) : revisionsQuery.isError ? (
-            <li className="text-xs text-danger">Gagal memuat riwayat revisi dari server.</li>
-          ) : revisions.length === 0 ? (
-            <li className="text-xs text-muted">Belum ada catatan revisi di database.</li>
-          ) : (
-            revisions.map((rev) => (
-              <li
-                key={rev.id}
-                className="rounded-xl border border-border bg-surface-elevated p-3 text-xs"
-              >
-                <p className="font-semibold text-accent-ink uppercase">
-                  {rev.entityType} • {rev.action}
-                </p>
-                <p className="mt-1 font-medium text-text">{rev.summary}</p>
-                <p className="mt-1 font-mono text-[11px] text-muted">{rev.createdAt}</p>
-              </li>
-            ))
-          )}
-        </ul>
-      </ModalDialog>
+      {/* Revision History Radix Sheet */}
+      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Riwayat Revisi Konten</SheetTitle>
+            <SheetDescription>Log perubahan naskah CMS resmi di PostgreSQL</SheetDescription>
+          </SheetHeader>
+          <ul className="mt-4 space-y-3 overflow-y-auto">
+            {revisionsQuery.isLoading ? (
+              <li className="text-xs text-muted">Memuat riwayat revisi...</li>
+            ) : revisionsQuery.isError ? (
+              <li className="text-xs text-danger">Gagal memuat riwayat revisi dari server.</li>
+            ) : revisions.length === 0 ? (
+              <li className="text-xs text-muted">Belum ada catatan revisi di database.</li>
+            ) : (
+              revisions.map((rev) => (
+                <li
+                  key={rev.id}
+                  className="rounded-xl border border-border bg-surface-elevated p-3 text-xs"
+                >
+                  <p className="font-semibold text-accent-ink uppercase">
+                    {rev.entityType} • {rev.action}
+                  </p>
+                  <p className="mt-1 font-medium text-text">{rev.summary}</p>
+                  <p className="mt-1 font-mono text-[11px] text-muted">{rev.createdAt}</p>
+                </li>
+              ))
+            )}
+          </ul>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
