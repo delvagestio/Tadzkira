@@ -4,7 +4,6 @@ import {
   BookOpen,
   Check,
   Copy,
-  MapPin,
   RefreshCw,
   Square,
   Volume2,
@@ -134,55 +133,65 @@ function HeroCountdownBanner({
   return (
     <section
       aria-label="Hitung mundur waktu sholat"
-      className="rounded-2xl p-5 shadow-xs"
+      className="rounded-2xl p-4 shadow-xs"
       style={{
         backgroundColor: "var(--hero-bg)",
         color: "var(--hero-text)",
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-medium" style={{ color: "var(--hero-muted)" }}>
+          {schedule.hijriDate} • {formattedGregorian}
+        </span>
         <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium"
+          className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
           style={{
             backgroundColor: "var(--hero-surface)",
             border: "1px solid var(--hero-border)",
           }}
         >
-          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{schedule.locationLabel}</span>
-        </span>
-        <span style={{ color: "var(--hero-muted)" }}>
-          {schedule.hijriDate} • {formattedGregorian}
+          {schedule.source === "KEMENAG_ONLINE" ? "Kemenag RI" : "Offline RI"}
         </span>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="min-w-0">
           <p
-            className="text-xs font-medium tracking-wider uppercase"
+            className="flex items-center gap-1.5 text-xs font-medium"
             style={{ color: "var(--hero-muted)" }}
           >
-            Menuju {PRAYER_LABELS[cycle.nextPrayer]}
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: "var(--hero-bar)" }}
+            />
+            <span>Menuju {PRAYER_LABELS[cycle.nextPrayer]}</span>
           </p>
-          <p className="mt-1 font-mono text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+          <p className="mt-1 font-mono text-[32px] font-bold leading-none tracking-tight tabular-nums sm:text-4xl">
             {formatCountdown(cycle.remainingMs)}
           </p>
         </div>
-        <span
-          className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+
+        <div
+          className="shrink-0 rounded-xl px-3 py-1.5 text-right"
           style={{
             backgroundColor: "var(--hero-surface)",
             border: "1px solid var(--hero-border)",
           }}
         >
-          {schedule.source === "KEMENAG_ONLINE" ? "Kemenag RI Online" : "Offline Kemenag RI"}
-        </span>
+          <p className="text-[11px] font-medium" style={{ color: "var(--hero-muted)" }}>
+            Waktu masuk
+          </p>
+          <p className="font-mono text-base font-bold leading-tight tabular-nums">
+            {schedule.times[cycle.nextPrayer]}
+          </p>
+        </div>
       </div>
 
       {/* Clean prayer cycle progress rail without redundant numeric percentage */}
       <div
         aria-hidden="true"
-        className="mt-4 h-2 w-full overflow-hidden rounded-full"
+        className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full"
         style={{ backgroundColor: "var(--hero-surface)" }}
       >
         <div
@@ -311,7 +320,7 @@ export function DashboardPage({
   const volumePct = Math.round(prefs.volume * 100);
 
   return (
-    <div className="tadzkira-enter space-y-4">
+    <div className="tadzkira-enter space-y-3">
       {prefs.location.lastError && (
         <div
           role="alert"
@@ -373,7 +382,7 @@ export function DashboardPage({
 
       {/* Streamlined 5 Daily Prayer Rows */}
       <Card aria-label="Jadwal Sholat 5 Waktu">
-        <header className="flex items-center justify-between border-b border-border px-4 py-3">
+        <header className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
           <h2 className="text-sm font-semibold text-text">Jadwal Sholat Hari Ini</h2>
           <Button
             variant="ghost"
@@ -381,7 +390,7 @@ export function DashboardPage({
             onClick={onRefreshLocation}
             disabled={isRefreshingLocation}
             aria-label="Perbarui Lokasi & Jadwal"
-            className="text-accent-ink hover:bg-accent-soft"
+            className="relative h-9 min-h-0 rounded-xl px-2.5 text-accent-ink after:absolute after:-inset-1 hover:bg-accent-soft"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshingLocation ? "animate-spin" : ""}`}
@@ -398,8 +407,10 @@ export function DashboardPage({
             return (
               <li
                 key={prayer}
-                className={`flex items-center justify-between gap-3 px-4 py-3 ${
-                  isNext ? "bg-accent-soft/55" : ""
+                className={`flex items-center justify-between gap-3 px-3.5 py-2.5 ${
+                  isNext
+                    ? "bg-accent-soft/55 shadow-[inset_3px_0_0_var(--accent)]"
+                    : ""
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
@@ -412,11 +423,19 @@ export function DashboardPage({
                     <PrayerPhaseIcon prayer={prayer} className="h-5 w-5" />
                   </span>
                   <span className="text-sm font-semibold text-text">{PRAYER_LABELS[prayer]}</span>
-                  {isNext && <Badge variant="outline" className="text-accent-ink">Berikutnya</Badge>}
+                  {isNext && <Badge variant="soft">Berikutnya</Badge>}
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-base font-bold tabular-nums text-text">
+                  <span
+                    className={`font-mono text-[15px] font-bold tabular-nums ${
+                      isMuted
+                        ? "text-muted line-through"
+                        : isNext
+                          ? "text-accent-ink"
+                          : "text-text"
+                    }`}
+                  >
                     {schedule.times[prayer]}
                   </span>
                   <Button
@@ -429,7 +448,9 @@ export function DashboardPage({
                         ? `Aktifkan pengingat ${PRAYER_LABELS[prayer]}`
                         : `Bisukan pengingat ${PRAYER_LABELS[prayer]}`
                     }
-                    className={isMuted ? "text-muted" : ""}
+                    className={`relative h-9 w-9 min-h-0 min-w-0 rounded-xl after:absolute after:-inset-1 ${
+                      isMuted ? "text-muted" : ""
+                    }`}
                   >
                     {isMuted ? (
                       <VolumeX className="h-4 w-4" aria-hidden="true" />

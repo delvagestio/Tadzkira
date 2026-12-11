@@ -15,20 +15,96 @@ export function formatDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export function formatHijriDate(date: Date): string {
+const HIJRI_MONTHS_ID = [
+  "Muharram",
+  "Safar",
+  "Rabiul Awal",
+  "Rabiul Akhir",
+  "Jumadil Awal",
+  "Jumadil Akhir",
+  "Rajab",
+  "Syaban",
+  "Ramadan",
+  "Syawal",
+  "Zulkaidah",
+  "Zulhijah",
+] as const;
+
+function gregorianToHijriFallback(date: Date): { day: number; month: number; year: number } {
+  const gYear = date.getFullYear();
+  const gMonth = date.getMonth() + 1;
+  const gDay = date.getDate();
+
+  const a = Math.floor((14 - gMonth) / 12);
+  const y = gYear + 4800 - a;
+  const m = gMonth + 12 * a - 3;
+  const jd =
+    gDay +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045;
+
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j =
+    Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+    Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l =
+    l -
+    Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+    Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+    29;
+  const month = Math.floor((24 * l) / 709);
+  const day = l - Math.floor((709 * month) / 24);
+  const year = 30 * n + j - 30;
+  return { day, month, year };
+}
+
+function extractNumericHijriParts(
+  date: Date,
+  locale: string
+): { day: number; month: number; year: number } | null {
   try {
-    return new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+    const parts = new Intl.DateTimeFormat(locale, {
       day: "numeric",
-      month: "long",
+      month: "numeric",
       year: "numeric",
-    }).format(date);
+    }).formatToParts(date);
+    const day = Number(parts.find((part) => part.type === "day")?.value);
+    const month = Number(parts.find((part) => part.type === "month")?.value);
+    const year = Number(parts.find((part) => part.type === "year")?.value);
+
+    if (
+      Number.isInteger(day) &&
+      day >= 1 &&
+      day <= 30 &&
+      Number.isInteger(month) &&
+      month >= 1 &&
+      month <= 12 &&
+      Number.isInteger(year) &&
+      year >= 1300 &&
+      year <= 1700
+    ) {
+      return { day, month, year };
+    }
   } catch {
-    return new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(date);
+    // Fall through to secondary calendar or algorithmic conversion.
   }
+  return null;
+}
+
+export function formatHijriDate(date: Date): string {
+  const resolved =
+    extractNumericHijriParts(date, "en-u-ca-islamic-umalqura") ??
+    extractNumericHijriParts(date, "en-u-ca-islamic") ??
+    gregorianToHijriFallback(date);
+
+  const monthName = HIJRI_MONTHS_ID[resolved.month - 1] ?? HIJRI_MONTHS_ID[0];
+  return `${resolved.day} ${monthName} ${resolved.year} H`;
 }
 
 const WIT_PROVINCE_PREFIXES = new Set(["31", "32", "33", "34"]);

@@ -71,23 +71,29 @@ export function AppShell({
       </a>
 
       <header className="safe-top sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2.5 px-3.5 py-2 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <TadzkiraLogo className="h-9 w-9" />
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <TadzkiraLogo className="h-11 w-11" />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-bold tracking-tight text-text">Tadzkira</h1>
-              <p className="truncate text-xs text-muted">{locationLabel}</p>
+              <h1 className="truncate text-[15px] font-bold leading-tight tracking-tight text-text">
+                Tadzkira
+              </h1>
+              <p className="mt-0.5 truncate text-xs leading-tight text-muted">
+                {locationLabel}
+              </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={onCycleTheme}
               aria-label={`Ubah tema tampilan (saat ini: ${THEME_LABELS[theme]})`}
               title={`Tema: ${THEME_LABELS[theme]}`}
-              className="px-2.5 text-muted hover:text-text"
+              className={`h-11 rounded-xl text-muted hover:text-text ${
+                theme === "system" ? "px-3" : "w-11 px-0"
+              }`}
             >
               {theme === "dark" ? (
                 <MoonStar className="h-4 w-4" aria-hidden="true" />
@@ -105,7 +111,9 @@ export function AppShell({
               aria-current={activeTab === "settings" ? "page" : undefined}
               aria-label="Pengaturan Lokasi & Audio"
               title="Pengaturan"
-              className={activeTab === "settings" ? "border-accent" : "text-muted hover:text-text"}
+              className={`h-11 w-11 rounded-xl ${
+                activeTab === "settings" ? "border-accent" : "text-muted hover:text-text"
+              }`}
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -135,7 +143,7 @@ export function AppShell({
         </nav>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-3.5 py-3.5 focus:outline-none sm:px-4 sm:py-4">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-3.5 py-3 focus:outline-none sm:px-4 sm:py-4">
         {children}
       </main>
 
@@ -143,7 +151,7 @@ export function AppShell({
         aria-label="Navigasi bawah"
         className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-sm md:hidden"
       >
-        <div className="mx-auto grid h-[60px] max-w-lg grid-cols-5 gap-1 px-1.5 py-1">
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 py-1.5">
           {PRIMARY_NAV.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -153,13 +161,13 @@ export function AppShell({
                 type="button"
                 onClick={() => onTabChange(item.id)}
                 aria-current={active ? "page" : undefined}
-                className={`tadzkira-press flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold leading-none ${
+                className={`tadzkira-press flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] leading-none ${
                   active
-                    ? "bg-accent-soft text-accent-ink"
-                    : "text-muted hover:bg-surface-muted/60 hover:text-text"
+                    ? "bg-accent-soft font-semibold text-accent-ink"
+                    : "font-medium text-muted hover:bg-surface-muted/60 hover:text-text"
                 }`}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 <span className="max-w-full truncate">{item.mobileLabel}</span>
               </button>
             );

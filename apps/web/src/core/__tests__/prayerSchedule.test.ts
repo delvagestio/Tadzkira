@@ -5,6 +5,7 @@ import { buildLocationPreference } from "../location";
 import {
   calculateOfflinePrayerSchedule,
   fetchKemenagOnlineSchedule,
+  formatHijriDate,
   getOrComputeDailySchedule,
   resolveIndonesianTimeZone,
 } from "../prayerSchedule";
@@ -38,6 +39,15 @@ describe("prayerSchedule & audio validation", () => {
     expect(resolveIndonesianTimeZone("1701")).toBe("Asia/Makassar");
     expect(resolveIndonesianTimeZone("3301")).toBe("Asia/Jayapura");
     expect(resolveIndonesianTimeZone(undefined)).toBeUndefined();
+  });
+
+  it("memformat tanggal Hijriah Indonesia secara deterministik tanpa SM atau bulan Masehi", () => {
+    const formatted = formatHijriDate(new Date(2026, 11, 11));
+    expect(formatted).toMatch(/^\d{1,2} [A-Za-z ]+ \d{4} H$/);
+    expect(formatted).not.toContain("SM");
+    expect(formatted).not.toContain("Juli");
+    expect(formatted).not.toContain("Desember");
+    expect(formatted).toContain("Rajab 1448 H");
   });
 
   it("menghitung jadwal 5 waktu offline Kemenag RI yang valid di WIB dan WIT", () => {
