@@ -96,8 +96,8 @@ export function TqnAmaliahPage({
     <div className="tadzkira-enter space-y-4">
       <Card>
         <CardContent className="space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
               <h2 className="text-base font-bold text-text">Amaliah TQN PP Suryalaya</h2>
               <p className="mt-0.5 text-xs text-muted">
                 Syekh Ahmad Shohibulwafa Tajul Arifin (Abah Anom)
@@ -121,7 +121,7 @@ export function TqnAmaliahPage({
           >
             <TabsList className="grid-cols-3">
               {categories.map((cat) => (
-                <TabsTrigger key={cat.id} value={cat.id}>
+                <TabsTrigger key={cat.id} value={cat.id} className="text-[11px] sm:text-xs">
                   {cat.id === "DAILY"
                     ? "Dzikir Harian"
                     : cat.id === "WEEKLY"

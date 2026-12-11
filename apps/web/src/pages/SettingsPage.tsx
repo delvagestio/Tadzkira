@@ -307,44 +307,66 @@ export function SettingsPage({
               const rule = prefs.tarhiimRules[prayer];
               const isFlex = prayer === "dzuhur" || prayer === "ashar" || prayer === "maghrib";
               return (
-                <div key={prayer} className="flex flex-wrap items-center justify-between gap-3 p-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-accent-ink">
-                      <PrayerPhaseIcon prayer={prayer} className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-text">{PRAYER_LABELS[prayer]}</p>
-                      <p className="text-xs text-muted">
-                        {prayer === "subuh"
-                          ? "Terkunci aktif 10 menit"
-                          : prayer === "isya"
-                            ? "Terkunci nonaktif"
-                            : rule.enabled
-                              ? `Aktif ${rule.minutesBefore} menit sebelum Adzan`
-                              : "Nonaktif"}
-                      </p>
+                <div
+                  key={prayer}
+                  className={
+                    isFlex
+                      ? "flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between"
+                      : "flex items-center justify-between gap-3 p-3"
+                  }
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-accent-ink">
+                        <PrayerPhaseIcon prayer={prayer} className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-text">{PRAYER_LABELS[prayer]}</p>
+                        <p className="text-xs text-muted">
+                          {prayer === "subuh"
+                            ? "Terkunci aktif 10 menit"
+                            : prayer === "isya"
+                              ? "Terkunci nonaktif"
+                              : rule.enabled
+                                ? `Aktif ${rule.minutesBefore} menit sebelum Adzan`
+                                : "Nonaktif"}
+                        </p>
+                      </div>
                     </div>
+
+                    {isFlex ? (
+                      <div className="sm:hidden">
+                        <Switch
+                          checked={rule.enabled}
+                          onCheckedChange={(checked) => void setFlexTarhiimEnabled(prayer, checked)}
+                          aria-label={`Aktifkan Tarhiim ${PRAYER_LABELS[prayer]}`}
+                        />
+                      </div>
+                    ) : null}
                   </div>
 
                   {rule.locked ? (
-                    <Badge variant="muted" className="px-3 py-1.5 text-xs">
+                    <Badge variant="muted" className="shrink-0 px-3 py-1.5 text-xs">
                       <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{prayer === "subuh" ? "10 menit" : "OFF"}</span>
                     </Badge>
                   ) : isFlex ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="inline-flex items-center rounded-full border border-border bg-surface-muted p-0.5">
+                    <div className="flex items-center justify-between gap-2 sm:justify-end">
+                      <span className="text-xs font-medium text-muted sm:hidden">
+                        Jeda sebelum Adzan
+                      </span>
+                      <div className="inline-flex items-center rounded-xl border border-border bg-surface-muted p-0.5">
                         <Button
                           variant="ghost"
                           size="icon"
                           disabled={!rule.enabled || rule.minutesBefore <= 5}
                           onClick={() => void changeFlexMinutes(prayer, rule.minutesBefore - 1)}
                           aria-label={`Kurangi menit Tarhiim ${PRAYER_LABELS[prayer]}`}
-                          className="text-text"
+                          className="relative h-8 w-8 min-h-0 min-w-0 rounded-lg text-text after:absolute after:-inset-1.5"
                         >
                           <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
-                        <span className="min-w-[54px] text-center font-mono text-xs font-bold tabular-nums text-text">
+                        <span className="min-w-[48px] text-center font-mono text-xs font-bold tabular-nums text-text">
                           {rule.minutesBefore} mnt
                         </span>
                         <Button
@@ -353,16 +375,18 @@ export function SettingsPage({
                           disabled={!rule.enabled || rule.minutesBefore >= 10}
                           onClick={() => void changeFlexMinutes(prayer, rule.minutesBefore + 1)}
                           aria-label={`Tambah menit Tarhiim ${PRAYER_LABELS[prayer]}`}
-                          className="text-text"
+                          className="relative h-8 w-8 min-h-0 min-w-0 rounded-lg text-text after:absolute after:-inset-1.5"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
                       </div>
-                      <Switch
-                        checked={rule.enabled}
-                        onCheckedChange={(checked) => void setFlexTarhiimEnabled(prayer, checked)}
-                        aria-label={`Aktifkan Tarhiim ${PRAYER_LABELS[prayer]}`}
-                      />
+                      <div className="hidden sm:block">
+                        <Switch
+                          checked={rule.enabled}
+                          onCheckedChange={(checked) => void setFlexTarhiimEnabled(prayer, checked)}
+                          aria-label={`Aktifkan Tarhiim ${PRAYER_LABELS[prayer]}`}
+                        />
+                      </div>
                     </div>
                   ) : null}
                 </div>

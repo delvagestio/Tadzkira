@@ -299,8 +299,9 @@ export function QuranPage({
               size="pill"
               onClick={() => setShowTajweed((prev) => !prev)}
               aria-pressed={showTajweed}
+              className="relative h-10 min-h-0 rounded-xl px-3 after:absolute after:-inset-0.5"
             >
-              {showTajweed ? "Warna Tajwid: Aktif" : "Warna Tajwid: Mati"}
+              {showTajweed ? "Tajwid: Aktif" : "Tajwid: Mati"}
             </Button>
 
             {!showingGlobalSearch && activeSurah && (
@@ -313,9 +314,13 @@ export function QuranPage({
                   onChange={(e) => setJumpInput(e.target.value)}
                   aria-label={`Loncat ke nomor ayat pada ${activeSurah.nameLatin}`}
                   placeholder={`Ayat 1–${activeSurah.totalAyahs}`}
-                  className="min-h-[44px] w-28 rounded-xl border border-border bg-surface px-2.5 text-center font-mono text-base text-text sm:text-xs"
+                  className="h-10 min-h-0 w-24 rounded-xl border border-border bg-surface px-2 text-center font-mono text-base text-text sm:text-xs"
                 />
-                <Button type="submit" variant="secondary">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  className="relative h-10 min-h-0 rounded-xl px-3 after:absolute after:-inset-0.5"
+                >
                   Buka
                 </Button>
               </form>

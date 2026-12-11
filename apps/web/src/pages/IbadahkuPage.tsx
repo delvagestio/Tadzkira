@@ -322,7 +322,7 @@ export function IbadahkuPage({ readerScale, onReaderScaleChange }: IbadahkuPageP
                   />
                   <Separator />
                   <div>
-                    <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                    <p className="text-xs font-semibold text-muted">
                       Tata Cara Singkat
                     </p>
                     <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-text">

@@ -76,28 +76,38 @@ export function DoaMaulidPage({
     <div className="tadzkira-enter space-y-4">
       <Card>
         <CardContent className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Tabs
-              value={section}
-              onValueChange={handleSectionValueChange}
-              className="min-w-[220px] flex-1"
-            >
-              <TabsList className="grid-cols-2 rounded-full">
-                <TabsTrigger value="doa" className="rounded-full">
-                  Doa Harian
-                </TabsTrigger>
-                <TabsTrigger value="maulid" className="rounded-full">
-                  Maulid Nabi SAW
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-bold text-text">
+                {section === "doa" ? "Doa Harian" : "Maulid Nabi S.A.W."}
+              </h2>
+              <p className="truncate text-xs text-muted">
+                {section === "doa"
+                  ? "Kumpulan doa pilihan dengan teks Arab & Latin"
+                  : "Bacaan Maulid beserta shalawat dan terjemahan"}
+              </p>
+            </div>
             <ReaderScaleControl
               readerScale={readerScale}
               onReaderScaleChange={onReaderScaleChange}
               labelPrefix="huruf bacaan"
             />
           </div>
+
+          <Tabs
+            value={section}
+            onValueChange={handleSectionValueChange}
+            className="w-full"
+          >
+            <TabsList className="w-full grid-cols-2 rounded-full">
+              <TabsTrigger value="doa" className="rounded-full">
+                Doa Harian
+              </TabsTrigger>
+              <TabsTrigger value="maulid" className="rounded-full">
+                Maulid Nabi SAW
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
 
           <div className="relative">
             <Search

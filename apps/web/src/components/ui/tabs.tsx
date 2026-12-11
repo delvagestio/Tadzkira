@@ -26,7 +26,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "tadzkira-press inline-flex min-h-[44px] items-center justify-center rounded-xl px-3 text-xs font-semibold text-muted transition-colors hover:text-text data-[state=active]:bg-accent data-[state=active]:text-accent-contrast data-[state=active]:shadow-xs",
+        "tadzkira-press inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-center text-xs font-semibold whitespace-nowrap text-muted transition-colors hover:text-text data-[state=active]:bg-accent data-[state=active]:text-accent-contrast data-[state=active]:shadow-xs sm:px-3",
         className
       )}
       {...props}

@@ -594,7 +594,7 @@ export function DashboardPage({
                   {modalDetail.arabic}
                 </div>
                 <div>
-                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                  <p className="text-xs font-semibold text-muted">
                     Teks Latin
                   </p>
                   <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-muted italic">
@@ -602,7 +602,7 @@ export function DashboardPage({
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+                  <p className="text-xs font-semibold text-muted">
                     Terjemahan
                   </p>
                   <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-text">

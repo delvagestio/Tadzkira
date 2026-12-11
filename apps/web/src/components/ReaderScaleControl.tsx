@@ -20,18 +20,18 @@ export function ReaderScaleControl({
   const pct = Math.round(readerScale * 100);
 
   return (
-    <div className="inline-flex items-center gap-1" role="group" aria-label={`Ukuran ${labelPrefix}`}>
+    <div className="inline-flex shrink-0 items-center gap-1" role="group" aria-label={`Ukuran ${labelPrefix}`}>
       <button
         type="button"
         onClick={() => onReaderScaleChange(-0.1)}
         disabled={!canDecrease}
         aria-label={`Perkecil ${labelPrefix}`}
-        className="tadzkira-press min-h-[44px] min-w-[44px] rounded-full border border-border bg-surface text-xs font-bold text-text hover:bg-surface-muted disabled:opacity-45"
+        className="tadzkira-press relative h-9 w-9 min-h-0 min-w-0 rounded-xl border border-border bg-surface text-xs font-bold text-text after:absolute after:-inset-1 hover:bg-surface-muted disabled:opacity-45"
       >
         A-
       </button>
       <span
-        className="min-w-[42px] text-center font-mono text-[11px] font-semibold tabular-nums text-muted"
+        className="min-w-[38px] text-center font-mono text-[11px] font-semibold tabular-nums text-muted"
         aria-live="polite"
       >
         {pct}%
@@ -41,7 +41,7 @@ export function ReaderScaleControl({
         onClick={() => onReaderScaleChange(0.1)}
         disabled={!canIncrease}
         aria-label={`Perbesar ${labelPrefix}`}
-        className="tadzkira-press min-h-[44px] min-w-[44px] rounded-full border border-border bg-surface text-xs font-bold text-text hover:bg-surface-muted disabled:opacity-45"
+        className="tadzkira-press relative h-9 w-9 min-h-0 min-w-0 rounded-xl border border-border bg-surface text-xs font-bold text-text after:absolute after:-inset-1 hover:bg-surface-muted disabled:opacity-45"
       >
         A+
       </button>
