@@ -19,12 +19,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { getApiConnectionInfo } from "../api/client";
 import { useSunnahPrayersQuery } from "../api/queries";
 import { MushafCard } from "../components/MushafCard";
 import { ReaderScaleControl } from "../components/ReaderScaleControl";
 import { MushafSkeletonList } from "../components/SkeletonCards";
 import { SuryalayaBadge } from "../components/SuryalayaBadge";
 import { WORSHIP_CHECKLIST_ITEMS } from "../core/constants";
+import { exportJsonFileNativeOrWeb } from "../core/nativeBridge";
 import { formatDateKey, formatHijriDate } from "../core/prayerSchedule";
 import type { DailyWorshipLog, WorshipItemType } from "../core/types";
 import {
@@ -104,14 +106,12 @@ export function IbadahkuPage({ readerScale, onReaderScaleChange }: IbadahkuPageP
   async function handleExportJson() {
     try {
       const json = await exportLocalBackupJson();
-      const blob = new Blob([json], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `tadzkira-ibadahku-${todayKey}.json`;
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-      toast.success("Cadangan catatan ibadah berhasil diunduh ke perangkat.");
+      const outcome = await exportJsonFileNativeOrWeb(`tadzkira-ibadahku-${todayKey}.json`, json);
+      toast.success(
+        outcome === "shared"
+          ? "Berkas cadangan dibuka di menu berbagi perangkat."
+          : "Cadangan catatan ibadah berhasil diunduh ke perangkat."
+      );
     } catch {
       toast.error("Gagal mengekspor cadangan catatan ibadah.");
     }
@@ -185,7 +185,7 @@ export function IbadahkuPage({ readerScale, onReaderScaleChange }: IbadahkuPageP
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Cadangkan JSON</span>
             </Button>
-            <label className="tadzkira-press inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-muted px-4 text-xs font-semibold text-text hover:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-ink">
+            <label className="tadzkira-press inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-border-strong bg-surface-muted px-4 text-xs font-semibold text-text hover:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-ink">
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Pulihkan</span>
               <input
@@ -256,7 +256,7 @@ export function IbadahkuPage({ readerScale, onReaderScaleChange }: IbadahkuPageP
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-text">
-                  Panduan Sholat Sunnah — Bimbingan Abah Anom
+                  Panduan Sholat Sunnah: Bimbingan Abah Anom
                 </h2>
                 <p className="text-xs text-muted">
                   Syekh Ahmad Shohibulwafa Tajul Arifin (Pondok Pesantren Suryalaya)
@@ -273,6 +273,19 @@ export function IbadahkuPage({ readerScale, onReaderScaleChange }: IbadahkuPageP
             />
           </CardContent>
         </Card>
+
+        {getApiConnectionInfo().isNativeWithoutApi && (
+          <div
+            role="status"
+            className="rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3 text-xs leading-relaxed text-gold"
+          >
+            <p className="font-semibold">Mode Offline APK</p>
+            <p className="mt-0.5">
+              Alamat server API Tadzkira belum terhubung pada paket APK ini. Catatan Ibadahku dan
+              cadangan JSON tetap berjalan penuh di penyimpanan lokal perangkat.
+            </p>
+          </div>
+        )}
 
         {sunnahQuery.isLoading ? (
           <MushafSkeletonList count={2} label="Memuat panduan sholat sunnah PP Suryalaya..." />

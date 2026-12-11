@@ -36,7 +36,7 @@ export default defineConfig({
         "audio/doa-setelah-adzan.wav",
       ],
       manifest: {
-        name: "Tadzkira — Pengingat Sholat & Amaliah",
+        name: "Tadzkira: Pengingat Sholat & Amaliah",
         short_name: "Tadzkira",
         description:
           "Pengingat jadwal sholat Kemenag RI, Al-Qur'an Tajwid, Doa Harian, Amaliah TQN PP Suryalaya, Maulid Nabi, dan Sholat Sunnah.",

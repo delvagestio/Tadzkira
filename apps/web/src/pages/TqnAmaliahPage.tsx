@@ -16,11 +16,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getApiConnectionInfo } from "../api/client";
 import { useTqnCategoriesQuery, useTqnContentsQuery } from "../api/queries";
 import { MushafCard } from "../components/MushafCard";
 import { ReaderScaleControl } from "../components/ReaderScaleControl";
 import { MushafSkeletonList } from "../components/SkeletonCards";
 import { SuryalayaBadge } from "../components/SuryalayaBadge";
+import { triggerTasbihHaptic } from "../core/nativeBridge";
 import type { TqnCategory } from "../core/types";
 
 export interface TqnAmaliahPageProps {
@@ -29,6 +31,7 @@ export interface TqnAmaliahPageProps {
   readerScale: number;
   onReaderScaleChange: (delta: number) => void;
   tasbihCounts: Record<string, number>;
+  tasbihHaptics: boolean;
   onUpdateTasbihCount: (itemId: string, nextCount: number) => void;
   onOpenAdmin: () => void;
 }
@@ -52,6 +55,7 @@ export function TqnAmaliahPage({
   readerScale,
   onReaderScaleChange,
   tasbihCounts,
+  tasbihHaptics,
   onUpdateTasbihCount,
   onOpenAdmin,
 }: TqnAmaliahPageProps) {
@@ -86,14 +90,30 @@ export function TqnAmaliahPage({
 
   function handleIncrementTasbih() {
     const next = currentCount + 1;
+    const isCycleComplete = targetCount > 0 && next % targetCount === 0;
     onUpdateTasbihCount(counterKey, next);
-    if (targetCount > 0 && next % targetCount === 0) {
+    void triggerTasbihHaptic(isCycleComplete ? "cycle" : "tap", tasbihHaptics);
+    if (isCycleComplete) {
       toast.success(`Alhamdulillah, ${next / targetCount} putaran (${targetCount}x) selesai.`);
     }
   }
 
+  const { isNativeWithoutApi } = getApiConnectionInfo();
+
   return (
     <div className="tadzkira-enter space-y-4">
+      {isNativeWithoutApi && (
+        <div
+          role="status"
+          className="rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3 text-xs leading-relaxed text-gold"
+        >
+          <p className="font-semibold">Mode Offline APK</p>
+          <p className="mt-0.5">
+            Alamat server API Tadzkira belum terhubung pada paket APK ini. Penghitung Tasbih
+            tetap berjalan lokal dan bacaan yang pernah dimuat tetap tersedia offline.
+          </p>
+        </div>
+      )}
       <Card>
         <CardContent className="space-y-3">
           <div className="flex items-start justify-between gap-2">

@@ -26,7 +26,7 @@ export function ReaderScaleControl({
         onClick={() => onReaderScaleChange(-0.1)}
         disabled={!canDecrease}
         aria-label={`Perkecil ${labelPrefix}`}
-        className="tadzkira-press relative h-9 w-9 min-h-0 min-w-0 rounded-xl border border-border bg-surface text-xs font-bold text-text after:absolute after:-inset-1 hover:bg-surface-muted disabled:opacity-45"
+        className="tadzkira-press relative h-9 w-9 min-h-0 min-w-0 rounded-xl border border-border-strong bg-surface text-xs font-bold text-text after:absolute after:-inset-1 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-45"
       >
         A-
       </button>
@@ -41,7 +41,7 @@ export function ReaderScaleControl({
         onClick={() => onReaderScaleChange(0.1)}
         disabled={!canIncrease}
         aria-label={`Perbesar ${labelPrefix}`}
-        className="tadzkira-press relative h-9 w-9 min-h-0 min-w-0 rounded-xl border border-border bg-surface text-xs font-bold text-text after:absolute after:-inset-1 hover:bg-surface-muted disabled:opacity-45"
+        className="tadzkira-press relative h-9 w-9 min-h-0 min-w-0 rounded-xl border border-border-strong bg-surface text-xs font-bold text-text after:absolute after:-inset-1 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-45"
       >
         A+
       </button>

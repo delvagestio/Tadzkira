@@ -121,6 +121,8 @@ export function createDefaultPreferences(): UserPreferences {
     audioPrefs: structuredClone(DEFAULT_AUDIO_PREFS),
     theme: "system",
     readerScale: 1,
+    reduceMotion: false,
+    tasbihHaptics: true,
     tasbihCounts: {},
     updatedAt: nowIso,
   };

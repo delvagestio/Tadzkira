@@ -87,7 +87,7 @@ export function MushafCard({
       <div
         dir="rtl"
         lang="ar"
-        style={{ fontSize: `${Math.round(24 * readerScale)}px` }}
+        style={{ fontSize: `${(1.5 * readerScale).toFixed(3)}rem` }}
         className="tadzkira-mushaf-text rounded-xl border border-border bg-gold-soft/45 px-4 py-3 text-right text-text dark:bg-gold-soft/55"
       >
         {arabicContent}
@@ -95,7 +95,7 @@ export function MushafCard({
 
       {latinText && (
         <p
-          style={{ fontSize: `${Math.round(13 * Math.max(0.92, readerScale * 0.95))}px` }}
+          style={{ fontSize: `${(0.8125 * Math.max(0.92, readerScale * 0.95)).toFixed(3)}rem` }}
           className="mt-3 max-w-[70ch] leading-relaxed text-muted italic"
         >
           {latinText}
@@ -103,7 +103,7 @@ export function MushafCard({
       )}
 
       <p
-        style={{ fontSize: `${Math.round(14 * Math.max(0.95, readerScale * 0.95))}px` }}
+        style={{ fontSize: `${(0.875 * Math.max(0.95, readerScale * 0.95)).toFixed(3)}rem` }}
         className="mt-2.5 max-w-[70ch] leading-relaxed text-text"
       >
         {translationText}

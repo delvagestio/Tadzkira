@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import type {
   AdminMe,
   AuthorityCode,
@@ -20,6 +21,17 @@ type Schemas = components["schemas"];
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
+export function getApiConnectionInfo(): {
+  apiBase: string;
+  isNativeWithoutApi: boolean;
+} {
+  const isNativeWithoutApi = Capacitor.isNativePlatform() && API_BASE.length === 0;
+  return {
+    apiBase: API_BASE,
+    isNativeWithoutApi,
+  };
+}
+
 const VALID_TAJWEED_RULES = new Set<TajweedRule>([
   "ghunnah",
   "ikhfa",
@@ -40,6 +52,12 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  if (getApiConnectionInfo().isNativeWithoutApi) {
+    throw new ApiError(
+      503,
+      "Alamat server API Tadzkira belum dikonfigurasi pada paket APK ini. Hubungkan APK ke server homeserver Tadzkira saat proses build atau gunakan konten yang sudah tersimpan offline."
+    );
+  }
   const url = `${API_BASE}${path}`;
   const headers = new Headers(init?.headers);
   if (!headers.has("Accept")) {

@@ -1,16 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { AppShell, type AppTab } from "./components/AppShell";
-import { createDefaultPreferences } from "./core/constants";
+import { PRAYER_LABELS, createDefaultPreferences } from "./core/constants";
 import { Toaster } from "./components/ui/sonner";
 import { webAudioEngine } from "./core/audioEngine";
-import { buildLocationPreference, requestBrowserGeolocation } from "./core/location";
-import { scheduleNativePrayerReminders, syncNativeSystemBars } from "./core/nativeBridge";
+import { buildLocationPreference, requestDeviceLocation } from "./core/location";
+import {
+  registerAndroidBackHandler,
+  registerNativeResumeHandler,
+  scheduleNativePrayerReminders,
+  syncNativeSystemBars,
+} from "./core/nativeBridge";
 import { calculateOfflinePrayerSchedule, getOrComputeDailySchedule } from "./core/prayerSchedule";
-import { clampNumber } from "./core/tarhiimRules";
+import { buildDailyAlarmPlan, clampNumber } from "./core/tarhiimRules";
 import type {
   AudioPlaybackState,
   AudioSlot,
   DailyPrayerSchedule,
+  LastReadQuranEntry,
   PrayerName,
   TqnCategory,
   UserPreferences,
@@ -39,6 +46,17 @@ export function App() {
   const [playback, setPlayback] = useState<AudioPlaybackState>(() => webAudioEngine.getState());
   const [isRefreshingLocation, setIsRefreshingLocation] = useState(false);
 
+  const prefsRef = useRef(prefs);
+  const scheduleRef = useRef(schedule);
+  const activeTabRef = useRef(activeTab);
+  const firedForegroundAlarmsRef = useRef(new Set<string>());
+
+  useEffect(() => {
+    prefsRef.current = prefs;
+    scheduleRef.current = schedule;
+    activeTabRef.current = activeTab;
+  }, [prefs, schedule, activeTab]);
+
   useEffect(() => {
     return webAudioEngine.subscribe(setPlayback);
   }, []);
@@ -55,22 +73,18 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  const reminderPrefs = useMemo(
-    () => ({ muteMap: prefs.muteMap, tarhiimRules: prefs.tarhiimRules }),
-    [prefs.muteMap, prefs.tarhiimRules]
-  );
-
   useEffect(() => {
-    void scheduleNativePrayerReminders(schedule, reminderPrefs);
-  }, [schedule, reminderPrefs]);
+    void scheduleNativePrayerReminders(schedule, prefs);
+  }, [schedule, prefs]);
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
     if (prefs.theme === "light") root.classList.add("light");
     if (prefs.theme === "dark") root.classList.add("dark");
+    root.classList.toggle("reduce-motion", prefs.reduceMotion);
     void syncNativeSystemBars(prefs.theme);
-  }, [prefs.theme]);
+  }, [prefs.theme, prefs.reduceMotion]);
 
   const syncSchedule = useCallback(
     async (targetPrefs: UserPreferences, forceRefresh = false) => {
@@ -80,11 +94,83 @@ export function App() {
     []
   );
 
+  useEffect(() => {
+    const checkForegroundAlarms = () => {
+      const nowMs = Date.now();
+      const currentSchedule = scheduleRef.current;
+      const currentPrefs = prefsRef.current;
+      const windowPlan = buildDailyAlarmPlan(currentSchedule, currentPrefs, nowMs - 45_000);
+      for (const item of windowPlan) {
+        const delta = nowMs - item.triggerAtMs;
+        if (delta >= -15_000 && delta <= 45_000) {
+          const eventKey = `${item.dateKey}:${item.prayer}:${item.kind}`;
+          if (firedForegroundAlarmsRef.current.has(eventKey)) continue;
+          firedForegroundAlarmsRef.current.add(eventKey);
+          void webAudioEngine.playSlot(item.slot, item.prayer, currentPrefs, {
+            chainDoa: item.kind === "adzan",
+          });
+          toast.info(
+            item.kind === "tarhiim"
+              ? `Tarhiim ${PRAYER_LABELS[item.prayer]} dimulai`
+              : `Telah masuk waktu ${PRAYER_LABELS[item.prayer]}`
+          );
+          break;
+        }
+      }
+    };
+
+    const intervalId = window.setInterval(checkForegroundAlarms, 15_000);
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        checkForegroundAlarms();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cleanupBack: () => void = () => undefined;
+    let cleanupResume: () => void = () => undefined;
+
+    void registerAndroidBackHandler(() => {
+      const openOverlay = document.querySelector('[role="dialog"], [role="alertdialog"]');
+      if (openOverlay) {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        return true;
+      }
+      if (activeTabRef.current !== "jadwal") {
+        setActiveTab("jadwal");
+        if (window.location.hash === "#/admin") {
+          window.location.hash = "";
+        }
+        return true;
+      }
+      return false;
+    }).then((fn) => {
+      cleanupBack = fn;
+    });
+
+    void registerNativeResumeHandler(() => {
+      void syncSchedule(prefsRef.current);
+    }).then((fn) => {
+      cleanupResume = fn;
+    });
+
+    return () => {
+      cleanupBack();
+      cleanupResume();
+    };
+  }, [syncSchedule]);
+
   const handleRefreshLocation = useCallback(async () => {
     setIsRefreshingLocation(true);
     let currentPrefs = await getUserPreferences();
     try {
-      const coords = await requestBrowserGeolocation();
+      const coords = await requestDeviceLocation();
       const updatedLocation = buildLocationPreference(coords.latitude, coords.longitude, {
         source: "geolocation",
       });
@@ -138,6 +224,9 @@ export function App() {
       const stored = await getUserPreferences();
       if (!active) return;
       setPrefs(stored);
+      if (stored.lastReadQuran?.surahId) {
+        setSelectedSurahId(stored.lastReadQuran.surahId);
+      }
       await syncSchedule(stored);
     })();
     return () => {
@@ -209,6 +298,14 @@ export function App() {
     });
   }
 
+  async function handleSaveLastReadQuran(entry: LastReadQuranEntry) {
+    await persistPrefs({
+      ...prefs,
+      lastReadQuran: entry,
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
   function handlePlaySlot(slot: AudioSlot, prayer: PrayerName | "test" = "test") {
     void webAudioEngine.playSlot(slot, prayer, prefs, {
       chainDoa: slot === "adzan_subuh" || slot === "adzan_regular",
@@ -246,6 +343,8 @@ export function App() {
           onSelectSurahId={setSelectedSurahId}
           readerScale={prefs.readerScale}
           onReaderScaleChange={(d) => void handleReaderScaleChange(d)}
+          lastRead={prefs.lastReadQuran}
+          onSaveLastRead={(entry) => void handleSaveLastReadQuran(entry)}
         />
       )}
 
@@ -265,6 +364,7 @@ export function App() {
           readerScale={prefs.readerScale}
           onReaderScaleChange={(d) => void handleReaderScaleChange(d)}
           tasbihCounts={prefs.tasbihCounts}
+          tasbihHaptics={prefs.tasbihHaptics}
           onUpdateTasbihCount={(id, c) => void handleUpdateTasbihCount(id, c)}
           onOpenAdmin={() => handleTabChange("admin")}
         />
@@ -289,6 +389,7 @@ export function App() {
           onVolumeChange={(v) => void handleVolumeChange(v)}
           onPlaySlot={(slot) => handlePlaySlot(slot, "test")}
           onStopAudio={() => webAudioEngine.stop()}
+          onRescheduleReminders={() => scheduleNativePrayerReminders(schedule, prefs)}
           onOpenAdmin={() => handleTabChange("admin")}
         />
       )}

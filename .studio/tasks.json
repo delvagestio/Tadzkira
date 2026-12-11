@@ -3,80 +3,155 @@
   "project": "Tadzkira",
   "executionMode": "checkpoint",
   "createdAt": "2026-12-09T16:01:46.413Z",
-  "updatedAt": "2026-12-09T19:09:44.665Z",
+  "updatedAt": "2026-12-11T13:05:58.143Z",
   "lastCompleted": {
-    "ref": "homeserver-apk-release/homeserver-docker-compose-and-docs",
-    "phase": 1,
-    "layer": "deploy",
-    "feature": "homeserver-apk-release",
-    "at": "2026-12-09T19:09:44.664Z"
+    "ref": "mobile-foundation-a11y/verify-capacitor-sync-stitch-and-release",
+    "phase": 2,
+    "layer": "testing",
+    "feature": "mobile-foundation-a11y",
+    "at": "2026-12-11T13:05:58.143Z"
   },
   "features": [
     {
       "id": "design-system",
       "name": "Design System & Stitch Prototypes",
       "phase": 1,
-      "description": "Stage 2A visual tokens (DESIGN.md) and Stitch MCP interactive prototypes for all core worship and admin screens."
+      "description": "Stage 2A visual tokens (DESIGN.md) and Stitch MCP interactive prototypes for all core worship and admin screens.",
+      "subFeatures": [
+        "DESIGN.md Tokens & LPMQ Typography",
+        "7 Stitch Mobile & Desktop Prototypes",
+        "shadcn/ui + Radix Component System",
+        "Tadzkira PWA & Android Launcher Icons"
+      ]
     },
     {
       "id": "web-foundation",
       "name": "Web PWA Foundation & Offline Storage",
       "phase": 1,
-      "description": "Vite, React 19, TypeScript, Tailwind CSS v4, vite-plugin-pwa, LPMQ Isep Misbah typography, and device IndexedDB (tadzkira-web-db)."
+      "description": "Vite, React 19, TypeScript, Tailwind CSS v4, vite-plugin-pwa, LPMQ Isep Misbah typography, and device IndexedDB (tadzkira-web-db).",
+      "subFeatures": [
+        "Vite 6 + React 19 + Tailwind v4 PWA",
+        "IndexedDB (tadzkira-web-db) Offline Store",
+        "Bundled LPMQ & Plus Jakarta Sans Fonts",
+        "Responsive Shell & Android SystemBars Insets"
+      ]
     },
     {
       "id": "prayer-schedule",
       "name": "Prayer Schedule, Tarhiim/Adzan & 10k Hadith",
       "phase": 1,
-      "description": "Phase 1 parity prayer schedule engine (MyQuran online + adhan offline), Tarhiim/Adzan/Doa audio rules, and 10,000 Shahih Hadith modal."
+      "description": "Phase 1 parity prayer schedule engine (MyQuran online + adhan offline), Tarhiim/Adzan/Doa audio rules, and 10,000 Shahih Hadith modal.",
+      "subFeatures": [
+        "514-City Haversine & MyQuran/Adhan Sync",
+        "WIB/WITA/WIT Timezone & Deterministic Tarhiim",
+        "4-Slot Audio Engine & Auto Doa Adzan",
+        "10,000 Shahih Hadith Rotator & Modal"
+      ]
     },
     {
       "id": "quran-tajweed",
       "name": "Digital Al-Qur'an Tajweed",
       "phase": 1,
-      "description": "114 Surahs and 6,236 Ayahs with Tajweed visual markers, Indonesian translation, PostgreSQL full-text search, and local bookmarks."
+      "description": "114 Surahs and 6,236 Ayahs with Tajweed visual markers, Indonesian translation, PostgreSQL full-text search, and local bookmarks.",
+      "subFeatures": [
+        "114-Surah Index & Full-Text Ayah Search",
+        "Color-Coded Tajweed Span Renderer",
+        "Local IndexedDB Bookmarks & Last Read",
+        "Offline Surah Snapshot Caching"
+      ]
     },
     {
       "id": "daily-dua",
       "name": "Daily Supplications (Doa Harian)",
       "phase": 1,
-      "description": "Categorized verified Doa Harian reader with LPMQ Arabic, Latin transliteration, Indonesian translation, and offline IndexedDB caching."
+      "description": "Categorized verified Doa Harian reader with LPMQ Arabic, Latin transliteration, Indonesian translation, and offline IndexedDB caching.",
+      "subFeatures": [
+        "Categorized Verified Doa Harian Index",
+        "Keyword Filter & Offline Cache",
+        "Mushaf Reader with Font Scale & Copy"
+      ]
     },
     {
       "id": "tqn-amaliah",
       "name": "Amaliah TQN PP Suryalaya",
       "phase": 1,
-      "description": "Dzikir Harian, Dzikir Khataman, and Manaqib Tuan Syekh Abdul Qadir Jailani sourced strictly from PP Suryalaya with local Tasbih counter."
+      "description": "Dzikir Harian, Dzikir Khataman, and Manaqib Tuan Syekh Abdul Qadir Jailani sourced strictly from PP Suryalaya with local Tasbih counter.",
+      "subFeatures": [
+        "Dzikir Harian, Khataman & Manaqib Hub",
+        "PP Suryalaya Official Attribution Badge",
+        "Interactive Tasbih Counter with Undo & Step Selector"
+      ]
     },
     {
       "id": "maulid-sunnah",
       "name": "Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log",
       "phase": 1,
-      "description": "Maulid Nabi S.A.W. sections, Sholat Sunnah guided by Abah Anom (PP Suryalaya), and local Daily Worship Log with JSON backup."
+      "description": "Maulid Nabi S.A.W. sections, Sholat Sunnah guided by Abah Anom (PP Suryalaya), and local Daily Worship Log with JSON backup.",
+      "subFeatures": [
+        "Maulid Nabi S.A.W. Ordered Reader",
+        "Sholat Sunnah (Abah Anom) Verified Guides",
+        "Local Daily Worship Log & JSON Backup/Restore"
+      ]
     },
     {
       "id": "admin-governance",
       "name": "Single-Admin Content Verification CMS",
       "phase": 1,
-      "description": "Env-provisioned single admin auth (Argon2id + HttpOnly cookie) and CMS for PP Suryalaya and Maulid content with audit revisions."
+      "description": "Env-provisioned single admin auth (Argon2id + HttpOnly cookie) and CMS for PP Suryalaya and Maulid content with audit revisions.",
+      "subFeatures": [
+        "Env-Provisioned Single-Admin Argon2id Login",
+        "HttpOnly Session Cookie & CSRF/Origin Guard",
+        "PP_SURYALAYA Source Registry & Content CRUD",
+        "Immutable Revision Audit History"
+      ]
     },
     {
       "id": "api-foundation",
       "name": "Rust Axum Backend, PostgreSQL & OpenAPI",
       "phase": 1,
-      "description": "Rust toolchain installation, PostgreSQL Docker dev runtime, Axum + SQLx migrations, utoipa OpenAPI 3.1, and Quran/Doa seeders."
+      "description": "Rust toolchain installation, PostgreSQL Docker dev runtime, Axum + SQLx migrations, utoipa OpenAPI 3.1, and Quran/Doa seeders.",
+      "subFeatures": [
+        "Rust + Axum 0.8 + Tokio Server",
+        "PostgreSQL 17 + SQLx Migrations & Triggers",
+        "utoipa OpenAPI 3.1 Schema Generation",
+        "Quran (6,236 Ayahs) & Doa (108) Seeders"
+      ]
     },
     {
       "id": "quality-assurance",
       "name": "Automated Tests, Browser QA, k6 & Security Audit",
       "phase": 1,
-      "description": "Vitest, cargo test, agent-browser E2E QA, k6 load testing, and pre-release admin security audit."
+      "description": "Vitest, cargo test, agent-browser E2E QA, k6 load testing, and pre-release admin security audit.",
+      "subFeatures": [
+        "Vitest Frontend & Phase 1 Unit Suites",
+        "Cargo Clippy & Integration Test Suite",
+        "agent-browser E2E UI & Impeccable Audit",
+        "k6 Load Test & Admin Security Audit"
+      ]
     },
     {
       "id": "homeserver-apk-release",
       "name": "Homeserver Docker Deploy & Capacitor Android APK",
       "phase": 1,
-      "description": "Homeserver Docker Compose stack behind custom HTTPS domain plus Capacitor Android wrapper with native alarm bridge via GitHub Actions."
+      "description": "Homeserver Docker Compose stack behind custom HTTPS domain plus Capacitor Android wrapper with native alarm bridge via GitHub Actions.",
+      "subFeatures": [
+        "Homeserver Docker Compose & Loopback Stack",
+        "Capacitor 9 Android Wrapper & Native Notifications",
+        "GitHub Actions CI & Android APK Workflow",
+        "English Repo Docs & Fullstack Studio Sync"
+      ]
+    },
+    {
+      "id": "mobile-foundation-a11y",
+      "name": "Mobile Foundation, Native Android Ergonomics & Antislop-Human",
+      "phase": 2,
+      "description": "Dedicated Android alarm audio channels with 7-day rolling scheduler, 1-tap permission diagnostics, foreground audio loop, smart Back/haptics/share/GPS, API offline guidance, Al-Qur'an Last Read, and antislop-human WCAG 1.4.11/200% zoom/R-39 polish.",
+      "subFeatures": [
+        "3 Native Android Notification Channels & 7-Day Rolling Scheduler",
+        "Smart Back Button, Tasbih Haptics, Native Share & Capacitor GPS",
+        "Al-Qur'an Last Read & Offline/Unconfigured API Guidance",
+        "antislop-human Contrast (3:1+), rem Zoom, Motion Pause & R-02 Cleanup"
+      ]
     }
   ],
   "tasks": [
@@ -928,6 +1003,138 @@
       ],
       "startedAt": "2026-12-09T19:09:44.597Z",
       "completedAt": "2026-12-09T19:09:44.664Z"
+    },
+    {
+      "ref": "mobile-foundation-a11y/native-alarm-channels-and-7day-scheduler",
+      "title": "Add Android alarm audio channels, 7-day scheduler & permission diagnostics",
+      "feature": "mobile-foundation-a11y",
+      "phase": 2,
+      "layer": "frontend",
+      "position": 1,
+      "status": "done",
+      "description": "Bundle Tarhiim, Adzan Subuh, and Adzan Regular WAV audio in Android res/raw, configure 3 dedicated Capacitor LocalNotifications channels, schedule rolling 7-day alarms, add foreground audio trigger timer, and build 1-tap permission check card.",
+      "dependsOn": [
+        "homeserver-apk-release/homeserver-docker-compose-and-docs"
+      ],
+      "acceptanceCriteria": [
+        "Three Android res/raw audio files and notification channels schedule rolling 7-day reminders",
+        "SettingsPage shows live notification & exact-alarm permission checks with 1-tap actions"
+      ],
+      "log": [
+        {
+          "at": "2026-12-11T12:58:51.016Z",
+          "action": "start",
+          "note": "Task started by main-agent",
+          "agent": "main-agent"
+        },
+        {
+          "at": "2026-12-11T13:01:27.591Z",
+          "action": "complete",
+          "note": "3 saluran audio res/raw Android (tarhiim, adzan_subuh, adzan_regular), jadwal 7 hari, loop layar depan, dan kartu cek izin 1-ketuk"
+        }
+      ],
+      "assignedTo": "main-agent",
+      "startedAt": "2026-12-11T12:58:51.015Z",
+      "completedAt": "2026-12-11T13:01:27.590Z"
+    },
+    {
+      "ref": "mobile-foundation-a11y/native-back-haptics-share-gps-and-last-read",
+      "title": "Integrate Capacitor Back button, haptics, share, GPS, API status & Last Read",
+      "feature": "mobile-foundation-a11y",
+      "phase": 2,
+      "layer": "frontend",
+      "position": 2,
+      "status": "done",
+      "description": "Install Capacitor 9 App/Haptics/Filesystem/Share/Geolocation plugins, handle Android Back navigation, add Tasbih haptics, native JSON backup share, native GPS, unconfigured APK API guidance, and persistent Al-Qur'an Last Read resume.",
+      "dependsOn": [
+        "mobile-foundation-a11y/native-alarm-channels-and-7day-scheduler"
+      ],
+      "acceptanceCriteria": [
+        "Android Back button closes dialogs/tabs cleanly before minimizing; Tasbih triggers haptics",
+        "JSON backup shares natively on Android and Al-Qur'an persists Last Read surah & ayah"
+      ],
+      "log": [
+        {
+          "at": "2026-12-11T13:01:27.683Z",
+          "action": "start",
+          "note": "Task started by main-agent",
+          "agent": "main-agent"
+        },
+        {
+          "at": "2026-12-11T13:01:27.773Z",
+          "action": "complete",
+          "note": "Tombol Back Android pintar, haptik Tasbih, share JSON native, GPS Capacitor, diagnostik API offline, dan Terakhir Dibaca Al-Qur'an"
+        }
+      ],
+      "assignedTo": "main-agent",
+      "startedAt": "2026-12-11T13:01:27.683Z",
+      "completedAt": "2026-12-11T13:01:27.772Z"
+    },
+    {
+      "ref": "mobile-foundation-a11y/antislop-human-contrast-zoom-labels-and-motion",
+      "title": "Apply antislop-human contrast, rem zoom, labels, empty states & motion pause",
+      "feature": "mobile-foundation-a11y",
+      "phase": 2,
+      "layer": "frontend",
+      "position": 3,
+      "status": "done",
+      "description": "Enforce >=3:1 WCAG 1.4.11 borders, rem-based MushafCard scaling, Kurangi Animasi pause toggle for >5s motion, base cursor rules, visible input labels, keyboard scroll padding, search empty states, and zero em dashes.",
+      "dependsOn": [
+        "mobile-foundation-a11y/native-back-haptics-share-gps-and-last-read"
+      ],
+      "acceptanceCriteria": [
+        "contrast-check.py confirms >=3:1 border contrast and >=4.5:1 text contrast in light & dark themes",
+        "Zero em dashes remain in UI copy and Kurangi Animasi stops all continuous animations"
+      ],
+      "log": [
+        {
+          "at": "2026-12-11T13:01:27.861Z",
+          "action": "start",
+          "note": "Task started by main-agent",
+          "agent": "main-agent"
+        },
+        {
+          "at": "2026-12-11T13:01:27.948Z",
+          "action": "complete",
+          "note": "Kontras border >=3:1 WCAG 1.4.11, font rem zoom 200%, sakelar Kurangi Animasi, kursor R-39, label input, status kosong, dan nol em dash R-02"
+        }
+      ],
+      "assignedTo": "main-agent",
+      "startedAt": "2026-12-11T13:01:27.860Z",
+      "completedAt": "2026-12-11T13:01:27.948Z"
+    },
+    {
+      "ref": "mobile-foundation-a11y/verify-capacitor-sync-stitch-and-release",
+      "title": "Run tests, Capacitor sync, Stitch MCP sync, docs & git push",
+      "feature": "mobile-foundation-a11y",
+      "phase": 2,
+      "layer": "testing",
+      "position": 4,
+      "status": "done",
+      "description": "Expand Vitest unit tests, pass typecheck/lint/test/build/cap sync, update DESIGN.md & READMEs, sync Stitch project 5610926580528398291, update Supermemory, and commit/push to GitHub.",
+      "dependsOn": [
+        "mobile-foundation-a11y/antislop-human-contrast-zoom-labels-and-motion"
+      ],
+      "acceptanceCriteria": [
+        "typecheck, lint, vitest, build, and cap sync android all pass cleanly",
+        "DESIGN.md, Stitch project 5610926580528398291, Studio board, Supermemory, and GitHub main are synced"
+      ],
+      "log": [
+        {
+          "at": "2026-12-11T13:01:28.038Z",
+          "action": "start",
+          "note": "Task started by main-agent",
+          "agent": "main-agent"
+        },
+        {
+          "at": "2026-12-11T13:05:58.143Z",
+          "action": "complete",
+          "note": "typecheck/lint/22-22 vitest/build/cap:sync lulus, kontras #6c8779 >=3.4:1, DESIGN.md + Stitch node_16398353969405454739, Supermemory & git push selesai"
+        }
+      ],
+      "assignedTo": "main-agent",
+      "startedAt": "2026-12-11T13:01:28.037Z",
+      "completedAt": "2026-12-11T13:05:58.143Z"
     }
   ]
 }

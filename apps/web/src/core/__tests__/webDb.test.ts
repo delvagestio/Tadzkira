@@ -3,10 +3,12 @@ import {
   createEmptyWorshipLog,
   exportLocalBackupJson,
   getDailyWorshipLog,
+  getUserPreferences,
   importLocalBackupJson,
   listQuranBookmarks,
   saveDailyWorshipLog,
   saveQuranBookmark,
+  saveUserPreferences,
 } from "../webDb";
 
 describe("webDb local persistence & JSON backup", () => {
@@ -35,5 +37,29 @@ describe("webDb local persistence & JSON backup", () => {
     const loadedLog = await getDailyWorshipLog("2026-12-09");
     expect(loadedLog.completedItems.SHOLAT_SUBUH).toBe(true);
     expect(loadedLog.completedItems.DZIKIR_HARIAN).toBe(true);
+  });
+
+  it("persists reduceMotion, tasbihHaptics, and lastReadQuran preferences", async () => {
+    const initial = await getUserPreferences();
+    expect(initial.reduceMotion).toBe(false);
+    expect(initial.tasbihHaptics).toBe(true);
+
+    await saveUserPreferences({
+      ...initial,
+      reduceMotion: true,
+      tasbihHaptics: false,
+      lastReadQuran: {
+        surahId: 36,
+        surahName: "Yasin",
+        ayahNumber: 12,
+        updatedAt: "2026-12-11T12:00:00.000Z",
+      },
+    });
+
+    const reloaded = await getUserPreferences();
+    expect(reloaded.reduceMotion).toBe(true);
+    expect(reloaded.tasbihHaptics).toBe(false);
+    expect(reloaded.lastReadQuran?.surahId).toBe(36);
+    expect(reloaded.lastReadQuran?.ayahNumber).toBe(12);
   });
 });

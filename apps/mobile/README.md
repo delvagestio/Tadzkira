@@ -10,7 +10,7 @@
 
 1. **Web PWA (`apps/web/`):** Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + `vite-plugin-pwa` + TanStack Query + `IndexedDB` (`tadzkira-web-db`).
 2. **Backend API (`apps/api/`):** Rust + Axum + Tokio + PostgreSQL 17 + SQLx + `utoipa` OpenAPI 3.1.
-3. **Android Wrapper (`apps/web/android/` + `src/core/nativeBridge.ts`):** Wraps `apps/web/dist/` and connects `@capacitor/local-notifications` (`SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `WAKE_LOCK`) so deterministic Tarhiim and Adzan reminders schedule cleanly on Android while falling back cleanly to browser mode on Web PWA.
+3. **Android Wrapper (`apps/web/android/` + `src/core/nativeBridge.ts`):** Wraps `apps/web/dist/` and connects `@capacitor/local-notifications` (`SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `WAKE_LOCK`) with three dedicated Android audio channels (`tarhiim.wav`, `adzan_subuh.wav`, `adzan_regular.wav` in `res/raw/`) and a rolling 7-day scheduler, plus `@capacitor/app` smart Back navigation and foreground resume sync, `@capacitor/haptics` for Tasbih feedback, `@capacitor/filesystem` + `@capacitor/share` for native JSON backup sharing, and `@capacitor/geolocation` for native GPS.
 4. **Automated APK Builds:** `.github/workflows/android-apk.yml` builds and uploads `tadzkira-android-debug-apk` artifacts directly on GitHub Actions without needing local Android Studio setup.
 
 ---

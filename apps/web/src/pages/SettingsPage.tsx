@@ -1,4 +1,7 @@
 import {
+  AlertTriangle,
+  BellRing,
+  CheckCircle2,
   Lock,
   MapPin,
   Minus,
@@ -6,13 +9,14 @@ import {
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   Smartphone,
   Square,
   Trash2,
   Upload,
   Volume2,
 } from "lucide-react";
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,11 +31,18 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getApiConnectionInfo } from "../api/client";
 import { PrayerPhaseIcon } from "../components/PrayerIcons";
 import { validateCustomAudioFile, validateHttpsAudioUrl } from "../core/audioEngine";
 import { AUDIO_SLOT_LABELS, PRAYER_LABELS, PRAYER_ORDER } from "../core/constants";
 import { INDONESIA_CITIES } from "../core/indonesiaCities";
-import { getRuntimePlatform } from "../core/nativeBridge";
+import {
+  getNativeAlarmPermissionsStatus,
+  getRuntimePlatform,
+  openNativeExactAlarmSettings,
+  requestNativeNotificationPermission,
+  type NativeAlarmPermissionsStatus,
+} from "../core/nativeBridge";
 import type {
   AudioPlaybackState,
   AudioSlot,
@@ -53,6 +64,7 @@ export interface SettingsPageProps {
   onVolumeChange: (volume: number) => void;
   onPlaySlot: (slot: AudioSlot) => void;
   onStopAudio: () => void;
+  onRescheduleReminders: () => Promise<number>;
   onOpenAdmin: () => void;
 }
 
@@ -74,12 +86,55 @@ export function SettingsPage({
   onVolumeChange,
   onPlaySlot,
   onStopAudio,
+  onRescheduleReminders,
   onOpenAdmin,
 }: SettingsPageProps) {
   const [slotErrors, setSlotErrors] = useState<Partial<Record<AudioSlot, string>>>({});
   const [citySheetOpen, setCitySheetOpen] = useState(false);
   const [cityQuery, setCityQuery] = useState("");
+  const [alarmStatus, setAlarmStatus] = useState<NativeAlarmPermissionsStatus | null>(null);
+  const [checkingAlarm, setCheckingAlarm] = useState(false);
   const platform = getRuntimePlatform();
+  const apiInfo = getApiConnectionInfo();
+
+  const refreshAlarmStatus = useCallback(async () => {
+    setCheckingAlarm(true);
+    try {
+      const status = await getNativeAlarmPermissionsStatus();
+      setAlarmStatus(status);
+    } finally {
+      setCheckingAlarm(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void getNativeAlarmPermissionsStatus().then((status) => {
+      if (active) {
+        setAlarmStatus(status);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleEnableNotifications() {
+    const granted = await requestNativeNotificationPermission();
+    await onRescheduleReminders();
+    await refreshAlarmStatus();
+    if (granted) {
+      toast.success("Izin notifikasi aktif dan jadwal alarm 7 hari diperbarui.");
+    } else {
+      toast.error("Izin notifikasi belum aktif. Aktifkan melalui Pengaturan aplikasi Android.");
+    }
+  }
+
+  async function handleOpenExactAlarm() {
+    await openNativeExactAlarmSettings();
+    await onRescheduleReminders();
+    await refreshAlarmStatus();
+  }
 
   const matchingCities = useMemo(() => {
     const q = cityQuery.trim().toLowerCase();
@@ -93,6 +148,22 @@ export function SettingsPage({
     await onSavePreferences({
       ...prefs,
       theme,
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
+  async function updateReduceMotion(reduceMotion: boolean) {
+    await onSavePreferences({
+      ...prefs,
+      reduceMotion,
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
+  async function updateTasbihHaptics(tasbihHaptics: boolean) {
+    await onSavePreferences({
+      ...prefs,
+      tasbihHaptics,
       updatedAt: new Date().toISOString(),
     });
   }
@@ -223,23 +294,117 @@ export function SettingsPage({
   const volumePct = Math.round(prefs.volume * 100);
 
   return (
-    <div className="tadzkira-enter space-y-4">
-      {/* Runtime Audio / Notification Guidance */}
-      <div className="flex items-start gap-3 rounded-2xl border border-gold/40 bg-gold-soft p-4 text-xs text-gold">
-        <Smartphone className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <div>
-          <p className="font-semibold">
-            {platform === "android"
-              ? "Info Alarm Sholat Android"
-              : "Info Pemutaran Adzan Latar Belakang"}
-          </p>
-          <p className="mt-1 leading-relaxed">
-            {platform === "android"
-              ? "Pastikan izin notifikasi dan alarm akurat tetap aktif pada pengaturan sistem Android agar pengingat Tarhiim dan Adzan berbunyi tepat waktu saat layar mati."
-              : "Di peramban web, audio Tarhiim dan Adzan berjalan saat tab Tadzkira aktif. Untuk alarm otomatis saat layar ponsel mati, pasang paket aplikasi Android Tadzkira."}
-          </p>
-        </div>
-      </div>
+    <div className="tadzkira-enter space-y-4 pb-8">
+      {/* Native Android Alarm Diagnostics + API Connection Status */}
+      <Card>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex items-start gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+                {platform === "android" ? (
+                  <BellRing className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Smartphone className="h-4 w-4" aria-hidden="true" />
+                )}
+              </span>
+              <div>
+                <h2 className="text-sm font-bold text-text">
+                  {platform === "android"
+                    ? "Status Alarm Sholat & Koneksi Android"
+                    : "Info Pemutaran Adzan Latar Belakang"}
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                  {platform === "android"
+                    ? "Saluran audio Tarhiim dan Adzan terjadwal otomatis untuk 7 hari ke depan saat izin aktif."
+                    : "Di peramban web, audio berjalan saat tab Tadzkira aktif. Untuk alarm otomatis saat layar mati, pasang APK Android Tadzkira."}
+                </p>
+              </div>
+            </div>
+            {platform === "android" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void onRescheduleReminders().then(() => refreshAlarmStatus());
+                }}
+                disabled={checkingAlarm}
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${checkingAlarm ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                <span>Periksa Ulang</span>
+              </Button>
+            )}
+          </div>
+
+          {platform === "android" && (
+            <div className="space-y-2.5 rounded-xl border border-border bg-surface-elevated p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-text">
+                  {alarmStatus?.notifications === "granted" ? (
+                    <CheckCircle2 className="h-4 w-4 text-accent-ink" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4 text-gold" aria-hidden="true" />
+                  )}
+                  <span>Izin Notifikasi Android</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={alarmStatus?.notifications === "granted" ? "soft" : "gold"}>
+                    {alarmStatus?.notifications === "granted" ? "Aktif" : "Belum Aktif"}
+                  </Badge>
+                  {alarmStatus?.notifications !== "granted" && (
+                    <Button variant="default" size="sm" onClick={() => void handleEnableNotifications()}>
+                      Aktifkan
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-text">
+                  {alarmStatus?.exactAlarm === "granted" ? (
+                    <ShieldCheck className="h-4 w-4 text-accent-ink" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4 text-gold" aria-hidden="true" />
+                  )}
+                  <span>Izin Alarm Tepat Waktu</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={alarmStatus?.exactAlarm === "granted" ? "soft" : "gold"}>
+                    {alarmStatus?.exactAlarm === "granted" ? "Tepat Waktu" : "Perlu Izin"}
+                  </Badge>
+                  {alarmStatus?.exactAlarm !== "granted" && (
+                    <Button variant="outline" size="sm" onClick={() => void handleOpenExactAlarm()}>
+                      Buka Pengaturan Alarm
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <p className="border-t border-border/70 pt-2 text-[11px] font-medium text-muted">
+                Pengingat terjadwal di sistem: {alarmStatus?.scheduledCount ?? 0} alarm aktif
+                (maksimal 7 hari ke depan).
+              </p>
+            </div>
+          )}
+
+          {apiInfo.isNativeWithoutApi ? (
+            <div className="rounded-xl border border-gold/40 bg-gold-soft px-3.5 py-2.5 text-xs text-gold">
+              <p className="font-semibold">Server API Konten: Mode Offline APK</p>
+              <p className="mt-0.5 leading-relaxed">
+                Build APK ini belum disetel ke server API Tadzkira. Jadwal sholat dan penyimpanan
+                lokal tetap berjalan penuh; Al-Qur&apos;an dan Doa membutuhkan salinan offline atau
+                APK terhubung server.
+              </p>
+            </div>
+          ) : apiInfo.apiBase ? (
+            <p className="text-[11px] text-muted">
+              Server API Konten terhubung ke: <span className="font-mono">{apiInfo.apiBase}</span>
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
 
       {/* Location Status + 514-City Bottom Sheet Trigger */}
       <Card>
@@ -275,20 +440,56 @@ export function SettingsPage({
         </CardContent>
       </Card>
 
-      {/* Theme Mode Selector with shadcn Tabs */}
+      {/* Theme Mode & Motion/Haptic Accessibility Controls */}
       <Card>
-        <CardContent className="space-y-3">
-          <h2 className="text-sm font-semibold text-text">Tema Tampilan</h2>
-          <Tabs
-            value={prefs.theme}
-            onValueChange={(val) => void updateTheme(val as ThemePreference)}
-          >
-            <TabsList className="grid-cols-3">
-              <TabsTrigger value="system">Ikuti Sistem</TabsTrigger>
-              <TabsTrigger value="light">Terang</TabsTrigger>
-              <TabsTrigger value="dark">Gelap</TabsTrigger>
-            </TabsList>
-          </Tabs>
+        <CardContent className="space-y-4">
+          <div className="space-y-2.5">
+            <h2 className="text-sm font-semibold text-text">Tema Tampilan</h2>
+            <Tabs
+              value={prefs.theme}
+              onValueChange={(val) => void updateTheme(val as ThemePreference)}
+            >
+              <TabsList className="grid-cols-3">
+                <TabsTrigger value="system">Ikuti Sistem</TabsTrigger>
+                <TabsTrigger value="light">Terang</TabsTrigger>
+                <TabsTrigger value="dark">Gelap</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
+          <div className="divide-y divide-border rounded-xl border border-border">
+            <div className="flex items-center justify-between gap-3 p-3">
+              <div className="min-w-0">
+                <label htmlFor="switch-reduce-motion" className="block text-sm font-semibold text-text">
+                  Kurangi Animasi
+                </label>
+                <p className="text-xs text-muted">
+                  Hentikan animasi logo dan ikon fase sholat untuk kenyamanan visual.
+                </p>
+              </div>
+              <Switch
+                id="switch-reduce-motion"
+                checked={prefs.reduceMotion}
+                onCheckedChange={(checked) => void updateReduceMotion(checked)}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 p-3">
+              <div className="min-w-0">
+                <label htmlFor="switch-tasbih-haptics" className="block text-sm font-semibold text-text">
+                  Getar Haptik Tasbih
+                </label>
+                <p className="text-xs text-muted">
+                  Beri getaran lembut saat mengetuk Tasbih dan menyelesaikan satu putaran.
+                </p>
+              </div>
+              <Switch
+                id="switch-tasbih-haptics"
+                checked={prefs.tasbihHaptics}
+                onCheckedChange={(checked) => void updateTasbihHaptics(checked)}
+              />
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -507,16 +708,22 @@ export function SettingsPage({
                   )}
 
                   {pref.sourceType === "stream_https" && (
-                    <div className="mt-3">
+                    <div className="mt-3 space-y-1">
+                      <label
+                        htmlFor={`audio-url-${slot}`}
+                        className="block text-[11px] font-semibold text-muted"
+                      >
+                        Alamat URL Audio HTTPS
+                      </label>
                       <input
+                        id={`audio-url-${slot}`}
                         type="url"
                         value={pref.streamUrl}
                         onChange={(e) => updateStreamUrl(slot, e.target.value)}
-                        aria-label={`URL streaming HTTPS untuk ${AUDIO_SLOT_LABELS[slot]}`}
                         aria-invalid={Boolean(err)}
                         aria-describedby={err ? `audio-err-${slot}` : undefined}
                         placeholder="https://contoh.domain/adzan.mp3"
-                        className="min-h-[44px] w-full rounded-xl border border-border bg-surface px-3 text-base text-text focus:border-accent sm:text-xs"
+                        className="min-h-[44px] w-full rounded-xl border border-border-strong bg-surface px-3 text-base text-text focus:border-accent sm:text-xs"
                       />
                     </div>
                   )}
@@ -561,41 +768,52 @@ export function SettingsPage({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="relative mt-3 shrink-0">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={cityQuery}
-              onChange={(e) => setCityQuery(e.target.value)}
-              aria-label="Cari kota atau kabupaten di Indonesia"
-              placeholder="Ketik nama kota atau kabupaten (mis. Tasikmalaya, Bandung)..."
-              className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
-            />
+          <div className="mt-3 shrink-0 space-y-1">
+            <label htmlFor="city-picker-search" className="text-[11px] font-semibold text-muted">
+              Cari Kota atau Kabupaten
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
+              <input
+                id="city-picker-search"
+                type="search"
+                value={cityQuery}
+                onChange={(e) => setCityQuery(e.target.value)}
+                placeholder="Ketik nama kota atau kabupaten (mis. Tasikmalaya, Bandung)..."
+                className="min-h-[44px] w-full rounded-xl border border-border-strong bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
+              />
+            </div>
           </div>
 
           <ul className="mt-3 min-h-0 flex-1 divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
-            {matchingCities.map(([cityName, lat, lon, cityId]) => (
-              <li key={cityId}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectCity(lat, lon);
-                    setCitySheetOpen(false);
-                    setCityQuery("");
-                    toast.success(`Lokasi diatur ke sekitar ${cityName}.`);
-                  }}
-                  className="flex min-h-[48px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-accent-soft"
-                >
-                  <span className="truncate text-sm font-semibold text-text">{cityName}</span>
-                  <Badge variant="muted" className="shrink-0 font-mono">
-                    {cityId}
-                  </Badge>
-                </button>
+            {matchingCities.length === 0 ? (
+              <li className="p-6 text-center text-sm text-muted">
+                Kota atau kabupaten tidak ditemukan. Coba kata kunci lain.
               </li>
-            ))}
+            ) : (
+              matchingCities.map(([cityName, lat, lon, cityId]) => (
+                <li key={cityId}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectCity(lat, lon);
+                      setCitySheetOpen(false);
+                      setCityQuery("");
+                      toast.success(`Lokasi diatur ke sekitar ${cityName}.`);
+                    }}
+                    className="flex min-h-[48px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-accent-soft"
+                  >
+                    <span className="truncate text-sm font-semibold text-text">{cityName}</span>
+                    <Badge variant="muted" className="shrink-0 font-mono">
+                      {cityId}
+                    </Badge>
+                  </button>
+                </li>
+              ))
+            )}
           </ul>
         </SheetContent>
       </Sheet>

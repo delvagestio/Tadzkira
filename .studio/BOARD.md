@@ -1,13 +1,13 @@
 # Kanban Board — Tadzkira
 
-> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-09T19:09:44.665Z
+> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-11T13:05:58.143Z
 
-**Progress:** `[######################] 100% (27/27)`
-- **Created (To Do):** 0 | **In Progress:** 0 | **Done:** 27 | **Failed:** 0
+**Progress:** `[######################] 100% (31/31)`
+- **Created (To Do):** 0 | **In Progress:** 0 | **Done:** 31 | **Failed:** 0
 
-## Ringkasan Fitur
+## Feature Summary
 
-| Fitur | Status | Progress |
+| Feature | Status | Progress |
 | --- | --- | --- |
 | Design System & Stitch Prototypes (`design-system`) | DONE | 2/2 |
 | Web PWA Foundation & Offline Storage (`web-foundation`) | DONE | 2/2 |
@@ -20,6 +20,7 @@
 | Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | DONE | 2/2 |
 | Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | DONE | 3/3 |
 | Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | DONE | 2/2 |
+| Mobile Foundation, Native Android Ergonomics & Antislop-Human (`mobile-foundation-a11y`) | DONE | 4/4 |
 
 ## Phase 1 (27/27)
 
@@ -67,3 +68,15 @@
 
 - [x] `homeserver-apk-release/capacitor-android-and-alarm-bridge` — **Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: quality-assurance/k6-load-and-admin-security-audit)* `[DONE]`
 - [x] `homeserver-apk-release/homeserver-docker-compose-and-docs` — **Prepare homeserver Docker Compose stack & final release sync** (Homeserver Docker Deploy & Capacitor Android APK) *(deps: homeserver-apk-release/capacitor-android-and-alarm-bridge)* `[DONE]`
+
+## Phase 2 (4/4)
+
+### Layer: frontend
+
+- [x] `mobile-foundation-a11y/native-alarm-channels-and-7day-scheduler` — **Add Android alarm audio channels, 7-day scheduler & permission diagnostics** (Mobile Foundation, Native Android Ergonomics & Antislop-Human) *(deps: homeserver-apk-release/homeserver-docker-compose-and-docs)* `[DONE]`
+- [x] `mobile-foundation-a11y/native-back-haptics-share-gps-and-last-read` — **Integrate Capacitor Back button, haptics, share, GPS, API status & Last Read** (Mobile Foundation, Native Android Ergonomics & Antislop-Human) *(deps: mobile-foundation-a11y/native-alarm-channels-and-7day-scheduler)* `[DONE]`
+- [x] `mobile-foundation-a11y/antislop-human-contrast-zoom-labels-and-motion` — **Apply antislop-human contrast, rem zoom, labels, empty states & motion pause** (Mobile Foundation, Native Android Ergonomics & Antislop-Human) *(deps: mobile-foundation-a11y/native-back-haptics-share-gps-and-last-read)* `[DONE]`
+
+### Layer: testing
+
+- [x] `mobile-foundation-a11y/verify-capacitor-sync-stitch-and-release` — **Run tests, Capacitor sync, Stitch MCP sync, docs & git push** (Mobile Foundation, Native Android Ergonomics & Antislop-Human) *(deps: mobile-foundation-a11y/antislop-human-contrast-zoom-labels-and-motion)* `[DONE]`

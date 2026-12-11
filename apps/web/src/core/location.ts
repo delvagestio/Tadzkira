@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+import { Geolocation } from "@capacitor/geolocation";
 import {
   INDONESIA_LABEL_MAX_DISTANCE_KM,
   LOCATION_SHIFT_THRESHOLD_KM,
@@ -151,4 +153,45 @@ export function requestBrowserGeolocation(timeoutMs: number = 10_000): Promise<G
       }
     );
   });
+}
+
+/**
+ * Request current device GPS coordinates using Capacitor Geolocation on native Android or Web Geolocation in browsers.
+ */
+export async function requestDeviceLocation(
+  timeoutMs: number = 10_000
+): Promise<GeoCoordinates> {
+  if (!Capacitor.isNativePlatform()) {
+    return requestBrowserGeolocation(timeoutMs);
+  }
+
+  try {
+    const perms = await Geolocation.checkPermissions();
+    if (perms.location !== "granted" && perms.coarseLocation !== "granted") {
+      const requested = await Geolocation.requestPermissions();
+      if (requested.location !== "granted" && requested.coarseLocation !== "granted") {
+        throw new Error(
+          "Izin lokasi aplikasi ditolak. Aktifkan izin lokasi di Pengaturan Android atau pilih kota secara manual."
+        );
+      }
+    }
+
+    const pos = await Geolocation.getCurrentPosition({
+      enableHighAccuracy: false,
+      timeout: timeoutMs,
+      maximumAge: 5 * 60 * 1000,
+    });
+    const { latitude, longitude } = pos.coords;
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      throw new Error("Koordinat GPS perangkat tidak valid.");
+    }
+    return { latitude, longitude };
+  } catch (err) {
+    if (err instanceof Error && err.message.trim().length > 0) {
+      throw err;
+    }
+    throw new Error("Gagal membaca GPS perangkat. Pastikan layanan lokasi Android aktif.", {
+      cause: err,
+    });
+  }
 }

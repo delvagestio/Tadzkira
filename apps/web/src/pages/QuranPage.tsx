@@ -1,4 +1,5 @@
 import {
+  BookOpenCheck,
   Bookmark,
   BookmarkCheck,
   ChevronDown,
@@ -27,6 +28,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { getApiConnectionInfo } from "../api/client";
 import {
   useQuranSearchQuery,
   useSurahDetailQuery,
@@ -36,7 +38,7 @@ import { MushafCard } from "../components/MushafCard";
 import { ReaderScaleControl } from "../components/ReaderScaleControl";
 import { MushafSkeletonList } from "../components/SkeletonCards";
 import { TAJWEED_LEGEND, TajweedText } from "../components/TajweedText";
-import type { QuranBookmark } from "../core/types";
+import type { LastReadQuranEntry, QuranBookmark } from "../core/types";
 import {
   deleteQuranBookmark,
   getOfflineSnapshot,
@@ -50,6 +52,8 @@ export interface QuranPageProps {
   onSelectSurahId: (surahId: number) => void;
   readerScale: number;
   onReaderScaleChange: (delta: number) => void;
+  lastRead?: LastReadQuranEntry;
+  onSaveLastRead: (entry: LastReadQuranEntry) => void;
 }
 
 const AYAH_BATCH_SIZE = 30;
@@ -60,6 +64,8 @@ export function QuranPage({
   onSelectSurahId,
   readerScale,
   onReaderScaleChange,
+  lastRead,
+  onSaveLastRead,
 }: QuranPageProps) {
   const [query, setQuery] = useState("");
   const [surahSheetOpen, setSurahSheetOpen] = useState(false);
@@ -183,6 +189,16 @@ export function QuranPage({
   function openSurah(nextId: number, scrollToAyah?: number) {
     setQuery("");
     onSelectSurahId(nextId);
+    const resolvedName =
+      surahNameMap.get(nextId) ??
+      (activeSurah?.id === nextId ? activeSurah.nameLatin : undefined) ??
+      `Surah ${nextId}`;
+    onSaveLastRead({
+      surahId: nextId,
+      surahName: resolvedName,
+      ayahNumber: scrollToAyah ?? 1,
+      updatedAt: new Date().toISOString(),
+    });
     setVisibleLimit(
       scrollToAyah ? Math.max(AYAH_BATCH_SIZE, scrollToAyah + 5) : AYAH_BATCH_SIZE
     );
@@ -233,9 +249,49 @@ export function QuranPage({
   }
 
   const visibleBookmarks = showAllBookmarks ? bookmarks : bookmarks.slice(0, 4);
+  const { isNativeWithoutApi } = getApiConnectionInfo();
 
   return (
     <div className="tadzkira-enter space-y-4">
+      {isNativeWithoutApi && (
+        <div
+          role="status"
+          className="rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3 text-xs leading-relaxed text-gold"
+        >
+          <p className="font-semibold">Mode Offline APK</p>
+          <p className="mt-0.5">
+            Alamat server API Tadzkira belum terhubung pada paket APK ini. Surah yang pernah
+            disimpan offline tetap dapat dibaca; muat ulang membutuhkan build APK yang terhubung ke
+            server API.
+          </p>
+        </div>
+      )}
+
+      {lastRead && (
+        <Card className="bg-surface-elevated">
+          <CardContent className="flex flex-wrap items-center justify-between gap-2.5 p-3.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+                <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-muted">Terakhir Dibaca</p>
+                <p className="truncate text-sm font-bold text-text">
+                  {lastRead.surahName} Ayat {lastRead.ayahNumber}
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="soft"
+              size="pill"
+              onClick={() => openSurah(lastRead.surahId, lastRead.ayahNumber)}
+            >
+              Lanjutkan Baca
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -253,32 +309,40 @@ export function QuranPage({
           </div>
 
           <div className="grid gap-2 sm:grid-cols-[auto_1fr]">
-            <Button
-              variant="outline"
-              onClick={() => setSurahSheetOpen(true)}
-              className="justify-between border-border-strong bg-surface-elevated"
-            >
-              <span>
-                {activeSurah
-                  ? `${activeSurah.id}. ${activeSurah.nameLatin}`
-                  : `Surah ${selectedSurahId}`}
-              </span>
-              <ChevronDown className="h-4 w-4 text-muted" aria-hidden="true" />
-            </Button>
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] font-semibold text-muted">Pilih Surah</span>
+              <Button
+                variant="outline"
+                onClick={() => setSurahSheetOpen(true)}
+                className="justify-between border-border-strong bg-surface-elevated"
+              >
+                <span>
+                  {activeSurah
+                    ? `${activeSurah.id}. ${activeSurah.nameLatin}`
+                    : `Surah ${selectedSurahId}`}
+                </span>
+                <ChevronDown className="h-4 w-4 text-muted" aria-hidden="true" />
+              </Button>
+            </div>
 
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Cari surah atau terjemahan ayat Al-Qur'an"
-                placeholder="Cari nama surah atau kata terjemahan..."
-                className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
-              />
+            <div className="flex flex-col gap-1">
+              <label htmlFor="quran-search-input" className="text-[11px] font-semibold text-muted">
+                Cari Surah atau Terjemahan
+              </label>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  id="quran-search-input"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Ketik nama surah atau kata terjemahan..."
+                  className="min-h-[44px] w-full rounded-xl border border-border-strong bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
+                />
+              </div>
             </div>
           </div>
 
@@ -306,15 +370,18 @@ export function QuranPage({
 
             {!showingGlobalSearch && activeSurah && (
               <form onSubmit={handleJumpAyah} className="flex items-center gap-1.5">
+                <label htmlFor="quran-jump-ayah" className="text-xs font-medium text-muted">
+                  Ayat
+                </label>
                 <input
+                  id="quran-jump-ayah"
                   type="number"
                   min={1}
                   max={activeSurah.totalAyahs}
                   value={jumpInput}
                   onChange={(e) => setJumpInput(e.target.value)}
-                  aria-label={`Loncat ke nomor ayat pada ${activeSurah.nameLatin}`}
-                  placeholder={`Ayat 1–${activeSurah.totalAyahs}`}
-                  className="h-10 min-h-0 w-24 rounded-xl border border-border bg-surface px-2 text-center font-mono text-base text-text sm:text-xs"
+                  placeholder={`1-${activeSurah.totalAyahs}`}
+                  className="h-10 min-h-0 w-24 rounded-xl border border-border-strong bg-surface px-2 text-center font-mono text-base text-text sm:text-xs"
                 />
                 <Button
                   type="submit"
@@ -519,11 +586,29 @@ export function QuranPage({
                   readerScale={readerScale}
                   copyPayload={`${labelSurah} Ayat ${ayah.ayahNumber}\n${ayah.textArabic}\n${ayah.translationId}`}
                   footerExtra={
-                    <Badge variant="soft" className="px-3 py-1 tabular-nums">
-                      {showingGlobalSearch
-                        ? `${labelSurah} • Ayat ${ayah.ayahNumber}`
-                        : `Ayat ${ayah.ayahNumber}`}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="soft" className="px-3 py-1 tabular-nums">
+                        {showingGlobalSearch
+                          ? `${labelSurah} • Ayat ${ayah.ayahNumber}`
+                          : `Ayat ${ayah.ayahNumber}`}
+                      </Badge>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          onSaveLastRead({
+                            surahId: ayah.surahId,
+                            surahName: labelSurah,
+                            ayahNumber: ayah.ayahNumber,
+                            updatedAt: new Date().toISOString(),
+                          });
+                          toast.success(`Terakhir dibaca disimpan: ${labelSurah} Ayat ${ayah.ayahNumber}.`);
+                        }}
+                        className="h-9 min-h-0 px-2.5 text-[11px] text-accent-ink"
+                      >
+                        Tandai Terakhir Dibaca
+                      </Button>
+                    </div>
                   }
                   headerRight={
                     <Button
@@ -595,23 +680,33 @@ export function QuranPage({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="relative mt-3 shrink-0">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={surahFilter}
-              onChange={(e) => setSurahFilter(e.target.value)}
-              aria-label="Saring daftar 114 surah"
-              placeholder="Cari nomor, nama Latin, atau arti surah..."
-              className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
-            />
+          <div className="mt-3 shrink-0 space-y-1">
+            <label htmlFor="surah-picker-filter" className="text-[11px] font-semibold text-muted">
+              Saring Daftar Surah
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
+              <input
+                id="surah-picker-filter"
+                type="search"
+                value={surahFilter}
+                onChange={(e) => setSurahFilter(e.target.value)}
+                placeholder="Cari nomor, nama Latin, atau arti surah..."
+                className="min-h-[44px] w-full rounded-xl border border-border-strong bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
+              />
+            </div>
           </div>
 
           <ul className="mt-3 min-h-0 flex-1 divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
-            {pickerSurahs.map((s) => {
+            {pickerSurahs.length === 0 ? (
+              <li className="p-6 text-center text-sm text-muted">
+                Surah tidak ditemukan untuk kata kunci tersebut.
+              </li>
+            ) : (
+              pickerSurahs.map((s) => {
               const active = s.id === selectedSurahId;
               return (
                 <li key={s.id}>
@@ -643,7 +738,8 @@ export function QuranPage({
                   </button>
                 </li>
               );
-            })}
+            })
+            )}
           </ul>
         </SheetContent>
       </Sheet>

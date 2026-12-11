@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getApiConnectionInfo } from "../api/client";
 import { useDuasQuery, useMaulidSectionsQuery } from "../api/queries";
 import { MushafCard } from "../components/MushafCard";
 import { ReaderScaleControl } from "../components/ReaderScaleControl";
@@ -72,16 +73,31 @@ export function DoaMaulidPage({
     setQuery("");
   }
 
+  const { isNativeWithoutApi } = getApiConnectionInfo();
+
   return (
     <div className="tadzkira-enter space-y-4">
+      {isNativeWithoutApi && (
+        <div
+          role="status"
+          className="rounded-2xl border border-gold/40 bg-gold-soft px-4 py-3 text-xs leading-relaxed text-gold"
+        >
+          <p className="font-semibold">Mode Offline APK</p>
+          <p className="mt-0.5">
+            Alamat server API Tadzkira belum terhubung pada paket APK ini. Konten yang pernah dibuka
+            tetap tersedia dari penyimpanan lokal perangkat.
+          </p>
+        </div>
+      )}
+
       <Card>
         <CardContent className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <h2 className="truncate text-base font-bold text-text">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-bold text-text">
                 {section === "doa" ? "Doa Harian" : "Maulid Nabi S.A.W."}
               </h2>
-              <p className="truncate text-xs text-muted">
+              <p className="text-xs text-muted">
                 {section === "doa"
                   ? "Kumpulan doa pilihan dengan teks Arab & Latin"
                   : "Bacaan Maulid beserta shalawat dan terjemahan"}
@@ -109,21 +125,26 @@ export function DoaMaulidPage({
             </TabsList>
           </Tabs>
 
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label={section === "doa" ? "Cari doa harian" : "Cari bagian Maulid Nabi S.A.W."}
-              placeholder={
-                section === "doa" ? "Cari doa harian..." : "Cari bagian Maulid Nabi S.A.W...."
-              }
-              className="min-h-[44px] w-full rounded-xl border border-border bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
-            />
+          <div className="space-y-1">
+            <label htmlFor="doa-search-input" className="text-[11px] font-semibold text-muted">
+              {section === "doa" ? "Cari Doa Harian" : "Cari Bagian Maulid"}
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
+              <input
+                id="doa-search-input"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={
+                  section === "doa" ? "Cari judul atau terjemahan doa..." : "Cari pasal atau shalawat..."
+                }
+                className="min-h-[44px] w-full rounded-xl border border-border-strong bg-surface-muted/60 pl-9 pr-3 text-base text-text focus:border-accent focus:bg-surface sm:text-sm"
+              />
+            </div>
           </div>
 
           {section === "doa" && (

@@ -45,6 +45,13 @@ export interface LocationPreference {
   lastError?: string;
 }
 
+export interface LastReadQuranEntry {
+  surahId: number;
+  surahName: string;
+  ayahNumber: number;
+  updatedAt: string;
+}
+
 export interface UserPreferences {
   id: "default";
   location: LocationPreference;
@@ -54,6 +61,9 @@ export interface UserPreferences {
   audioPrefs: AudioPreferencesMap;
   theme: ThemePreference;
   readerScale: number;
+  reduceMotion: boolean;
+  tasbihHaptics: boolean;
+  lastReadQuran?: LastReadQuranEntry;
   tasbihCounts: Record<string, number>;
   updatedAt: string;
 }

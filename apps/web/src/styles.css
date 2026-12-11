@@ -56,7 +56,7 @@
   --text: #10241b;
   --muted: #4a6156;
   --border: #c2d4ca;
-  --border-strong: #7b9688;
+  --border-strong: #6c8779;
   --accent: #12633d;
   --accent-hover: #0d4e2f;
   --accent-soft: #e2f1e8;
@@ -383,10 +383,36 @@
   .prayer-icon-isya-star,
   .animate-spin,
   .animate-pulse,
-  .tadzkira-progress-fill {
+  .tadzkira-progress-fill,
+  .tadzkira-accordion-content[data-state="open"],
+  .tadzkira-accordion-content[data-state="closed"] {
     animation: none;
     transition: none;
   }
+}
+
+:root.reduce-motion .tadzkira-enter,
+:root.reduce-motion .tadzkira-press,
+:root.reduce-motion .tadzkira-logo-shell,
+:root.reduce-motion .tadzkira-logo-glow,
+:root.reduce-motion .tadzkira-logo-crescent,
+:root.reduce-motion .tadzkira-logo-wave-1,
+:root.reduce-motion .tadzkira-logo-wave-2,
+:root.reduce-motion .prayer-icon-subuh-rays,
+:root.reduce-motion .prayer-icon-dzuhur-rays,
+:root.reduce-motion .prayer-icon-ashar-sun,
+:root.reduce-motion .prayer-icon-ashar-cloud,
+:root.reduce-motion .prayer-icon-maghrib-sun,
+:root.reduce-motion .prayer-icon-maghrib-wave,
+:root.reduce-motion .prayer-icon-isya-moon,
+:root.reduce-motion .prayer-icon-isya-star,
+:root.reduce-motion .animate-spin,
+:root.reduce-motion .animate-pulse,
+:root.reduce-motion .tadzkira-progress-fill,
+:root.reduce-motion .tadzkira-accordion-content[data-state="open"],
+:root.reduce-motion .tadzkira-accordion-content[data-state="closed"] {
+  animation: none;
+  transition: none;
 }
 
 .safe-top {
@@ -453,8 +479,31 @@ select {
   outline-offset: 2px;
 }
 
+@layer base {
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="checkbox"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 html {
   scroll-padding-top: 120px;
+  scroll-padding-bottom: 140px;
   overscroll-behavior-y: contain;
 }
 

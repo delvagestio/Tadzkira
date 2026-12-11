@@ -14,7 +14,7 @@ export function Slider({
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full border border-border bg-surface-muted">
+      <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full border border-border-strong bg-surface-muted">
         <SliderPrimitive.Range className="absolute h-full bg-accent" />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb className="block h-6 w-6 rounded-full border-[3px] border-accent bg-surface shadow-sm transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink disabled:pointer-events-none disabled:opacity-50" />
