@@ -3,13 +3,13 @@
   "project": "Tadzkira",
   "executionMode": "checkpoint",
   "createdAt": "2026-12-09T16:01:46.413Z",
-  "updatedAt": "2026-12-12T13:01:52.188Z",
+  "updatedAt": "2026-12-12T14:56:48.589Z",
   "lastCompleted": {
-    "ref": "quality-assurance/align-7-chapter-prd-design-audit-and-qa",
+    "ref": "quality-assurance/enable-dynamic-monorepo-techstack-autodetect",
     "phase": 1,
     "layer": "testing",
     "feature": "quality-assurance",
-    "at": "2026-12-12T13:01:52.188Z"
+    "at": "2026-12-12T14:56:48.589Z"
   },
   "features": [
     {
@@ -1178,6 +1178,48 @@
         }
       ],
       "completedAt": "2026-12-12T13:01:52.188Z"
+    },
+    {
+      "ref": "quality-assurance/enable-dynamic-monorepo-techstack-autodetect",
+      "title": "Switch Tadzkira board to auto-detected dynamic monorepo Tech Stack",
+      "feature": "quality-assurance",
+      "phase": 1,
+      "layer": "testing",
+      "kind": "revision",
+      "position": 5,
+      "status": "done",
+      "dependsOn": [
+        "quality-assurance/align-7-chapter-prd-design-audit-and-qa"
+      ],
+      "files": [
+        ".studio/techstack.json",
+        ".studio/board.html",
+        ".studio/BOARD.md",
+        ".studio/ROADMAP.md"
+      ],
+      "description": "Remove static .studio/techstack.json and upgrade Fullstack Studio auto-detection so Tadzkira dynamically renders separate Mobile, Browser Extension, and External Services nodes alongside Frontend, API, Auth, Backend, Database, and Deploy.",
+      "acceptanceCriteria": [
+        "studio.mjs techstack reports Topology: fullstack-monorepo (auto-detected) with 9 nodes",
+        "All strict Studio validations (validate, prd, design, erd) pass 100%"
+      ],
+      "assignedTo": "main-agent",
+      "role": "fullstack",
+      "startedAt": "2026-12-12T14:56:47.815Z",
+      "log": [
+        {
+          "at": "2026-12-12T14:56:47.816Z",
+          "action": "start",
+          "note": "Task started by main-agent (Full-Stack Engineer)",
+          "agent": "main-agent",
+          "role": "fullstack"
+        },
+        {
+          "at": "2026-12-12T14:56:48.589Z",
+          "action": "complete",
+          "note": "Removed static .studio/techstack.json and upgraded plugin auto-detector to dynamically render 9-node fullstack-monorepo topology"
+        }
+      ],
+      "completedAt": "2026-12-12T14:56:48.589Z"
     }
   ]
 }

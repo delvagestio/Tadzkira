@@ -1,8 +1,8 @@
 # Project Roadmap — Tadzkira
 
-> Auto-synced with `.studio/tasks.json` | Interactive visual: `.studio/board.html` | Updated: 2026-12-12T13:01:52.188Z
+> Auto-synced with `.studio/tasks.json` | Interactive visual: `.studio/board.html` | Updated: 2026-12-12T14:56:48.589Z
 
-**Progress:** `[######################] 100% (32/32)`
+**Progress:** `[######################] 100% (33/33)`
 
 ## Roadmap Flow Map
 
@@ -71,7 +71,7 @@ flowchart LR
     F_api_foundation --> T_api_foundation_install_rust_and_postgres_dev
     T_api_foundation_scaffold_axum_sqlx_openapi["Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI [DONE]"]
     F_api_foundation --> T_api_foundation_scaffold_axum_sqlx_openapi
-    F_quality_assurance["Automated Tests, Browser QA, k6 & Security Audit (Phase 1 · 4/4)"]
+    F_quality_assurance["Automated Tests, Browser QA, k6 & Security Audit (Phase 1 · 5/5)"]
     ROOT --> F_quality_assurance
     T_quality_assurance_run_vitest_and_cargo_tests["Run full Vitest & cargo test automated verification [DONE]"]
     F_quality_assurance --> T_quality_assurance_run_vitest_and_cargo_tests
@@ -81,6 +81,8 @@ flowchart LR
     F_quality_assurance --> T_quality_assurance_k6_load_and_admin_security_audit
     T_quality_assurance_align_7_chapter_prd_design_audit_and_qa["Align 7-chapter PRD, 8-section DESIGN.md, live QA & Git release [DONE]"]
     F_quality_assurance --> T_quality_assurance_align_7_chapter_prd_design_audit_and_qa
+    T_quality_assurance_enable_dynamic_monorepo_techstack_autodetect["Switch Tadzkira board to auto-detected dynamic monorepo Tech Stack [DONE]"]
+    F_quality_assurance --> T_quality_assurance_enable_dynamic_monorepo_techstack_autodetect
     F_homeserver_apk_release["Homeserver Docker Deploy & Capacitor Android APK (Phase 1 · 2/2)"]
     ROOT --> F_homeserver_apk_release
     T_homeserver_apk_release_capacitor_android_and_alarm_bridge["Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK [DONE]"]
@@ -112,7 +114,7 @@ flowchart LR
 | Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log | 3/3 | — |
 | Single-Admin Content Verification CMS | 3/3 | — |
 | Rust Axum Backend, PostgreSQL & OpenAPI | 2/2 | — |
-| Automated Tests, Browser QA, k6 & Security Audit | 4/4 [Rev] | — |
+| Automated Tests, Browser QA, k6 & Security Audit | 5/5 [Rev] | — |
 | Homeserver Docker Deploy & Capacitor Android APK | 2/2 | — |
 | Mobile Foundation, Native Android Ergonomics & Antislop-Human | — | 4/4 |
 
@@ -218,7 +220,7 @@ flowchart LR
   - [x] `api-foundation/install-rust-and-postgres-dev` — Install Rust toolchain & start local PostgreSQL dev container *(backend)*
   - [x] `api-foundation/scaffold-axum-sqlx-openapi` — Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI *(backend)*
 
-### Automated Tests, Browser QA, k6 & Security Audit — Phase 1 (DONE, 4/4 tasks)
+### Automated Tests, Browser QA, k6 & Security Audit — Phase 1 (DONE, 5/5 tasks)
 - **Description:** Vitest, cargo test, agent-browser E2E QA, k6 load testing, and pre-release admin security audit.
 - **Sub-Features:**
   - Vitest Frontend & Phase 1 Unit Suites
@@ -230,6 +232,7 @@ flowchart LR
   - [x] `quality-assurance/browser-e2e-qa-with-permission` — Run agent-browser E2E & responsive UI audit (with permission) *(testing)*
   - [x] `quality-assurance/k6-load-and-admin-security-audit` — Run k6 load test & pre-release admin security audit *(testing)*
   - [x] `quality-assurance/align-7-chapter-prd-design-audit-and-qa` — Align 7-chapter PRD, 8-section DESIGN.md, live QA & Git release *(testing)*
+  - [x] `quality-assurance/enable-dynamic-monorepo-techstack-autodetect` — Switch Tadzkira board to auto-detected dynamic monorepo Tech Stack *(testing)*
 
 ### Homeserver Docker Deploy & Capacitor Android APK — Phase 1 (DONE, 2/2 tasks)
 - **Description:** Homeserver Docker Compose stack behind custom HTTPS domain plus Capacitor Android wrapper with native alarm bridge via GitHub Actions.
