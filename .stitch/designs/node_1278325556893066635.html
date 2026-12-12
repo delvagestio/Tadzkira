@@ -1,0 +1,460 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tadzkira — Al-Qur&#39;an Tajwid</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1a52a2a24aaf485===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'hero-accent': '#f0c352',
+        'light-canvas': '#f4f7f5',
+        'light-surface': '#ffffff',
+        'light-on-surface': '#10241b',
+        'light-surface-variant': '#ebf1ec',
+        'light-on-surface-variant': '#4a6156',
+        'light-reading-surface': '#fbfdfb',
+        'light-outline': '#d1ded6',
+        'light-outline-strong': '#b3c7bc',
+        'light-primary': '#12633d',
+        'light-on-primary': '#ffffff',
+        'light-primary-hover': '#0d4e2f',
+        'light-primary-container': '#e2f1e8',
+        'light-on-primary-container': '#10241b',
+        'light-secondary': '#8c5f0d',
+        'light-on-secondary': '#ffffff',
+        'light-secondary-container': '#f8f1e1',
+        'light-on-secondary-container': '#8c5f0d',
+        'light-hero': '#115736',
+        'light-on-hero': '#f7fbf8',
+        'light-error': '#b42318',
+        'light-on-error': '#ffffff',
+        'light-error-container': '#fee4e2',
+        'light-on-error-container': '#b42318',
+        'light-tajweed-ghunnah': '#b45309',
+        'light-tajweed-ikhfa': '#7e22ce',
+        'light-tajweed-iqlab': '#1d4ed8',
+        'light-tajweed-qalqalah': '#0f766e',
+        'light-tajweed-mad': '#be123c',
+        'light-tajweed-silent': '#64748b',
+        'dark-canvas': '#0b1410',
+        'dark-surface': '#122019',
+        'dark-on-surface': '#edf4ef',
+        'dark-surface-variant': '#182b22',
+        'dark-on-surface-variant': '#9eb3a7',
+        'dark-reading-surface': '#16261e',
+        'dark-outline': '#253d31',
+        'dark-outline-strong': '#365746',
+        'dark-primary': '#2ea06c',
+        'dark-on-primary': '#0b1410',
+        'dark-primary-hover': '#38b57c',
+        'dark-primary-container': '#173a29',
+        'dark-on-primary-container': '#edf4ef',
+        'dark-secondary': '#e9c46a',
+        'dark-on-secondary': '#0b1410',
+        'dark-secondary-container': '#2e240e',
+        'dark-on-secondary-container': '#e9c46a',
+        'dark-hero': '#103725',
+        'dark-on-hero': '#f1f7f3',
+        'dark-error': '#fb7185',
+        'dark-on-error': '#0b1410',
+        'dark-error-container': '#2e1218',
+        'dark-on-error-container': '#fee4e2',
+        'dark-tajweed-ghunnah': '#f59e0b',
+        'dark-tajweed-ikhfa': '#c084fc',
+        'dark-tajweed-iqlab': '#60a5fa',
+        'dark-tajweed-qalqalah': '#2dd4bf',
+        'dark-tajweed-mad': '#fb7185',
+        'dark-tajweed-silent': '#94a3b8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mushaf': ['"Amiri"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'mushaf-lg': ['24px', { lineHeight: '52px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-canvas text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-canvas flex flex-col pb-24">
+
+    <!-- 1. Top Header & Controls Card -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline px-page-margin pt-gutter-md pb-gutter-md flex flex-col gap-gutter-md">
+      <!-- Title & Font Scale Controls -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <img src="data:image/png;base64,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" alt="Logo Tadzkira" class="w-9 h-9 rounded-md object-contain cursor-default select-none shrink-0" data-stitch-original-src="ceeda0e21704cba9===../../uploads/icon-128-58a2f2.png">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Al-Qur&#39;an Tajwid</h1>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs" role="group" aria-label="Ukuran teks mushaf">
+          <button id="font-scale-down" type="button" aria-label="Perkecil ukuran teks" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">A-</span>
+          </button>
+          <button id="font-scale-up" type="button" aria-label="Perbesar ukuran teks" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">A+</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input + Tajweed Toggle -->
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-light-on-surface-variant text-headline-md absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Cari nama surah atau terjemahan ayat" placeholder="Cari nama surah atau terjemahan ayat" class="w-full min-h-[44px] pl-10 pr-gutter-md rounded-md bg-light-surface text-light-on-surface placeholder:text-light-on-surface-variant border border-light-outline font-body text-body-md focus:outline-none focus:border-light-outline-strong focus:ring-2 focus:ring-light-primary">
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <button id="tajweed-toggle" type="button" aria-pressed="true" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-primary border border-light-outline-strong active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">palette</span>
+            <span id="tajweed-toggle-label" data-design-text-token="label-sm" class="font-label text-label-sm">Warna Tajwid: Aktif</span>
+          </button>
+
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Mushaf Kemenag</span>
+        </div>
+      </div>
+
+      <!-- Horizontal Surah Selector Chips -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs" role="tablist" aria-label="Pilih Surah">
+        <button type="button" role="tab" aria-selected="true" class="shrink-0 min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-primary text-light-on-primary active:scale-95 transition-transform duration-tap-feedback">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">1. Al-Fatihah</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="shrink-0 min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">112. Al-Ikhlas</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="shrink-0 min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">113. Al-Falaq</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="shrink-0 min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">114. An-Nas</span>
+        </button>
+      </div>
+
+      <!-- Tajweed Legend Pill Row -->
+      <div class="flex flex-wrap items-center gap-gutter-xs" aria-label="Legenda Hukum Tajwid">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface border border-light-outline text-light-on-surface">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-tajweed-ghunnah" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Ghunnah</span>
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface border border-light-outline text-light-on-surface">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-tajweed-ikhfa" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Idgham / Ikhfa</span>
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface border border-light-outline text-light-on-surface">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-tajweed-iqlab" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Iqlab</span>
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface border border-light-outline text-light-on-surface">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-tajweed-qalqalah" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Qalqalah</span>
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface border border-light-outline text-light-on-surface">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-tajweed-mad" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Mad Wajib / Jaiz</span>
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface border border-light-outline text-light-on-surface">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-tajweed-silent" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Senyap</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Reading Area -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-md">
+
+      <!-- 2. Surah Summary Banner -->
+      <section aria-label="Ringkasan Surah" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface border border-light-outline p-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Al-Fatihah (Pembukaan)</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Makkiyah • 7 Ayat</p>
+        </div>
+
+        <button type="button" class="shrink-0 inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-primary hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">offline_pin</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Tersimpan Offline</span>
+        </button>
+      </section>
+
+      <!-- 3. Scrollable Ayah Cards (Ayat 1, 2, 3) -->
+      <section aria-label="Daftar Ayat" class="flex flex-col gap-gutter-md">
+
+        <!-- Ayat 1 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-reading-surface border border-light-outline p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-primary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Ayat 1</span>
+            </span>
+
+            <button type="button" data-bookmark-btn="1" aria-pressed="false" aria-label="Simpan penanda Ayat 1" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-on-surface-variant hover:bg-light-surface-variant active:scale-95 transition-transform duration-tap-feedback">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bookmark_border</span>
+            </button>
+          </header>
+
+          <p dir="rtl" lang="ar" data-ayah-arabic data-design-text-token="mushaf-lg" class="font-mushaf text-mushaf-lg text-light-on-surface text-right py-gutter-xs leading-loose">
+            بِسْمِ <span data-tajweed="text-light-tajweed-silent" class="text-light-tajweed-silent">ٱ</span>للَّهِ <span data-tajweed="text-light-tajweed-silent" class="text-light-tajweed-silent">ٱ</span>لرَّحْمَـٰنِ <span data-tajweed="text-light-tajweed-silent" class="text-light-tajweed-silent">ٱ</span>لرَّحِي<span data-tajweed="text-light-tajweed-mad" class="text-light-tajweed-mad">مِ</span>
+          </p>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm italic text-light-on-surface-variant">
+              Bismillāhir-raḥmānir-raḥīm
+            </p>
+            <p data-ayah-translation data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.
+            </p>
+          </div>
+
+          <footer class="flex items-center justify-end pt-gutter-xs border-t border-light-outline">
+            <button type="button" data-copy-btn="Ayat 1" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-surface text-light-primary border border-light-outline hover:bg-light-primary-container active:scale-95 transition-transform duration-tap-feedback">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Salin</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Ayat 2 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-reading-surface border border-light-outline p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-primary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Ayat 2</span>
+            </span>
+
+            <button type="button" data-bookmark-btn="2" aria-pressed="true" aria-label="Hapus penanda Ayat 2" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-secondary hover:bg-light-secondary-container active:scale-95 transition-transform duration-tap-feedback">
+              <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bookmark</span>
+            </button>
+          </header>
+
+          <p dir="rtl" lang="ar" data-ayah-arabic data-design-text-token="mushaf-lg" class="font-mushaf text-mushaf-lg text-light-on-surface text-right py-gutter-xs leading-loose">
+            <span data-tajweed="text-light-tajweed-silent" class="text-light-tajweed-silent">ٱ</span>لْحَمْدُ لِلَّهِ رَبِّ <span data-tajweed="text-light-tajweed-silent" class="text-light-tajweed-silent">ٱ</span>لْعَـٰلَمِي<span data-tajweed="text-light-tajweed-mad" class="text-light-tajweed-mad">نَ</span>
+          </p>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm italic text-light-on-surface-variant">
+              Al-ḥamdu lillāhi rabbil-&#39;ālamīn
+            </p>
+            <p data-ayah-translation data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              Segala puji bagi Allah, Tuhan seluruh alam.
+            </p>
+          </div>
+
+          <footer class="flex items-center justify-end pt-gutter-xs border-t border-light-outline">
+            <button type="button" data-copy-btn="Ayat 2" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-surface text-light-primary border border-light-outline hover:bg-light-primary-container active:scale-95 transition-transform duration-tap-feedback">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Salin</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Ayat 3 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-reading-surface border border-light-outline p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-primary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Ayat 3</span>
+            </span>
+
+            <button type="button" data-bookmark-btn="3" aria-pressed="false" aria-label="Simpan penanda Ayat 3" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-on-surface-variant hover:bg-light-surface-variant active:scale-95 transition-transform duration-tap-feedback">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bookmark_border</span>
+            </button>
+          </header>
+
+          <p dir="rtl" lang="ar" data-ayah-arabic data-design-text-token="mushaf-lg" class="font-mushaf text-mushaf-lg text-light-on-surface text-right py-gutter-xs leading-loose">
+            <span data-tajweed="text-light-tajweed-silent" class="text-light-tajweed-silent">ٱ</span>لرَّحْمَـٰنِ <span data-tajweed="text-light-tajweed-silent" class="text-light-tajweed-silent">ٱ</span>لرَّحِي<span data-tajweed="text-light-tajweed-mad" class="text-light-tajweed-mad">مِ</span>
+          </p>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm italic text-light-on-surface-variant">
+              Ar-raḥmānir-raḥīm
+            </p>
+            <p data-ayah-translation data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              Yang Maha Pengasih, Maha Penyayang.
+            </p>
+          </div>
+
+          <footer class="flex items-center justify-end pt-gutter-xs border-t border-light-outline">
+            <button type="button" data-copy-btn="Ayat 3" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-surface text-light-primary border border-light-outline hover:bg-light-primary-container active:scale-95 transition-transform duration-tap-feedback">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Salin</span>
+            </button>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- 4. Fixed Bottom Navigation Bar -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface border-t border-light-outline px-gutter-xs py-gutter-xs">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="#jadwal" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-light-on-surface-variant hover:text-light-primary text-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Jadwal</span>
+          </a>
+        </li>
+        <li>
+          <a href="#quran" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-light-primary text-center">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_stories</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Al-Qur&#39;an</span>
+          </a>
+        </li>
+        <li>
+          <a href="#doa-maulid" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-light-on-surface-variant hover:text-light-primary text-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">volunteer_activism</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Doa &amp; Maulid</span>
+          </a>
+        </li>
+        <li>
+          <a href="#amaliah-tqn" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-light-on-surface-variant hover:text-light-primary text-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">spa</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Amaliah TQN</span>
+          </a>
+        </li>
+        <li>
+          <a href="#ibadahku" class="flex flex-col items-center justify-center min-h-[48px] gap-gutter-xs text-light-on-surface-variant hover:text-light-primary text-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">task_alt</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Ibadahku</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      // Tajweed Color Toggle
+      var tajweedActive = true;
+      var tajweedBtn = document.getElementById('tajweed-toggle');
+      var tajweedLabel = document.getElementById('tajweed-toggle-label');
+      var tajweedSpans = document.querySelectorAll('[data-tajweed]');
+
+      if (tajweedBtn) {
+        tajweedBtn.addEventListener('click', function () {
+          tajweedActive = !tajweedActive;
+          tajweedBtn.setAttribute('aria-pressed', String(tajweedActive));
+          tajweedLabel.textContent = tajweedActive ? 'Warna Tajwid: Aktif' : 'Warna Tajwid: Nonaktif';
+          tajweedSpans.forEach(function (span) {
+            var cls = span.getAttribute('data-tajweed');
+            if (tajweedActive) {
+              span.classList.add(cls);
+            } else {
+              span.classList.remove(cls);
+            }
+          });
+        });
+      }
+
+      // Font Scale A- / A+
+      var arabicSize = 24;
+      var scaleDown = document.getElementById('font-scale-down');
+      var scaleUp = document.getElementById('font-scale-up');
+      var arabicNodes = document.querySelectorAll('[data-ayah-arabic]');
+
+      function applyScale() {
+        arabicNodes.forEach(function (el) {
+          el.style.fontSize = arabicSize + 'px';
+          el.style.lineHeight = Math.round(arabicSize * 2.15) + 'px';
+        });
+      }
+
+      if (scaleDown) {
+        scaleDown.addEventListener('click', function () {
+          if (arabicSize > 18) {
+            arabicSize -= 2;
+            applyScale();
+          }
+        });
+      }
+      if (scaleUp) {
+        scaleUp.addEventListener('click', function () {
+          if (arabicSize < 34) {
+            arabicSize += 2;
+            applyScale();
+          }
+        });
+      }
+
+      // Bookmark Toggle
+      document.querySelectorAll('[data-bookmark-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pressed = btn.getAttribute('aria-pressed') === 'true';
+          var next = !pressed;
+          btn.setAttribute('aria-pressed', String(next));
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.textContent = next ? 'bookmark' : 'bookmark_border';
+            icon.style.fontVariationSettings = next ? "'FILL' 1" : "'FILL' 0";
+          }
+          btn.classList.toggle('text-light-secondary', next);
+          btn.classList.toggle('text-light-on-surface-variant', !next);
+        });
+      });
+
+      // Copy Feedback
+      document.querySelectorAll('[data-copy-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var label = btn.querySelector('[data-design-text-token="label-lg"]');
+          if (label) {
+            label.textContent = 'Tersalin';
+            setTimeout(function () {
+              label.textContent = 'Salin';
+            }, 1500);
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

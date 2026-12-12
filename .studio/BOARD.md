@@ -1,9 +1,9 @@
 # Kanban Board — Tadzkira
 
-> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-11T13:05:58.143Z
+> Auto-generated from `.studio/tasks.json` | Roadmap: `.studio/ROADMAP.md` | Visual UI: `.studio/board.html` | Updated: 2026-12-12T13:01:52.188Z
 
-**Progress:** `[######################] 100% (31/31)`
-- **Created (To Do):** 0 | **In Progress:** 0 | **Done:** 31 | **Failed:** 0
+**Progress:** `[######################] 100% (32/32)`
+- **Created (To Do):** 0 | **In Progress:** 0 | **Done:** 32 | **Failed:** 0
 
 ## Feature Summary
 
@@ -18,11 +18,11 @@
 | Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log (`maulid-sunnah`) | DONE | 3/3 |
 | Single-Admin Content Verification CMS (`admin-governance`) | DONE | 3/3 |
 | Rust Axum Backend, PostgreSQL & OpenAPI (`api-foundation`) | DONE | 2/2 |
-| Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | DONE | 3/3 |
+| Automated Tests, Browser QA, k6 & Security Audit (`quality-assurance`) | DONE | 4/4 |
 | Homeserver Docker Deploy & Capacitor Android APK (`homeserver-apk-release`) | DONE | 2/2 |
 | Mobile Foundation, Native Android Ergonomics & Antislop-Human (`mobile-foundation-a11y`) | DONE | 4/4 |
 
-## Phase 1 (27/27)
+## Phase 1 (28/28)
 
 ### Layer: prototype
 
@@ -63,6 +63,7 @@
 - [x] `quality-assurance/run-vitest-and-cargo-tests` — **Run full Vitest & cargo test automated verification** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: prayer-schedule/port-schedule-audio-hadith-ui, quran-tajweed/integrate-quran-live-api, daily-dua/integrate-dua-live-api, tqn-amaliah/integrate-tqn-live-api, maulid-sunnah/integrate-maulid-sunnah-live-api, admin-governance/integrate-admin-cms-live-api)* `[DONE]`
 - [x] `quality-assurance/browser-e2e-qa-with-permission` — **Run agent-browser E2E & responsive UI audit (with permission)** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/run-vitest-and-cargo-tests)* `[DONE]`
 - [x] `quality-assurance/k6-load-and-admin-security-audit` — **Run k6 load test & pre-release admin security audit** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/browser-e2e-qa-with-permission)* `[DONE]`
+- [x] `quality-assurance/align-7-chapter-prd-design-audit-and-qa` — **Align 7-chapter PRD, 8-section DESIGN.md, live QA & Git release** (Automated Tests, Browser QA, k6 & Security Audit) *(deps: quality-assurance/k6-load-and-admin-security-audit)* `[DONE]`
 
 ### Layer: deploy
 

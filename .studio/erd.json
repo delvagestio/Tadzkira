@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T01:25:00.000Z",
+  "updatedAt": "2026-12-11T07:12:00.000Z",
   "engine": "PostgreSQL 17",
   "engineReason": "Dipilih sebagai RDBMS utama karena menjamin integritas relasi sumber rujukan resmi Pondok Pesantren Suryalaya lewat foreign key ON DELETE RESTRICT dan trigger database, mendukung pencarian teks Bahasa Indonesia pada 6.236 ayat Al-Qur'an, serta menyimpan rentang Tajweed dan snapshot revisi dalam kolom JSONB.",
   "tables": [

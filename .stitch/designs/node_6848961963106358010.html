@@ -1,0 +1,533 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tadzkira — Jadwal Sholat &amp; Beranda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1a52a2a24aaf485===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'hero-accent': '#f0c352',
+        'light-canvas': '#f4f7f5',
+        'light-surface': '#ffffff',
+        'light-on-surface': '#10241b',
+        'light-surface-variant': '#ebf1ec',
+        'light-on-surface-variant': '#4a6156',
+        'light-reading-surface': '#fbfdfb',
+        'light-outline': '#c2d4ca',
+        'light-outline-strong': '#7b9688',
+        'light-primary': '#12633d',
+        'light-on-primary': '#ffffff',
+        'light-primary-hover': '#0d4e2f',
+        'light-primary-container': '#e2f1e8',
+        'light-accent-ink': '#12633d',
+        'light-on-primary-container': '#10241b',
+        'light-secondary': '#8c5f0d',
+        'light-on-secondary': '#ffffff',
+        'light-secondary-container': '#f8f1e1',
+        'light-on-secondary-container': '#8c5f0d',
+        'light-hero': '#115736',
+        'light-on-hero': '#f7fbf8',
+        'light-error': '#b42318',
+        'light-on-error': '#ffffff',
+        'light-error-container': '#fee4e2',
+        'light-on-error-container': '#b42318',
+        'light-tajweed-ghunnah': '#b45309',
+        'light-tajweed-ikhfa': '#7e22ce',
+        'light-tajweed-iqlab': '#1d4ed8',
+        'light-tajweed-qalqalah': '#0f766e',
+        'light-tajweed-mad': '#be123c',
+        'light-tajweed-silent': '#475569',
+        'dark-canvas': '#0b1410',
+        'dark-surface': '#122019',
+        'dark-on-surface': '#edf4ef',
+        'dark-surface-variant': '#182b22',
+        'dark-on-surface-variant': '#9eb3a7',
+        'dark-reading-surface': '#16261e',
+        'dark-outline': '#2c4739',
+        'dark-outline-strong': '#527d66',
+        'dark-primary': '#2ea06c',
+        'dark-on-primary': '#0b1410',
+        'dark-primary-hover': '#38b57c',
+        'dark-primary-container': '#173a29',
+        'dark-accent-ink': '#6ee7b7',
+        'dark-on-primary-container': '#edf4ef',
+        'dark-secondary': '#e9c46a',
+        'dark-on-secondary': '#0b1410',
+        'dark-secondary-container': '#2e240e',
+        'dark-on-secondary-container': '#e9c46a',
+        'dark-hero': '#103725',
+        'dark-on-hero': '#f1f7f3',
+        'dark-error': '#fb7185',
+        'dark-on-error': '#0b1410',
+        'dark-error-container': '#2e1218',
+        'dark-on-error-container': '#fee4e2',
+        'dark-tajweed-ghunnah': '#f59e0b',
+        'dark-tajweed-ikhfa': '#c084fc',
+        'dark-tajweed-iqlab': '#60a5fa',
+        'dark-tajweed-qalqalah': '#2dd4bf',
+        'dark-tajweed-mad': '#fb7185',
+        'dark-tajweed-silent': '#94a3b8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mushaf': ['"Amiri"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'mushaf-lg': ['24px', { lineHeight: '52px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-canvas text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-canvas flex flex-col pb-24">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-20 bg-light-canvas/95 border-b border-light-outline px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Decorative Non-Clickable Tadzkira App Logo -->
+        <svg viewBox="0 0 16 16" fill="none" aria-label="Logo Tadzkira" class="w-9 h-9 rounded-md shrink-0 cursor-default select-none">
+          <rect x="0" y="0" width="16" height="16" rx="4" fill="#115736"/>
+          <path d="M3 13 V9.2 C3 6.8 4.8 5.2 7 4.4 C9.2 5.2 11 6.8 11 9.2 V13 Z" fill="#F7F1E1"/>
+          <path d="M5.7 13 V10.2 C5.7 9.4 6.3 8.8 7 8.6 C7.7 8.8 8.3 9.4 8.3 10.2 V13 Z" fill="#115736"/>
+          <path d="M7.6 1.7 C6.4 1.7 5.6 2.4 5.7 3.3 C5.8 4 6.5 4.4 7.5 4.3 C8.1 4.2 8.5 3.9 8.7 3.5 C8.1 3.7 7.4 3.5 7 3.1 C6.7 2.7 6.8 2.1 7.6 1.7 Z" fill="#F0C352"/>
+          <path d="M10.4 3.2 A3.4 3.4 0 0 1 12.9 5.9" stroke="#F0C352" stroke-width="1.35" stroke-linecap="round"/>
+          <path d="M11.6 2.0 A4.8 4.8 0 0 1 14.3 5.7" stroke="#F0C352" stroke-width="1.05" stroke-linecap="round"/>
+        </svg>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">Tadzkira</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">19 Jumadil Akhir 1448 H</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" aria-label="Ubah tema tampilan (Otomatis)" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2.5 rounded-full bg-light-surface text-light-on-surface-variant border border-light-outline hover:bg-light-surface-variant active:scale-95 transition-transform duration-tap-feedback text-xs font-semibold">
+          Otomatis
+        </button>
+
+        <!-- Top-right Settings Icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pengaturan" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-surface-variant active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Deep Sanctuary Pine Hero Countdown Banner -->
+      <section aria-label="Hitung mundur waktu sholat berikutnya" class="rounded-lg bg-light-hero text-light-on-hero p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-hero/80">Menuju Sholat Dzuhur</span>
+            <h1 id="countdown-clock" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-hero tabular-nums">02:41:18</h1>
+          </div>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-on-hero/15 text-light-on-hero">
+            <span class="material-symbols-outlined text-body-md text-hero-accent" aria-hidden="true">wb_sunny</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">11:58</span>
+          </span>
+        </div>
+
+        <!-- Clean Prayer Cycle Progress Rail (No redundant numeric percentage label) -->
+        <div class="w-full h-2 rounded-full bg-light-on-hero/20 overflow-hidden" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Progres siklus waktu sholat">
+          <div class="h-full w-2/3 rounded-full bg-hero-accent"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-hero/85">Tarhiim aktif 10 menit sebelum adzan</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-hero-accent tabular-nums">11:48</span>
+        </div>
+      </section>
+
+      <!-- Quick Audio Playback Bar with shadcn Slider & Accordion -->
+      <section aria-label="Kontrol Audio Cepat" class="rounded-lg bg-light-surface border border-light-outline p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col min-w-0">
+            <span id="audio-title" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Kontrol Audio Pengingat</span>
+            <span id="audio-status" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Siap memutar Tarhiim, Adzan, dan Doa.</span>
+          </div>
+          <button id="audio-toggle-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-hover active:scale-95 transition-transform duration-tap-feedback shrink-0">
+            <span id="audio-toggle-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">play_arrow</span>
+            <span id="audio-toggle-label" data-design-text-token="label-lg" class="font-label text-label-lg">Putar</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-light-on-surface-variant text-headline-md" aria-hidden="true">volume_up</span>
+          <div class="relative flex-1 h-2 rounded-full bg-light-surface-variant border border-light-outline flex items-center">
+            <div class="h-full w-4/5 rounded-full bg-light-primary"></div>
+            <div class="w-6 h-6 -ml-3 rounded-full bg-light-surface border-[3px] border-light-primary shadow-sm"></div>
+          </div>
+          <span class="w-10 text-right font-label text-label-sm tabular-nums text-light-on-surface-variant">80%</span>
+        </div>
+        <div class="rounded-md border border-light-outline px-3 py-2.5 flex items-center justify-between text-xs font-semibold text-light-primary">
+          <span>Uji suara pengingat</span>
+          <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+        </div>
+      </section>
+
+      <!-- 5 Streamlined Prayer Schedule Rows -->
+      <section aria-label="Jadwal Sholat Lima Waktu" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Jadwal Sholat Hari Ini</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Kemenag RI</span>
+        </div>
+
+        <ul data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="divide-y divide-light-outline rounded-lg bg-light-surface border border-light-outline overflow-hidden">
+          <!-- Subuh -->
+          <li class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-on-surface-variant text-headline-md cursor-default" aria-hidden="true">wb_twilight</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface-variant">Subuh</span>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface-variant tabular-nums">04:18</span>
+              <button type="button" data-mute-btn="subuh" aria-pressed="false" aria-label="Matikan notifikasi Subuh" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-primary hover:bg-light-primary-container active:scale-95 transition-transform duration-tap-feedback">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications_active</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Dzuhur (Next Active Prayer Highlighted) -->
+          <li class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md bg-light-primary-container">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-headline-md cursor-default" aria-hidden="true">wb_sunny</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-primary-container">Dzuhur</span>
+              <span data-component-id="badge-status-next" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface text-light-primary border border-light-outline-strong">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Berikutnya</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-primary tabular-nums">11:58</span>
+              <button type="button" data-mute-btn="dzuhur" aria-pressed="false" aria-label="Matikan notifikasi Dzuhur" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-primary hover:bg-light-surface active:scale-95 transition-transform duration-tap-feedback">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications_active</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Ashar -->
+          <li class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-headline-md cursor-default" aria-hidden="true">light_mode</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Ashar</span>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">15:21</span>
+              <button type="button" data-mute-btn="ashar" aria-pressed="false" aria-label="Matikan notifikasi Ashar" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-primary hover:bg-light-primary-container active:scale-95 transition-transform duration-tap-feedback">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications_active</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Maghrib -->
+          <li class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-headline-md cursor-default" aria-hidden="true">nights_stay</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Maghrib</span>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">18:09</span>
+              <button type="button" data-mute-btn="maghrib" aria-pressed="false" aria-label="Matikan notifikasi Maghrib" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-primary hover:bg-light-primary-container active:scale-95 transition-transform duration-tap-feedback">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications_active</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Isya -->
+          <li class="px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-headline-md cursor-default" aria-hidden="true">dark_mode</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Isya</span>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">19:22</span>
+              <button type="button" data-mute-btn="isya" aria-pressed="false" aria-label="Matikan notifikasi Isya" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-primary hover:bg-light-primary-container active:scale-95 transition-transform duration-tap-feedback">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications_active</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 5-Minute Summary-First Shahih Hadith Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-reading-surface border border-light-outline p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">menu_book</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Hadits Shahih Hari Ini</h3>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">HR. Bukhari</span>
+        </header>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+          Amalan yang paling dicintai oleh Allah Ta&#39;ala adalah sholat tepat pada waktunya, kemudian berbakti kepada kedua orang tua.
+        </p>
+
+        <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Bacaan 5 menit</span>
+          <button id="open-hadith-modal" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-primary-container text-light-primary hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Tampilkan semua</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Doa Setelah Adzan MushafCard -->
+      <article class="rounded-lg bg-light-reading-surface border border-light-outline p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Doa Setelah Adzan</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Diputar otomatis setelah Adzan selesai</p>
+          </div>
+          <div class="inline-flex items-center gap-1 shrink-0">
+            <span class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full border border-light-outline bg-light-surface text-xs font-bold">A-</span>
+            <span class="text-[11px] font-semibold tabular-nums text-light-on-surface-variant px-1">100%</span>
+            <span class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full border border-light-outline bg-light-surface text-xs font-bold">A+</span>
+          </div>
+        </header>
+        <div dir="rtl" lang="ar" class="font-mushaf text-mushaf-lg text-right rounded-md border border-light-outline bg-light-secondary-container/45 px-4 py-3 text-light-on-surface">
+          اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm italic text-light-on-surface-variant">
+          Allahumma rabba hadzihid da&#39;watit tammah, wash-shalatil qa&#39;imah, ati Muhammadanil wasilata wal fadhilah.
+        </p>
+        <footer class="flex items-center justify-end border-t border-light-outline/70 pt-3">
+          <button id="open-doa-modal" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full border border-light-outline bg-light-surface text-xs font-semibold text-light-on-surface">
+            <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">content_copy</span>
+            <span>Salin</span>
+          </button>
+        </footer>
+      </article>
+
+    </main>
+
+    <!-- Fixed 5-Item Mobile Bottom Navigation (1-Word Proportionate Labels) -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface border-t border-light-outline px-1.5 py-1">
+      <ul class="grid grid-cols-5 gap-1 h-[60px] items-center">
+        <li>
+          <a href="#jadwal" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] rounded-md gap-0.5 bg-light-primary-container text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-sm" class="font-label text-[11px] leading-none">Jadwal</span>
+          </a>
+        </li>
+        <li>
+          <a href="#quran" class="flex flex-col items-center justify-center min-h-[48px] rounded-md gap-0.5 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">auto_stories</span>
+            <span data-design-text-token="label-sm" class="font-label text-[11px] leading-none">Al-Qur&#39;an</span>
+          </a>
+        </li>
+        <li>
+          <a href="#doa-maulid" class="flex flex-col items-center justify-center min-h-[48px] rounded-md gap-0.5 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">volunteer_activism</span>
+            <span data-design-text-token="label-sm" class="font-label text-[11px] leading-none">Doa</span>
+          </a>
+        </li>
+        <li>
+          <a href="#amaliah-tqn" class="flex flex-col items-center justify-center min-h-[48px] rounded-md gap-0.5 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">spa</span>
+            <span data-design-text-token="label-sm" class="font-label text-[11px] leading-none">TQN</span>
+          </a>
+        </li>
+        <li>
+          <a href="#ibadahku" class="flex flex-col items-center justify-center min-h-[48px] rounded-md gap-0.5 text-light-on-surface-variant hover:text-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">task_alt</span>
+            <span data-design-text-token="label-sm" class="font-label text-[11px] leading-none">Ibadahku</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Full Hadith Modal -->
+    <dialog id="hadith-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="hadith-modal-title" class="w-[calc(100%-32px)] max-w-[358px] rounded-lg bg-light-reading-surface text-light-on-surface border border-light-outline p-gutter-xl backdrop:bg-light-on-surface/40">
+      <header class="flex items-start justify-between gap-gutter-md mb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 id="hadith-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Hadits Keutamaan Sholat</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">HR. Bukhari no. 527 &amp; Muslim no. 85</p>
+        </div>
+        <button type="button" data-close-modal="hadith-modal" aria-label="Tutup dialog" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-on-surface-variant hover:bg-light-surface-variant">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-gutter-md mb-gutter-lg">
+        <p dir="rtl" lang="ar" data-design-text-token="mushaf-lg" class="font-mushaf text-mushaf-lg text-light-on-surface text-right py-gutter-sm">
+          أَيُّ الْعَمَلِ أَحَبُّ إِلَى اللَّهِ؟ قَالَ: الصَّلَاةُ عَلَى وَقْتِهَا
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm italic text-light-on-surface-variant">
+          &#34;Ayyul &#39;amali ahabbu ilallahi? Qala: Ash-shalatu &#39;ala waqtiha.&#34;
+        </p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+          Abdullah bin Mas&#39;ud r.a. bertanya kepada Nabi SAW: &#34;Amalan apakah yang paling dicintai oleh Allah?&#34; Beliau menjawab: &#34;Sholat pada waktunya.&#34;
+        </p>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" data-close-modal="hadith-modal" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-hover">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Tutup</span>
+        </button>
+      </footer>
+    </dialog>
+
+    <!-- Doa Setelah Adzan Modal -->
+    <dialog id="doa-modal" data-component-id="modal-standard-doa" data-component-type="modal" data-component-variant="standard" aria-labelledby="doa-modal-title" class="w-[calc(100%-32px)] max-w-[358px] rounded-lg bg-light-reading-surface text-light-on-surface border border-light-outline p-gutter-xl backdrop:bg-light-on-surface/40">
+      <header class="flex items-start justify-between gap-gutter-md mb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 id="doa-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Doa Setelah Adzan</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">HR. Bukhari no. 614</p>
+        </div>
+        <button type="button" data-close-modal="doa-modal" aria-label="Tutup dialog" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-on-surface-variant hover:bg-light-surface-variant">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-gutter-md mb-gutter-lg">
+        <p dir="rtl" lang="ar" data-design-text-token="mushaf-lg" class="font-mushaf text-mushaf-lg text-light-on-surface text-right py-gutter-sm">
+          اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm italic text-light-on-surface-variant">
+          Allahumma rabba hadzihid da&#39;watit tammah, wash-shalatil qa&#39;imah, ati Muhammadanil wasilata wal fadhilah.
+        </p>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+          Ya Allah, Tuhan pemilik panggilan yang sempurna ini dan sholat yang didirikan, berilah Nabi Muhammad wasilah dan keutamaan.
+        </p>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" data-close-modal="doa-modal" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-hover">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Tutup</span>
+        </button>
+      </footer>
+    </dialog>
+
+  </div>
+
+  <script>
+    (function () {
+      // Audio playback toggle
+      var isPlaying = false;
+      var audioBtn = document.getElementById('audio-toggle-btn');
+      var audioIcon = document.getElementById('audio-toggle-icon');
+      var audioLabel = document.getElementById('audio-toggle-label');
+      var audioStatus = document.getElementById('audio-status');
+
+      if (audioBtn) {
+        audioBtn.addEventListener('click', function () {
+          isPlaying = !isPlaying;
+          if (isPlaying) {
+            audioBtn.classList.remove('bg-light-primary', 'hover:bg-light-primary-hover');
+            audioBtn.classList.add('bg-light-error');
+            audioIcon.textContent = 'stop';
+            audioLabel.textContent = 'Hentikan';
+            audioStatus.textContent = 'Sedang memutar Tarhiim...';
+          } else {
+            audioBtn.classList.remove('bg-light-error');
+            audioBtn.classList.add('bg-light-primary', 'hover:bg-light-primary-hover');
+            audioIcon.textContent = 'play_arrow';
+            audioLabel.textContent = 'Putar';
+            audioStatus.textContent = 'Siap diputar • Slot Bawaan';
+          }
+        });
+      }
+
+      // Mute toggles per prayer row
+      var muteButtons = document.querySelectorAll('[data-mute-btn]');
+      muteButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pressed = btn.getAttribute('aria-pressed') === 'true';
+          var next = !pressed;
+          btn.setAttribute('aria-pressed', String(next));
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.textContent = next ? 'notifications_off' : 'notifications_active';
+          }
+          btn.classList.toggle('text-light-on-surface-variant', next);
+          btn.classList.toggle('text-light-primary', !next);
+        });
+      });
+
+      // Modal triggers
+      var hadithBtn = document.getElementById('open-hadith-modal');
+      var hadithModal = document.getElementById('hadith-modal');
+      if (hadithBtn && hadithModal && typeof hadithModal.showModal === 'function') {
+        hadithBtn.addEventListener('click', function () {
+          hadithModal.showModal();
+        });
+      }
+
+      var doaBtn = document.getElementById('open-doa-modal');
+      var doaModal = document.getElementById('doa-modal');
+      if (doaBtn && doaModal && typeof doaModal.showModal === 'function') {
+        doaBtn.addEventListener('click', function () {
+          doaModal.showModal();
+        });
+        doaBtn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            doaModal.showModal();
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(function (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          var targetId = closeBtn.getAttribute('data-close-modal');
+          var dialog = document.getElementById(targetId);
+          if (dialog && typeof dialog.close === 'function') {
+            dialog.close();
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

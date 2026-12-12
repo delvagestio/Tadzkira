@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tadzkira Admin — Verifikasi Naskah Resmi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="a1a52a2a24aaf485===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'hero-accent': '#f0c352',
+        'light-canvas': '#f4f7f5',
+        'light-surface': '#ffffff',
+        'light-on-surface': '#10241b',
+        'light-surface-variant': '#ebf1ec',
+        'light-on-surface-variant': '#4a6156',
+        'light-reading-surface': '#fbfdfb',
+        'light-outline': '#d1ded6',
+        'light-outline-strong': '#b3c7bc',
+        'light-primary': '#12633d',
+        'light-on-primary': '#ffffff',
+        'light-primary-hover': '#0d4e2f',
+        'light-primary-container': '#e2f1e8',
+        'light-on-primary-container': '#10241b',
+        'light-secondary': '#8c5f0d',
+        'light-on-secondary': '#ffffff',
+        'light-secondary-container': '#f8f1e1',
+        'light-on-secondary-container': '#8c5f0d',
+        'light-hero': '#115736',
+        'light-on-hero': '#f7fbf8',
+        'light-error': '#b42318',
+        'light-on-error': '#ffffff',
+        'light-error-container': '#fee4e2',
+        'light-on-error-container': '#b42318',
+        'light-tajweed-ghunnah': '#b45309',
+        'light-tajweed-ikhfa': '#7e22ce',
+        'light-tajweed-iqlab': '#1d4ed8',
+        'light-tajweed-qalqalah': '#0f766e',
+        'light-tajweed-mad': '#be123c',
+        'light-tajweed-silent': '#64748b',
+        'dark-canvas': '#0b1410',
+        'dark-surface': '#122019',
+        'dark-on-surface': '#edf4ef',
+        'dark-surface-variant': '#182b22',
+        'dark-on-surface-variant': '#9eb3a7',
+        'dark-reading-surface': '#16261e',
+        'dark-outline': '#253d31',
+        'dark-outline-strong': '#365746',
+        'dark-primary': '#2ea06c',
+        'dark-on-primary': '#0b1410',
+        'dark-primary-hover': '#38b57c',
+        'dark-primary-container': '#173a29',
+        'dark-on-primary-container': '#edf4ef',
+        'dark-secondary': '#e9c46a',
+        'dark-on-secondary': '#0b1410',
+        'dark-secondary-container': '#2e240e',
+        'dark-on-secondary-container': '#e9c46a',
+        'dark-hero': '#103725',
+        'dark-on-hero': '#f1f7f3',
+        'dark-error': '#fb7185',
+        'dark-on-error': '#0b1410',
+        'dark-error-container': '#2e1218',
+        'dark-on-error-container': '#fee4e2',
+        'dark-tajweed-ghunnah': '#f59e0b',
+        'dark-tajweed-ikhfa': '#c084fc',
+        'dark-tajweed-iqlab': '#60a5fa',
+        'dark-tajweed-qalqalah': '#2dd4bf',
+        'dark-tajweed-mad': '#fb7185',
+        'dark-tajweed-silent': '#94a3b8',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mushaf': ['"Amiri"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'mushaf-lg': ['24px', { lineHeight: '52px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-canvas text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-light-canvas">
+
+    <!-- 1. Fixed Left Sidebar (240px) -->
+    <aside class="w-[240px] shrink-0 min-h-screen bg-light-surface border-r border-light-outline p-gutter-lg flex flex-col justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Branded Header with Back Arrow -->
+        <div class="flex items-start gap-gutter-sm">
+          <button type="button" aria-label="Kembali ke Aplikasi" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md bg-light-surface-variant text-light-on-surface hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm">
+            <img src="data:image/png;base64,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" alt="Logo Tadzkira" class="w-8 h-8 rounded-md object-contain cursor-default select-none shrink-0" data-stitch-original-src="ceeda0e21704cba9===../../uploads/icon-128-58a2f2.png">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">Tadzkira Admin</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Verifikasi Naskah Resmi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Menu Tata Kelola Admin">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="#amaliah-tqn" aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded-md bg-light-primary-container text-light-primary">
+                <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">spa</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Amaliah TQN PP Suryalaya</span>
+              </a>
+            </li>
+            <li>
+              <a href="#sholat-sunnah" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-variant">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">mosque</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Sholat Sunnah Abah Anom</span>
+              </a>
+            </li>
+            <li>
+              <a href="#maulid" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-variant">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Maulid Nabi S.A.W.</span>
+              </a>
+            </li>
+            <li>
+              <a href="#doa-harian" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-variant">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">volunteer_activism</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Doa Harian</span>
+              </a>
+            </li>
+            <li>
+              <a href="#sumber-rujukan" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-variant">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant" aria-hidden="true">verified</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Daftar Sumber Rujukan</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Button: Keluar Sesi Admin -->
+      <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded-md bg-light-error-container text-light-on-error-container hover:opacity-90 active:scale-95 transition-transform duration-tap-feedback">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Keluar Sesi Admin</span>
+      </button>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- 2. Top Governance Bar -->
+      <header class="bg-light-surface border-b border-light-outline px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-primary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Admin Terverifikasi</span>
+          </span>
+
+          <span data-component-id="badge-heritage" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-secondary border border-light-secondary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wajib Rujukan PP Suryalaya</span>
+          </span>
+        </div>
+
+        <button id="open-revisions-drawer" type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface border border-light-outline hover:bg-light-outline active:scale-95 transition-transform duration-tap-feedback">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Riwayat Revisi (1)</span>
+        </button>
+      </header>
+
+      <!-- 3. Two-Column Split Editorial Workspace -->
+      <main class="flex-1 p-gutter-xl grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-start">
+
+        <!-- Left Panel: Editor Naskah Resmi -->
+        <section aria-label="Editor Naskah Resmi" class="rounded-lg bg-light-surface border border-light-outline p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Editor Naskah Resmi</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Pastikan teks Arab, harakat, dan rujukan sesuai kitab asli.</p>
+          </div>
+
+          <form id="cms-editor-form" class="flex flex-col gap-gutter-md">
+            <!-- Locked Reference Dropdown -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="source-select" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface flex items-center gap-gutter-xs">
+                <span>Sumber Rujukan Resmi</span>
+                <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">lock</span>
+              </label>
+              <select id="source-select" disabled class="w-full min-h-[44px] px-gutter-md rounded-md bg-light-surface-variant text-light-on-surface border border-light-outline font-body text-body-md cursor-not-allowed">
+                <option selected>[PP_SURYALAYA] Kitab Uqudul Juman &amp; Maklumat Resmi Pondok Pesantren Suryalaya</option>
+              </select>
+            </div>
+
+            <!-- Title Input -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="input-title" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Judul Bagian / Amaliah</label>
+              <input id="input-title" type="text" value="1. Rangkaian Pembuka Dzikir Harian" class="w-full min-h-[44px] px-gutter-md rounded-md bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md focus:border-light-outline-strong focus:ring-2 focus:ring-light-primary">
+            </div>
+
+            <!-- Spacious RTL Arabic Textarea -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="input-arabic" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Teks Arab (Mushaf)</label>
+              <textarea id="input-arabic" dir="rtl" lang="ar" rows="3" class="w-full p-gutter-md rounded-md bg-light-reading-surface text-light-on-surface border border-light-outline font-mushaf text-mushaf-lg leading-loose focus:border-light-outline-strong focus:ring-2 focus:ring-light-primary">لَا إِلَـٰهَ إِلَّا اللَّهُ</textarea>
+            </div>
+
+            <!-- Latin Transliteration Textarea -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="input-latin" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Transliterasi Latin</label>
+              <textarea id="input-latin" rows="2" class="w-full p-gutter-md rounded-md bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md focus:border-light-outline-strong focus:ring-2 focus:ring-light-primary">Lā ilāha illallāh</textarea>
+            </div>
+
+            <!-- Indonesian Translation Textarea -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="input-translation" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Terjemahan Bahasa Indonesia</label>
+              <textarea id="input-translation" rows="3" class="w-full p-gutter-md rounded-md bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md focus:border-light-outline-strong focus:ring-2 focus:ring-light-primary">Tiada Tuhan selain Allah. Dibaca dengan penuh ketenangan dan kekhusyukan setelah menunaikan sholat fardhu.</textarea>
+            </div>
+
+            <!-- Numeric Target Count -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="input-target" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Target Hitungan</label>
+              <input id="input-target" type="number" value="165" min="1" class="w-36 min-h-[44px] px-gutter-md rounded-md bg-light-surface text-light-on-surface border border-light-outline font-body text-body-md tabular-nums focus:border-light-outline-strong focus:ring-2 focus:ring-light-primary">
+            </div>
+
+            <!-- Primary CTA -->
+            <button id="publish-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-sm rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-hover active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">publish</span>
+              <span id="publish-label" data-design-text-token="label-lg" class="font-label text-label-lg">Simpan &amp; Terbitkan Naskah</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Right Panel: Pratinjau Langsung Pembaca -->
+        <section aria-label="Pratinjau Langsung Pembaca" class="rounded-lg bg-light-surface border border-light-outline p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Pratinjau Langsung Pembaca</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Tampilan Aplikasi</span>
+          </div>
+
+          <!-- Mirrored End-User Mushaf Card -->
+          <article class="rounded-lg bg-light-reading-surface border border-light-outline p-gutter-xl flex flex-col gap-gutter-md">
+            <div>
+              <span data-component-id="badge-heritage-preview" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-secondary border border-light-secondary">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Rujukan Resmi Pondok Pesantren Suryalaya</span>
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 id="preview-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                1. Rangkaian Pembuka Dzikir Harian
+              </h3>
+              <p id="preview-target" data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">
+                Target bacaan: 165x
+              </p>
+            </div>
+
+            <div class="rounded-md bg-light-secondary-container/50 border border-light-outline px-gutter-lg py-gutter-md">
+              <p id="preview-arabic" dir="rtl" lang="ar" data-design-text-token="mushaf-lg" class="font-mushaf text-mushaf-lg text-light-on-surface text-right leading-loose">
+                لَا إِلَـٰهَ إِلَّا اللَّهُ
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <p id="preview-latin" data-design-text-token="body-sm" class="font-body text-body-sm italic text-light-on-surface-variant">
+                Lā ilāha illallāh
+              </p>
+              <p id="preview-translation" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+                Tiada Tuhan selain Allah. Dibaca dengan penuh ketenangan dan kekhusyukan setelah menunaikan sholat fardhu.
+              </p>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Slide-Over Audit History Drawer -->
+    <dialog id="revisions-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="revisions-drawer-title" class="ml-auto mr-0 my-0 h-full max-w-sm w-full bg-light-surface text-light-on-surface border-l border-light-outline p-gutter-xl backdrop:bg-light-on-surface/40">
+      <header class="flex items-center justify-between gap-gutter-md mb-gutter-lg">
+        <h2 id="revisions-drawer-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Riwayat Revisi</h2>
+        <button id="close-revisions-drawer" type="button" aria-label="Tutup panel riwayat" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full text-light-on-surface-variant hover:bg-light-surface-variant">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-gutter-md">
+        <div class="rounded-md bg-light-surface-variant p-gutter-md flex flex-col gap-gutter-xs border border-light-outline">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Revisi #1 • Terverifikasi</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">2026-12-09</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Sinkronisasi teks Arab dan harakat sesuai Kitab Uqudul Juman PP Suryalaya.</p>
+        </div>
+      </div>
+    </dialog>
+
+  </div>
+
+  <script>
+    (function () {
+      // Live Preview Sync
+      var inTitle = document.getElementById('input-title');
+      var inArabic = document.getElementById('input-arabic');
+      var inLatin = document.getElementById('input-latin');
+      var inTrans = document.getElementById('input-translation');
+      var inTarget = document.getElementById('input-target');
+
+      var prevTitle = document.getElementById('preview-title');
+      var prevArabic = document.getElementById('preview-arabic');
+      var prevLatin = document.getElementById('preview-latin');
+      var prevTrans = document.getElementById('preview-translation');
+      var prevTarget = document.getElementById('preview-target');
+
+      if (inTitle && prevTitle) {
+        inTitle.addEventListener('input', function () { prevTitle.textContent = inTitle.value; });
+      }
+      if (inArabic && prevArabic) {
+        inArabic.addEventListener('input', function () { prevArabic.textContent = inArabic.value; });
+      }
+      if (inLatin && prevLatin) {
+        inLatin.addEventListener('input', function () { prevLatin.textContent = inLatin.value; });
+      }
+      if (inTrans && prevTrans) {
+        inTrans.addEventListener('input', function () { prevTrans.textContent = inTrans.value; });
+      }
+      if (inTarget && prevTarget) {
+        inTarget.addEventListener('input', function () { prevTarget.textContent = 'Target bacaan: ' + (inTarget.value || '0') + 'x'; });
+      }
+
+      // Publish feedback
+      var pubBtn = document.getElementById('publish-btn');
+      var pubLabel = document.getElementById('publish-label');
+      if (pubBtn && pubLabel) {
+        pubBtn.addEventListener('click', function () {
+          pubLabel.textContent = 'Naskah Diterbitkan';
+          setTimeout(function () {
+            pubLabel.textContent = 'Simpan & Terbitkan Naskah';
+          }, 1800);
+        });
+      }
+
+      // Revisions Drawer
+      var openDrawer = document.getElementById('open-revisions-drawer');
+      var closeDrawer = document.getElementById('close-revisions-drawer');
+      var drawer = document.getElementById('revisions-drawer');
+
+      if (openDrawer && drawer && typeof drawer.showModal === 'function') {
+        openDrawer.addEventListener('click', function () {
+          drawer.showModal();
+        });
+      }
+      if (closeDrawer && drawer) {
+        closeDrawer.addEventListener('click', function () {
+          drawer.close();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

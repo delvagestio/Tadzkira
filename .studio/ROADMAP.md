@@ -1,8 +1,8 @@
 # Project Roadmap — Tadzkira
 
-> Auto-synced with `.studio/tasks.json` | Interactive visual: `.studio/board.html` | Updated: 2026-12-11T13:05:58.143Z
+> Auto-synced with `.studio/tasks.json` | Interactive visual: `.studio/board.html` | Updated: 2026-12-12T13:01:52.188Z
 
-**Progress:** `[######################] 100% (31/31)`
+**Progress:** `[######################] 100% (32/32)`
 
 ## Roadmap Flow Map
 
@@ -71,7 +71,7 @@ flowchart LR
     F_api_foundation --> T_api_foundation_install_rust_and_postgres_dev
     T_api_foundation_scaffold_axum_sqlx_openapi["Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI [DONE]"]
     F_api_foundation --> T_api_foundation_scaffold_axum_sqlx_openapi
-    F_quality_assurance["Automated Tests, Browser QA, k6 & Security Audit (Phase 1 · 3/3)"]
+    F_quality_assurance["Automated Tests, Browser QA, k6 & Security Audit (Phase 1 · 4/4)"]
     ROOT --> F_quality_assurance
     T_quality_assurance_run_vitest_and_cargo_tests["Run full Vitest & cargo test automated verification [DONE]"]
     F_quality_assurance --> T_quality_assurance_run_vitest_and_cargo_tests
@@ -79,6 +79,8 @@ flowchart LR
     F_quality_assurance --> T_quality_assurance_browser_e2e_qa_with_permission
     T_quality_assurance_k6_load_and_admin_security_audit["Run k6 load test & pre-release admin security audit [DONE]"]
     F_quality_assurance --> T_quality_assurance_k6_load_and_admin_security_audit
+    T_quality_assurance_align_7_chapter_prd_design_audit_and_qa["Align 7-chapter PRD, 8-section DESIGN.md, live QA & Git release [DONE]"]
+    F_quality_assurance --> T_quality_assurance_align_7_chapter_prd_design_audit_and_qa
     F_homeserver_apk_release["Homeserver Docker Deploy & Capacitor Android APK (Phase 1 · 2/2)"]
     ROOT --> F_homeserver_apk_release
     T_homeserver_apk_release_capacitor_android_and_alarm_bridge["Configure Capacitor Android wrapper, native alarm bridge & GH Actions APK [DONE]"]
@@ -96,6 +98,23 @@ flowchart LR
     T_mobile_foundation_a11y_verify_capacitor_sync_stitch_and_release["Run tests, Capacitor sync, Stitch MCP sync, docs & git push [DONE]"]
     F_mobile_foundation_a11y --> T_mobile_foundation_a11y_verify_capacitor_sync_stitch_and_release
 ```
+
+## Feature x Phase Matrix
+
+| Feature | Phase 1 | Phase 2 |
+| --- | --- | --- |
+| Design System & Stitch Prototypes | 2/2 | — |
+| Web PWA Foundation & Offline Storage | 2/2 | — |
+| Prayer Schedule, Tarhiim/Adzan & 10k Hadith | 1/1 | — |
+| Digital Al-Qur'an Tajweed | 3/3 | — |
+| Daily Supplications (Doa Harian) | 3/3 | — |
+| Amaliah TQN PP Suryalaya | 3/3 | — |
+| Maulid Nabi, Sholat Sunnah Abah Anom & Worship Log | 3/3 | — |
+| Single-Admin Content Verification CMS | 3/3 | — |
+| Rust Axum Backend, PostgreSQL & OpenAPI | 2/2 | — |
+| Automated Tests, Browser QA, k6 & Security Audit | 4/4 [Rev] | — |
+| Homeserver Docker Deploy & Capacitor Android APK | 2/2 | — |
+| Mobile Foundation, Native Android Ergonomics & Antislop-Human | — | 4/4 |
 
 ## Feature Details, Sub-Features, and Tasks
 
@@ -199,7 +218,7 @@ flowchart LR
   - [x] `api-foundation/install-rust-and-postgres-dev` — Install Rust toolchain & start local PostgreSQL dev container *(backend)*
   - [x] `api-foundation/scaffold-axum-sqlx-openapi` — Scaffold apps/api Rust Axum, SQLx migrations & utoipa OpenAPI *(backend)*
 
-### Automated Tests, Browser QA, k6 & Security Audit — Phase 1 (DONE, 3/3 tasks)
+### Automated Tests, Browser QA, k6 & Security Audit — Phase 1 (DONE, 4/4 tasks)
 - **Description:** Vitest, cargo test, agent-browser E2E QA, k6 load testing, and pre-release admin security audit.
 - **Sub-Features:**
   - Vitest Frontend & Phase 1 Unit Suites
@@ -210,6 +229,7 @@ flowchart LR
   - [x] `quality-assurance/run-vitest-and-cargo-tests` — Run full Vitest & cargo test automated verification *(testing)*
   - [x] `quality-assurance/browser-e2e-qa-with-permission` — Run agent-browser E2E & responsive UI audit (with permission) *(testing)*
   - [x] `quality-assurance/k6-load-and-admin-security-audit` — Run k6 load test & pre-release admin security audit *(testing)*
+  - [x] `quality-assurance/align-7-chapter-prd-design-audit-and-qa` — Align 7-chapter PRD, 8-section DESIGN.md, live QA & Git release *(testing)*
 
 ### Homeserver Docker Deploy & Capacitor Android APK — Phase 1 (DONE, 2/2 tasks)
 - **Description:** Homeserver Docker Compose stack behind custom HTTPS domain plus Capacitor Android wrapper with native alarm bridge via GitHub Actions.

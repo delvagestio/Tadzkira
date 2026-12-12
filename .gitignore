@@ -19,6 +19,7 @@ yarn-debug.log*
 pnpm-debug.log*
 .cache/
 coverage/
+.studio/.watch.json
 
 # IDE & OS
 .vscode/

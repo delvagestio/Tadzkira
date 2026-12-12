@@ -1,9 +1,9 @@
-# Desain ERD & Pilihan RDBMS
+# ERD Design & RDBMS Choice
 
-> Auto-generated from `.studio/erd.json` | Visual interaktif: `.studio/board.html`
+> Auto-generated from `.studio/erd.json` | Interactive visual: `.studio/board.html`
 
-- **RDBMS Pilihan:** PostgreSQL 17
-- **Alasan Pemilihan:** Dipilih sebagai RDBMS utama karena menjamin integritas relasi sumber rujukan resmi Pondok Pesantren Suryalaya lewat foreign key ON DELETE RESTRICT dan trigger database, mendukung pencarian teks Bahasa Indonesia pada 6.236 ayat Al-Qur'an, serta menyimpan rentang Tajweed dan snapshot revisi dalam kolom JSONB.
+- **Chosen RDBMS:** PostgreSQL 17
+- **Selection Reason:** Dipilih sebagai RDBMS utama karena menjamin integritas relasi sumber rujukan resmi Pondok Pesantren Suryalaya lewat foreign key ON DELETE RESTRICT dan trigger database, mendukung pencarian teks Bahasa Indonesia pada 6.236 ayat Al-Qur'an, serta menyimpan rentang Tajweed dan snapshot revisi dalam kolom JSONB.
 
 ```mermaid
 erDiagram
@@ -132,10 +132,10 @@ erDiagram
     }
 ```
 
-### Tabel `admin_accounts` — Akun Pengelola Tunggal
+### Table `admin_accounts` — Akun Pengelola Tunggal
 Menyimpan satu akun admin pengelola CMS yang disinkronkan dari environment server tanpa registrasi publik.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Nomor identitas unik akun pengelola. |
 | `email` | `text` | Unique | Alamat email admin pengelola dari variabel lingkungan ADMIN_EMAIL. |
@@ -144,10 +144,10 @@ Menyimpan satu akun admin pengelola CMS yang disinkronkan dari environment serve
 | `created_at` | `timestamptz` | - | Waktu akun admin pertama kali dibuat. |
 | `updated_at` | `timestamptz` | - | Waktu pembaruan terakhir data akun admin. |
 
-### Tabel `reference_sources` — Sumber Rujukan Resmi
+### Table `reference_sources` — Sumber Rujukan Resmi
 Daftar sumber kitab dan otoritas resmi (PP_SURYALAYA, KEMENAG_RI, OFFICIAL_VERIFIED) yang tidak bisa dihapus selama masih dipakai konten.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Identitas unik sumber rujukan kitab atau dataset. |
 | `authority_code` | `text` | - | Kode otoritas baku: PP_SURYALAYA, KEMENAG_RI, atau OFFICIAL_VERIFIED. |
@@ -158,20 +158,20 @@ Daftar sumber kitab dan otoritas resmi (PP_SURYALAYA, KEMENAG_RI, OFFICIAL_VERIF
 | `is_verified` | `boolean` | - | Penanda apakah sumber rujukan sudah terverifikasi. |
 | `created_at` | `timestamptz` | - | Waktu sumber rujukan dicatat di database. |
 
-### Tabel `tqn_amaliah_categories` — Kategori Siklus TQN
+### Table `tqn_amaliah_categories` — Kategori Siklus TQN
 Kategori siklus amaliah resmi TQN PP Suryalaya: Dzikir Harian (DAILY), Dzikir Khataman (WEEKLY), dan Manaqib (MONTHLY).
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `text` | PK | Kode siklus baku: DAILY, WEEKLY, atau MONTHLY. |
 | `name` | `text` | - | Nama resmi siklus amaliah yang tampil di aplikasi. |
 | `schedule_cycle` | `text` | - | Penanda jadwal pelaksanaan: daily, weekly, atau monthly. |
 | `sort_order` | `integer` | - | Urutan tampilan kategori di antarmuka web. |
 
-### Tabel `admin_sessions` — Sesi Login Admin
+### Table `admin_sessions` — Sesi Login Admin
 Menyimpan hash token sesi cookie HttpOnly milik admin pengelola dengan masa kedaluwarsa otomatis.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Identitas unik sesi login admin. |
 | `admin_id` | `uuid` | FK -> admin_accounts.id | Penghubung ke akun admin pemilik sesi. |
@@ -181,10 +181,10 @@ Menyimpan hash token sesi cookie HttpOnly milik admin pengelola dengan masa keda
 | `expires_at` | `timestamptz` | - | Batas waktu berakhirnya sesi login. |
 | `created_at` | `timestamptz` | - | Waktu sesi login dibuat. |
 
-### Tabel `content_revisions` — Riwayat Audit Revisi
+### Table `content_revisions` — Riwayat Audit Revisi
 Log audit permanen yang mencatat setiap penambahan, perubahan, atau penerbitan konten oleh admin beserta data sebelum dan sesudah.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Nomor identitas unik catatan revisi. |
 | `admin_id` | `uuid` | FK -> admin_accounts.id | Penghubung ke akun admin pelaku perubahan. |
@@ -196,10 +196,10 @@ Log audit permanen yang mencatat setiap penambahan, perubahan, atau penerbitan k
 | `snapshot_after` | `jsonb` | - | Salinan data JSON sesudah perubahan untuk pelacakan audit. |
 | `created_at` | `timestamptz` | - | Waktu perubahan dicatat. |
 
-### Tabel `sunnah_prayer_guides` — Panduan Sholat Sunnah Abah Anom
+### Table `sunnah_prayer_guides` — Panduan Sholat Sunnah Abah Anom
 Menyimpan tuntunan Sholat Sunnah berdasarkan rujukan Abah Anom yang dijaga trigger database agar selalu memakai sumber PP_SURYALAYA.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Identitas unik panduan sholat sunnah. |
 | `reference_source_id` | `uuid` | FK -> reference_sources.id | Wajib merujuk sumber dengan authority_code PP_SURYALAYA lewat trigger database. |
@@ -214,10 +214,10 @@ Menyimpan tuntunan Sholat Sunnah berdasarkan rujukan Abah Anom yang dijaga trigg
 | `status` | `text` | - | Status publikasi: draft atau published. |
 | `updated_at` | `timestamptz` | - | Waktu pembaruan terakhir panduan sholat sunnah. |
 
-### Tabel `daily_duas` — Kumpulan Doa Harian
+### Table `daily_duas` — Kumpulan Doa Harian
 Menyimpan 108 doa harian terverifikasi dari Kemenag RI / MyQuran lengkap dengan Arab, Latin, terjemahan, dan kategori.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Identitas unik setiap bacaan doa harian. |
 | `reference_source_id` | `uuid` | FK -> reference_sources.id | Penghubung ke sumber rujukan resmi doa. |
@@ -231,10 +231,10 @@ Menyimpan 108 doa harian terverifikasi dari Kemenag RI / MyQuran lengkap dengan 
 | `status` | `text` | - | Status publikasi: draft atau published. |
 | `updated_at` | `timestamptz` | - | Waktu pembaruan terakhir entri doa. |
 
-### Tabel `tqn_amaliah_contents` — Konten Amaliah TQN PP Suryalaya
+### Table `tqn_amaliah_contents` — Konten Amaliah TQN PP Suryalaya
 Urutan bacaan Dzikir Harian, Khataman, dan Manaqib yang dijaga trigger database agar hanya bersumber dari PP_SURYALAYA.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Identitas unik langkah bacaan amaliah TQN. |
 | `category_id` | `text` | FK -> tqn_amaliah_categories.id | Penghubung ke kategori siklus DAILY, WEEKLY, atau MONTHLY. |
@@ -248,10 +248,10 @@ Urutan bacaan Dzikir Harian, Khataman, dan Manaqib yang dijaga trigger database 
 | `status` | `text` | - | Status publikasi: draft atau published. |
 | `updated_at` | `timestamptz` | - | Waktu pembaruan terakhir langkah amaliah. |
 
-### Tabel `maulid_guides` — Bacaan Maulid Nabi S.A.W.
+### Table `maulid_guides` — Bacaan Maulid Nabi S.A.W.
 Menyimpan bab dan pasal bacaan Maulid Nabi Muhammad S.A.W. lengkap dengan teks Arab, Latin, terjemahan, dan sumber rujukan resmi.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `uuid` | PK | Identitas unik pasal bacaan Maulid. |
 | `reference_source_id` | `uuid` | FK -> reference_sources.id | Penghubung ke sumber kitab Maulid terverifikasi. |
@@ -264,10 +264,10 @@ Menyimpan bab dan pasal bacaan Maulid Nabi Muhammad S.A.W. lengkap dengan teks A
 | `status` | `text` | - | Status publikasi: draft atau published. |
 | `updated_at` | `timestamptz` | - | Waktu pembaruan terakhir bagian Maulid. |
 
-### Tabel `quran_surahs` — Daftar 114 Surah Al-Qur'an
+### Table `quran_surahs` — Daftar 114 Surah Al-Qur'an
 Menyimpan daftar induk 114 surah Al-Qur'an beserta nama Arab, Latin, arti Bahasa Indonesia, tempat turun, dan jumlah ayat.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `integer` | PK | Nomor urut resmi surah dalam mushaf (1 sampai 114). |
 | `name_arabic` | `text` | - | Nama surah dalam tulisan Arab. |
@@ -276,10 +276,10 @@ Menyimpan daftar induk 114 surah Al-Qur'an beserta nama Arab, Latin, arti Bahasa
 | `revelation_place` | `text` | - | Golongan tempat turunnya wahyu: Makkiyah atau Madaniyah. |
 | `total_ayahs` | `integer` | - | Jumlah seluruh ayat di dalam surah ini. |
 
-### Tabel `quran_ayahs` — 6.236 Ayat Al-Qur'an Tajweed
+### Table `quran_ayahs` — 6.236 Ayat Al-Qur'an Tajweed
 Menyimpan 6.236 ayat Al-Qur'an lengkap dengan rentang warna tajweed JSONB, teks polos pencari, bacaan Latin, terjemahan Kemenag RI, dan tautan audio.
 
-| Kolom | Tipe | Kunci | Penjelasan |
+| Column | Type | Key | Description |
 | --- | --- | --- | --- |
 | `id` | `integer` | PK | Nomor urut global ayat dalam Al-Qur'an (1 sampai 6236). |
 | `surah_id` | `integer` | FK -> quran_surahs.id | Penghubung ke tabel quran_surahs sebagai induk surah. |

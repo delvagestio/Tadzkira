@@ -1,218 +1,1017 @@
 {
-  ".agents/skills/bikinpakeai/SKILL.md": {
-    "summary": "Local workspace skill manual documenting BikinPakeAI CLI commands for indexing, syncing, PRD lookup, and Kanban execution.",
-    "sections": ["BikinPakeAI CLI Workflow"]
+  ".github/workflows/android-apk.yml": {
+    "sha256": "7ae1107cf8083e02f7a4529321e85a5677506bab6a17cd92b97af15b58162e86",
+    "summary": "Alur kerja GitHub Actions menggunakan Node.js 24 dan Java 21 untuk menyinkronkan Capacitor 9 Android serta membangun artefak app-debug.apk.",
+    "sections": ["build-android-apk", "Install web dependencies", "Sync Capacitor Android", "Assemble debug APK"]
   },
-  ".agents/skills/README.md": {
-    "summary": "Registry of on-demand project agent skills covering MV3 extensions, Tailwind CSS v4, responsive UI, clean code, unit testing, security, and BikinPakeAI.",
-    "sections": ["Project Agent Skills"]
-  },
-  ".bikinpakeaiignore": {
-    "summary": "Ignore rules defining extra paths excluded from BikinPakeAI workspace synchronization.",
-    "sections": ["Ignore Patterns"]
+  ".github/workflows/ci.yml": {
+    "sha256": "79eb72a5a93c4373195e2c4183948f52b851bc0788d9a50410fbb56019edfe36",
+    "summary": "Pipeline CI GitHub Actions untuk menjalankan typecheck, lint, test, dan build pada ekstensi browser, web PWA, serta cargo clippy dan test pada API Rust.",
+    "sections": ["browser-extension", "web-pwa", "rust-api"]
   },
   ".gitignore": {
-    "summary": "Git ignore rules for Node dependencies, build outputs, local secrets, extension packages, and Android build artifacts.",
+    "sha256": "30db820ed6698f5c8820aeb5341d4645cc38a8c5a5acc0b66ed75d4bdc28bc36",
+    "summary": "Aturan pengecualian Git untuk dependensi Node, folder build, berkas .env, target Rust, dan artefak APK atau keystore Android.",
     "sections": ["Dependencies", "Build outputs", "Environment", "Mobile"]
   },
+  ".stitch/designs/node_12704995747564514813.html": {
+    "sha256": "c592785dea4537cabdaf9a4b7e5501585c3d29873d83c568224aa0aaaafb4ce6",
+    "summary": "Ekspor HTML prototipe Stitch untuk layar Settings & Audio Manager versi mobile.",
+    "sections": ["Settings & Audio Manager Prototype"]
+  },
+  ".stitch/designs/node_1278325556893066635.html": {
+    "sha256": "b84f7e14dab93887acaf7fa019fbd89d0fec031c2fe37c97fbd096f85e817f52",
+    "summary": "Ekspor HTML prototipe Stitch untuk layar Digital Al-Qur'an Tajweed Reader versi mobile.",
+    "sections": ["Digital Al-Qur'an Tajweed Reader Prototype"]
+  },
+  ".stitch/designs/node_14460690806060978483.html": {
+    "sha256": "79d61bc408658811b2738cf469f214ef7283d4db78103fedee28e7ac47503baa",
+    "summary": "Ekspor HTML prototipe Stitch untuk layar Sholat Sunnah Abah Anom & Ibadahku Log.",
+    "sections": ["Sholat Sunnah & Ibadahku Log Prototype"]
+  },
+  ".stitch/designs/node_14959040972341425317.html": {
+    "sha256": "77bd5ef7ce53d88a4858ee5755e97728b0d84cb31796e224ec152222babd7d30",
+    "summary": "Ekspor HTML prototipe Stitch untuk antarmuka desktop Single-Admin Content Verification CMS.",
+    "sections": ["Single-Admin CMS Prototype"]
+  },
+  ".stitch/designs/node_15881436487007359529.html": {
+    "sha256": "ed270840ebc77c27232100da42b2a5019fb521d552c93391ad8c36c23f0e1e22",
+    "summary": "Ekspor HTML prototipe Stitch untuk layar Doa Harian dan Maulid Nabi S.A.W. Reader.",
+    "sections": ["Doa Harian & Maulid Prototype"]
+  },
+  ".stitch/designs/node_2358174239471612515.html": {
+    "sha256": "1ae5acbd5d7a154ab87330daaab667a727f940a42ea629c16673e4a24f04646a",
+    "summary": "Ekspor HTML prototipe Stitch untuk layar Amaliah TQN PP Suryalaya Hub dan penghitung Tasbih.",
+    "sections": ["Amaliah TQN & Tasbih Prototype"]
+  },
+  ".stitch/designs/node_6848961963106358010.html": {
+    "sha256": "2dd354eefc71b7d55a356686bfe78b6ef894c0ea9a4f02d2dc60e789bf0182c7",
+    "summary": "Ekspor HTML prototipe Stitch untuk layar utama Home & Prayer Schedule Dashboard.",
+    "sections": ["Home & Prayer Dashboard Prototype"]
+  },
+  ".stitch/metadata.json": {
+    "sha256": "ed1d53b4a138118ae00aeaec8a08ff9154c3aa2a08f1a449ee93284daf159f07",
+    "summary": "Metadata proyek Stitch yang mendaftarkan 7 layar prototipe mobile dan desktop beserta ukuran kanvasnya.",
+    "sections": ["projectId", "designSystemId", "screens"]
+  },
+  ".stitch/prompts-5610926580528398291.md": {
+    "sha256": "98ddf856ce1c9b0c75f41a1ecef2a35f56801c60c5a3b73ac8eb4ecd9c98f825",
+    "summary": "Dokumentasi prompt pembuatan seluruh 7 layar antarmuka Tadzkira di Stitch MCP.",
+    "sections": ["Stitch Generation Prompts"]
+  },
+  "apps/api/.env.example": {
+    "sha256": "f68f3fb0c041be214e668a5603e0a2e2ec556cf702571af04f404062b5446044",
+    "summary": "Contoh konfigurasi variabel lingkungan server API Rust untuk koneksi PostgreSQL, CORS, cookie admin, dan kredensial admin tunggal.",
+    "sections": ["DATABASE_URL", "CORS_ALLOWED_ORIGINS", "ADMIN_EMAIL", "ADMIN_PASSWORD_HASH"]
+  },
+  "apps/api/Cargo.toml": {
+    "sha256": "99776feb0789da2ee4ddefdf138b2fd5d0ed82382a70f8af1241c846bdb43f74",
+    "summary": "Manifest Cargo paket backend Rust tadzkira-api dengan Axum 0.8, Tokio, SQLx 0.8 PostgreSQL, Argon2, dan utoipa OpenAPI.",
+    "sections": ["package", "dependencies", "dev-dependencies"]
+  },
+  "apps/api/Dockerfile": {
+    "sha256": "9c838cdd6245e4241ef0f8ce254ffd177edd15d74176bb50bfa4015ee4e29a2a",
+    "summary": "Dockerfile multi-stage untuk membangun biner Rust tadzkira-api dan menjalankannya dalam citra Debian slim yang ringan.",
+    "sections": ["builder stage", "runtime stage"]
+  },
+  "apps/api/migrations/0001_init.sql": {
+    "sha256": "34dc041e489ed2d7dc34cad29fe895ec0c9dea95af8e586f00aa7f971dda815c",
+    "summary": "Migrasi awal PostgreSQL 17 berisi 11 tabel, indeks pencarian teks penuh Al-Qur'an, dan trigger pengunci otoritas PP_SURYALAYA.",
+    "sections": ["admin_accounts", "reference_sources", "quran_surahs", "quran_ayahs", "enforce_pp_suryalaya_source"]
+  },
+  "apps/api/openapi.json": {
+    "sha256": "d02f75606297084b4af8ab2a06bfd0565a407c463a67044f38891f4b4898bd1e",
+    "summary": "Spesifikasi OpenAPI 3.1 tergenerasi untuk seluruh endpoint publik dan CMS admin backend Rust.",
+    "sections": ["openapi", "paths", "components"]
+  },
+  "apps/api/README.md": {
+    "sha256": "88be85e303a9f02b73b5af8544fd19b3d54936c11f99d09b9de5247b6b228e9f",
+    "summary": "Panduan modul backend Rust Axum, utilitas biner hash_password dan migrate_and_seed, serta perintah pengujian.",
+    "sections": ["Modules & Endpoints", "Commands"]
+  },
+  "apps/api/src/auth.rs": {
+    "sha256": "5597bdc000f22b839f2191d90cb957761297d6b91ffdc117e0cf3e435e62ed89",
+    "summary": "Modul autentikasi admin tunggal memakai verifikasi Argon2id, hash token sesi SHA-256, pembatas laju login, dan pemeriksa CSRF Origin.",
+    "sections": ["verify_password", "hash_session_token", "LoginRateLimiter", "verify_origin_or_csrf"]
+  },
+  "apps/api/src/bin/hash_password.rs": {
+    "sha256": "9647e9eddb2a61f1660798ee8c8cba8e8c5d7c8ad4e1db2f04e0e7466b1ca907",
+    "summary": "Utilitas CLI untuk menghasilkan hash kata sandi Argon2id secara aman untuk konfigurasi ADMIN_PASSWORD_HASH di .env.",
+    "sections": ["main"]
+  },
+  "apps/api/src/bin/migrate_and_seed.rs": {
+    "sha256": "853ddd3a206a94f143be3a1db417e4761eb667082194ae7f737f0fcb48f543d9",
+    "summary": "Skrip migrasi idempoten SQLx dan penyemai data terverifikasi untuk 3 sumber resmi, 114 surah, 6.236 ayat bertajweed, dan 108 doa harian.",
+    "sections": ["run_migrations", "seed_reference_sources", "seed_quran", "seed_duas"]
+  },
+  "apps/api/src/config.rs": {
+    "sha256": "e50d987304c04395407b470ff490e5222b622b098f1cf97a9f77ce60feb60b04",
+    "summary": "Pembaca konfigurasi aplikasi server dari variabel lingkungan termasuk alamat bind, database, asal CORS, dan sesi admin.",
+    "sections": ["AppConfig", "from_env"]
+  },
+  "apps/api/src/error.rs": {
+    "sha256": "d7ec529975242108edbd372cf7f866a7928f692f151f75641c5beb69cf4063a6",
+    "summary": "Pemetaan error terstruktur AppError menjadi respons JSON HTTP aman tanpa membocorkan detail internal server.",
+    "sections": ["AppError", "IntoResponse"]
+  },
+  "apps/api/src/lib.rs": {
+    "sha256": "a81e69a2cb22c539d46fac91b339c7d1d409e89037295b12f8e36781bc7a9c84",
+    "summary": "Perakit router utama Axum dengan rute publik, rute CMS admin, header keamanan X-Frame-Options/nosniff, dan sinkronisasi akun admin env.",
+    "sections": ["build_router", "ensure_configured_admin"]
+  },
+  "apps/api/src/main.rs": {
+    "sha256": "ee624e0f72b309d6ec31c6cc2681403163ede2f3dbe8d3f986a3ff6cfddb58db",
+    "summary": "Titik masuk server biner tadzkira-api yang menjalankan migrasi, menyinkronkan akun admin env, dan membuka listener TCP Axum.",
+    "sections": ["main"]
+  },
+  "apps/api/src/models.rs": {
+    "sha256": "6b66cc64f9d9aa277d26da37c45d0c3b5ce657574dacf2e467ec4302f4069643",
+    "summary": "Definisi struktur data Serde dan skema ToSchema utoipa untuk seluruh entitas Al-Qur'an, Doa, TQN, Maulid, Sholat Sunnah, dan CMS.",
+    "sections": ["SurahSummary", "QuranAyahDto", "DailyDuaDto", "TqnContentDto", "SunnahPrayerDto"]
+  },
+  "apps/api/src/openapi.rs": {
+    "sha256": "ad56ad9512e0839f5d05c4869b0de962ce80265f034d8ff21d55df1bcf97bd4e",
+    "summary": "Definisi dokumen OpenAPI 3.1 terotomatisasi memakai macro utoipa untuk menghasilkan kontrak endpoint API.",
+    "sections": ["ApiDoc", "openapi_json"]
+  },
+  "apps/api/src/routes/admin.rs": {
+    "sha256": "1c8a6401b9ca3fadfc9259223b1c046099757867edd5e21bbc47c407c2196628",
+    "summary": "Handler CMS admin terproteksi cookie HttpOnly untuk login, logout, manajemen sumber rujukan PP_SURYALAYA, CRUD konten, dan riwayat revisi.",
+    "sections": ["login", "logout", "me", "list_sources", "create_tqn_content", "create_sunnah_guide", "list_revisions"]
+  },
+  "apps/api/src/routes/mod.rs": {
+    "sha256": "89985ca854e7b232b938e0d14d4d447a375d11159abb04dc69fd3ca718aa42e1",
+    "summary": "Deklarasi submodul rute HTTP publik dan admin pada backend Axum.",
+    "sections": ["public", "admin"]
+  },
+  "apps/api/src/routes/public.rs": {
+    "sha256": "bf07428b3775cddc1876b28d43b44edc43b24c06a4194d1ae32bbe43ece83b2c",
+    "summary": "Endpoint HTTP baca-saja publik untuk kesehatan layanan, daftar surah dan ayat Al-Qur'an, pencarian FTS, doa harian, amaliah TQN, Maulid, dan Sholat Sunnah.",
+    "sections": ["health", "list_surahs", "get_surah_detail", "search_quran", "list_duas", "list_tqn_contents"]
+  },
+  "apps/api/src/state.rs": {
+    "sha256": "4ad984d8975c33db42aaca9b89d43e4a15f008d6140fb5d4f3a8cf6d2eb79a13",
+    "summary": "Struktur state bersama AppState yang menyimpan pool PostgreSQL, konfigurasi server, dan pembatas laju percobaan login.",
+    "sections": ["AppState"]
+  },
+  "apps/api/src/tajweed.rs": {
+    "sha256": "2b78c670293186242b8bc9553e4420f8b7b848734bee858336c247e92bd1dec2",
+    "summary": "Parser aturan markup Tajweed menjadi rentang indeks UTF-16 akurat serta pembersih harakat teks Arab untuk kebutuhan pencarian.",
+    "sections": ["parse_tajweed_markup", "strip_arabic_diacritics"]
+  },
+  "apps/api/tests/live_api_integration.rs": {
+    "sha256": "34e6cf47631c500363de8545e3fe7f48b2e8dca73870ca7acc737b1ed6b9fa80",
+    "summary": "Pengujian integrasi terhadap database PostgreSQL nyata yang memverifikasi surah Al-Qur'an, FTS Indonesia, penolakan sumber non-Suryalaya, dan login admin.",
+    "sections": ["live_api_integration"]
+  },
+  "apps/api/tests/security_and_openapi.rs": {
+    "sha256": "ac6968067280d01550b44e748633c66860eeff30b804dcefc9fcafc90ca9c470",
+    "summary": "Pengujian offline untuk validasi skema OpenAPI, pemeriksaan CSRF/Origin, dan verifikasi keamanan Argon2id tanpa membutuhkan koneksi database.",
+    "sections": ["security_and_openapi_tests"]
+  },
   "apps/browser-extension/eslint.config.js": {
-    "summary": "ESLint flat configuration enforcing TypeScript, React Hooks, and browser/service-worker rules across extension sources.",
+    "sha256": "5ae8d7490d7aa3773c040f7ede6991962c056c10a05f1aa97a2dad3bd15aaf79",
+    "summary": "Konfigurasi flat ESLint yang menegakkan aturan TypeScript, React Hooks, dan environment browser serta Service Worker pada ekstensi.",
     "sections": ["ESLint Configuration"]
   },
   "apps/browser-extension/package.json": {
-    "summary": "Phase 1 extension package manifest defining React 19, Vite, Tailwind v4, adhan, Vitest, ESLint, and asset generation scripts.",
+    "sha256": "59358066fecd6b2499f162f1751e0cd05f462ac52d0a13c087f4f02e3c7d3e18",
+    "summary": "Manifest paket ekstensi browser Tahap 1 dengan React 19, Vite, Tailwind v4, pustaka adhan, Vitest, dan skrip pembangun aset.",
     "sections": ["scripts", "dependencies", "devDependencies"]
   },
   "apps/browser-extension/public/manifest.json": {
-    "summary": "Minimal-permission Manifest V3 declaration for Chrome and Edge requesting alarms, storage, offscreen, geolocation, and api.myquran.com host access.",
+    "sha256": "b6fa88bb8ee6562c2d30779a8f52f3287f68b704c1abd2adafc6621b3dcc3b93",
+    "summary": "Deklarasi Manifest V3 berizin minimal untuk Chrome dan Edge mencakup alarms, storage, offscreen, geolocation, serta api.myquran.com.",
     "sections": ["permissions", "host_permissions", "background", "action", "options_page"]
   },
   "apps/browser-extension/README.md": {
-    "summary": "Package guide detailing extension directory structure, build/test scripts, bundled audio placeholder notes, and Chrome/Edge Load unpacked steps.",
+    "sha256": "dd3e7df9152445b64b940033fe1071268a4183b2c90814ebb1ed53aff2e026dc",
+    "summary": "Panduan paket ekstensi browser Tahap 1 mengenai struktur folder, skrip build dan uji, audio bawaan, serta cara memuat Load unpacked.",
     "sections": ["Package Structure", "Development & Quality Gate Scripts", "Loading Locally"]
   },
   "apps/browser-extension/scripts/build-hadith-dataset.mjs": {
-    "summary": "Reproducible generator script building the offline 10,000 Shahih Hadith index and 10 Arabic/Indonesian JSON shards across six Imams.",
+    "sha256": "de7fe0d27300a899c5e07e34ffdbd9b24a7b730898e2473f4f148159f608eea8",
+    "summary": "Skrip generator untuk membangun indeks offline 10.000 hadits shahih beserta 10 shard Arab dan terjemahan Indonesia dari enam kitab Imam.",
     "sections": ["Dataset Builder"]
   },
   "apps/browser-extension/scripts/build-indonesia-cities.mjs": {
-    "summary": "Generator script producing the bundled 514 Indonesian regency/city centroid and MyQuran kemenagCityId lookup table.",
+    "sha256": "8da3ef3b0d898bb24f59f94757ca90a6ea9f949871c57319de02b36eb0f0f93c",
+    "summary": "Skrip generator penyusun dataset statis 514 kabupaten/kota Indonesia lengkap dengan koordinat dan kode kemenagCityId MyQuran.",
     "sections": ["City Dataset Builder"]
   },
   "apps/browser-extension/scripts/generate-assets.mjs": {
-    "summary": "Asset generator rasterizing icon-16.svg into 16/48/128px PNG icons and creating offline synthetic .wav chime placeholders.",
+    "sha256": "518f7a26adbf6c3ebe78767b0d881538893d752ce8fdf108c81c58d229fc1d70",
+    "summary": "Skrip pembuat ikon PNG ukuran 16, 48, dan 128 piksel dari SVG serta penghasil nada sintetis offline berformat WAV.",
     "sections": ["Icon Rasterizer", "WAV Placeholder Generator"]
   },
   "apps/browser-extension/src/background/index.ts": {
-    "summary": "Stateless Manifest V3 Service Worker managing chrome.alarms, 60-minute location sync, schedule storage, and Offscreen audio dispatch.",
+    "sha256": "ff251a5a1e57cfe657f8596cbee47a95d1f2834226cec316c933ab919a378f7c",
+    "summary": "Service Worker Manifest V3 tanpa state global yang mengelola chrome.alarms, sinkronisasi lokasi 60 menit, dan pemutaran audio ke Offscreen.",
     "sections": ["ensureOffscreenDocument", "refreshLocationAndSync", "handleAlarmFired", "handleRuntimeMessage"]
   },
   "apps/browser-extension/src/core/__tests__/doaAdzan.test.ts": {
-    "summary": "Unit tests verifying Arabic, Latin transliteration, and Indonesian translation fields of Doa Setelah Adzan.",
+    "sha256": "84efafca360b9cf7d8d5232eed5211e5de0b8ecb608a5b1e02b0e0c177ec0798",
+    "summary": "Pengujian unit untuk memastikan teks Arab, transliterasi Latin, dan arti Indonesia pada Doa Setelah Adzan tersedia lengkap.",
     "sections": ["DOA_SETELAH_ADZAN tests"]
   },
   "apps/browser-extension/src/core/__tests__/hadithShahih.test.ts": {
-    "summary": "Unit tests verifying 5-minute Hadith rotation, concise summary formatting, Arabic-Latin transliteration, and 10,000-record shard integrity.",
+    "sha256": "1ecf016f958fd40c66340aec4f22e4b597346eea9a801cd71fe81a21f7fd148c",
+    "summary": "Pengujian unit untuk rotasi hadits tiap 5 menit, pemendekan teks, transliterasi Arab ke Latin, dan integritas 10.000 data hadits.",
     "sections": ["hadithShahih tests"]
   },
   "apps/browser-extension/src/core/__tests__/location.test.ts": {
-    "summary": "Unit tests checking 514 Indonesian city records, Haversine distance calculations, 150 km label cutoff, and 5 km shift threshold.",
+    "sha256": "5edccf153088618392bc7a365e77301af73c9ee0a1aa81e7b8b4630fedd02d65",
+    "summary": "Pengujian unit pencocokan jarak Haversine 514 kota Indonesia, batas label 150 km, dan ambang pergeseran koordinat 5 km.",
     "sections": ["location tests"]
   },
   "apps/browser-extension/src/core/__tests__/prayerSchedule.test.ts": {
-    "summary": "Unit tests validating online-first MyQuran schedule sync, same-day cache preservation, offline adhan Kemenag RI fallback, and audio URL/file checks.",
+    "sha256": "1740d9600a747918c5ea3891e87012efdc63b71da9491f9ab317dc40ba7c0e61",
+    "summary": "Pengujian unit sinkronisasi jadwal MyQuran, cache harian, fallback offline pustaka adhan Kemenag RI, serta validasi URL dan berkas audio.",
     "sections": ["prayerSchedule & audio validation tests"]
   },
   "apps/browser-extension/src/core/__tests__/tarhiimRules.test.ts": {
-    "summary": "Unit tests verifying deterministic Subuh 10m Tarhiim lock, Dzuhur/Ashar/Maghrib 5-10m bounds, Isya lock OFF, and auto Doa chaining.",
+    "sha256": "6daeedd4100e9d5fe6a912140d4c7333121ee04a830649a46be356c94ae00e5c",
+    "summary": "Pengujian unit penguncian Tarhiim Subuh 10 menit, rentang Dzuhur/Ashar/Maghrib 5 sampai 10 menit, penonaktifan Isya, dan auto Doa Adzan.",
     "sections": ["tarhiimRules tests"]
   },
   "apps/browser-extension/src/core/audioStorage.ts": {
-    "summary": "IndexedDB persistence module and strict validators for custom user audio uploads up to 15 MB and HTTPS streaming URLs.",
+    "sha256": "b9e85082df33177bee2363284408ec1135fecb4b66538b094b131ef3e80e837d",
+    "summary": "Penyimpanan IndexedDB dan validator ketat untuk unggahan berkas audio kustom maksimal 15 MB serta tautan streaming HTTPS.",
     "sections": ["validateCustomAudioFile", "validateHttpsAudioUrl", "saveCustomAudioFile", "getCustomAudioFile"]
   },
   "apps/browser-extension/src/core/hadithShahih.ts": {
-    "summary": "Offline 10,000 Shahih Hadith 5-minute rotator, concise matan summarizer, lazy shard loader, and deterministic Arabic-to-Latin transliterator.",
+    "sha256": "10ebe7ed080ea57179a18e8f59179193eda0e9237ffec4787970faaf80c07c49",
+    "summary": "Pemutar hadits shahih offline 10.000 riwayat per 5 menit lengkap dengan pembuat ringkasan, pemuat shard malas, dan transliterasi Arab-Latin.",
     "sections": ["buildHadithSummary", "transliterateArabicToLatin", "selectShahihHadith", "loadShahihHadithDetail"]
   },
   "apps/browser-extension/src/core/location.ts": {
-    "summary": "Offline Haversine distance matcher against 514 Indonesian cities, coordinate shift detector (>5 km), and browser geolocation helper.",
+    "sha256": "0fed72e1c0fcdffca929e4a07b70fbd2ae21ed977d6ec10724eaafb141820a5f",
+    "summary": "Modul pencocokan jarak Haversine offline terhadap 514 kota Indonesia, pendeteksi perpindahan lokasi lebih dari 5 km, dan pembaca geolokasi.",
     "sections": ["calculateDistanceKm", "findNearestIndonesianCity", "buildLocationPreference", "hasLocationShifted"]
   },
   "apps/browser-extension/src/core/prayerSchedule.ts": {
-    "summary": "Online-first MyQuran v2 schedule fetcher with 6-second timeout, Hijri formatting, and automatic offline adhan Kemenag RI fallback.",
+    "sha256": "a8862c1155bfa59a0b0d325cad7996eeab855e061741af1ab056e534770a0717",
+    "summary": "Pengambil jadwal sholat online MyQuran v2 dengan batas waktu 6 detik dan fallback otomatis ke kalkulasi offline Kemenag RI.",
     "sections": ["calculateOfflinePrayerSchedule", "fetchKemenagOnlineSchedule", "getOrComputeDailySchedule"]
   },
   "apps/browser-extension/src/core/storage.ts": {
-    "summary": "Typed wrapper over chrome.storage.local for UserSettings, DailyPrayerSchedule, ScheduledAlarmMeta, and AudioPlaybackState.",
+    "sha256": "aae55bbb8fb528b2ad8eb00e3127d914363e911cbbb4980316b604169bb67c14",
+    "summary": "Pembungkus chrome.storage.local bertipe aman untuk menyimpan pengaturan pengguna, jadwal sholat harian, metadata alarm, dan status audio.",
     "sections": ["getUserSettings", "saveUserSettings", "getCachedPrayerSchedule", "getPlaybackState"]
   },
   "apps/browser-extension/src/core/tarhiimRules.ts": {
-    "summary": "Domain rules engine normalizing Subuh/Dzuhur/Ashar/Maghrib/Isya Tarhiim constraints and building daily alarm plans with follow-up Doa.",
+    "sha256": "6456c68455271dd53610dc0dc1677f4014de96a3522d9c784146301e318082d7",
+    "summary": "Mesin aturan domain penormal durasi Tarhiim per waktu sholat dan penyusun rencana alarm harian beserta rantai doa otomatis.",
     "sections": ["normalizeTarhiimRules", "normalizeSettings", "getAdzanSlotForPrayer", "buildDailyAlarmPlan"]
   },
   "apps/browser-extension/src/offscreen/offscreen.html": {
-    "summary": "Minimal HTML host document for the hidden Manifest V3 Offscreen Document worker.",
+    "sha256": "0e78308992c1a90ca9bb18f4becb07618c079a7f72b1bed9c207ae7482b586fc",
+    "summary": "Dokumen HTML minimal sebagai inang bagi Offscreen Document tersembunyi pada ekstensi Manifest V3.",
     "sections": ["Offscreen HTML Entry"]
   },
   "apps/browser-extension/src/offscreen/offscreen.ts": {
-    "summary": "Offscreen Document audio player supporting bundled WAV, HTTPS streaming with fallback, IndexedDB blobs, single-playback lock, and geolocation requests.",
+    "sha256": "6b4cae13586cae0a95f43d77a2f712b7c65c25bb9cb84f51f4f23677205d1a62",
+    "summary": "Pemutar audio di Offscreen Document untuk berkas WAV bawaan, streaming HTTPS ber-fallback, blob IndexedDB, serta pembacaan geolokasi.",
     "sections": ["handlePlayAudio", "handleStopAudio", "attachEndedListeners"]
   },
   "apps/browser-extension/src/options/App.tsx": {
-    "summary": "Extension Options UI managing automatic location status refresh, Tarhiim timing rules, global volume, and 4-slot audio source configuration.",
+    "sha256": "86b94a02fa0e98400fbd3ccb8b36a1ee5951c877ea4331079de5b827ada8ff4e",
+    "summary": "Halaman pengaturan ekstensi untuk menyegarkan status lokasi otomatis, mengatur aturan Tarhiim, volume utama, dan 4 slot sumber audio.",
     "sections": ["OptionsApp"]
   },
   "apps/browser-extension/src/options/main.tsx": {
-    "summary": "React entry point mounting the Options application.",
+    "sha256": "2aa68e77b63e32c6ebdbc2e5f42cfd5e1162a8ba246539e49948fece3a72d835",
+    "summary": "Titik pasang aplikasi React untuk halaman Options ekstensi browser.",
     "sections": ["Options Mount"]
   },
   "apps/browser-extension/src/options/options.html": {
-    "summary": "HTML entry page for the extension Options tab.",
+    "sha256": "bbf9979a28c936b00ccca37e9e996bb709fbb4c68501525b06f7c4cce41ae529",
+    "summary": "Berkas HTML pembuka untuk tab halaman pengaturan ekstensi.",
     "sections": ["Options HTML"]
   },
   "apps/browser-extension/src/popup/App.tsx": {
-    "summary": "Compact 400px extension popup displaying location label, 5 daily prayers, countdown rail, summary-first Hadith modal, mute toggles, audio controls, and LPMQ Doa Setelah Adzan.",
+    "sha256": "68f8f002b5d53a76cbc34f1a8ecd600031c6e443dae11aad6edc0857b4b2fc94",
+    "summary": "Antarmuka popup 400px menampilkan lokasi aktif, 5 waktu sholat, hitung mundur, modal hadits 10 ribu riwayat, tombol bisu, kontrol audio, dan Doa Setelah Adzan berfont LPMQ.",
     "sections": ["getPrayerCycle", "PopupApp"]
   },
   "apps/browser-extension/src/popup/main.tsx": {
-    "summary": "React entry point mounting the extension popup view.",
+    "sha256": "3ea82114142607e34884eccacdf5c95dc89a623f66ce97af74091a2fef5de26f",
+    "summary": "Titik pasang komponen React untuk jendela popup ekstensi browser.",
     "sections": ["Popup Mount"]
   },
   "apps/browser-extension/src/popup/popup.html": {
-    "summary": "HTML entry page for the 400px extension popup.",
+    "sha256": "07299573b2ce08702d91907c1dfe5759daed3c7877fd98f128f080d280fc21f3",
+    "summary": "Berkas HTML pembuka untuk tampilan popup 400px ekstensi Tadzkira.",
     "sections": ["Popup HTML"]
   },
   "apps/browser-extension/src/shared/ActionIcons.tsx": {
-    "summary": "Inline SVG icons for refresh and settings controls inside the extension UI.",
+    "sha256": "a283dc6dcc6c4e27260d44b8b25fd0843f67f955812b3e5dd028397d72f21e1f",
+    "summary": "Komponen ikon SVG sebaris untuk tombol segarkan lokasi dan pengaturan pada UI ekstensi.",
     "sections": ["ActionIcons"]
   },
   "apps/browser-extension/src/shared/constants.ts": {
-    "summary": "Shared defaults, storage keys, alarm names, 15 MB audio cap, MyQuran API endpoint, and Tarhiim rule constants.",
+    "sha256": "8baf6d56750f69ea1ec698149b0b52853a72a3eb95156fcea78b5951a5b8f7e4",
+    "summary": "Konstanta nilai bawaan, kunci penyimpanan lokal, nama alarm, batas ukuran audio 15 MB, dan endpoint MyQuran.",
     "sections": ["STORAGE_KEYS", "DEFAULT_TARHIIM_RULES", "createDefaultSettings"]
   },
   "apps/browser-extension/src/shared/doaAdzan.ts": {
-    "summary": "Verified Arabic, Indonesian Latin transliteration, and Indonesian translation text for Doa Setelah Adzan.",
+    "sha256": "551934326c0d23a89d0a2c29424251413dd99acc7c0ec9c9462d3733f117b05c",
+    "summary": "Data statis terverifikasi berisi lafaz Arab berharakat, transliterasi Latin, dan arti Indonesia Doa Setelah Adzan.",
     "sections": ["DOA_SETELAH_ADZAN"]
   },
   "apps/browser-extension/src/shared/indonesiaCities.ts": {
-    "summary": "Bundled static dataset of 514 Indonesian regencies/cities with coordinates and MyQuran kemenagCityId identifiers.",
+    "sha256": "cfaef0d802538cd9b7df2807848e69f1a174d444fd65cb212140c137b50e9c54",
+    "summary": "Dataset statis offline berisi 514 kabupaten dan kota Indonesia beserta titik koordinat dan kemenagCityId MyQuran.",
     "sections": ["INDONESIA_CITIES"]
   },
   "apps/browser-extension/src/shared/messages.ts": {
-    "summary": "Typed runtime messaging contracts between UI pages, Service Worker, and Offscreen Document.",
+    "sha256": "52798a823970423a26b18503af13a7493df7746be6ec006976cdb281b78a2e02",
+    "summary": "Kontrak tipe pesan runtime antara UI popup/options, Service Worker, dan Offscreen Document.",
     "sections": ["RuntimeMessage Types"]
   },
   "apps/browser-extension/src/shared/mockData.ts": {
-    "summary": "Development fallback fixture data used when previewing UI outside the Chrome/Edge extension runtime.",
+    "sha256": "cced012cf2fbf9c262a4350e86452c3d1b769e052f9040a3ef4d387c3faf81ff",
+    "summary": "Data tiruan pengembangan sementara saat mempratinjau UI ekstensi di luar konteks runtime Chrome/Edge.",
     "sections": ["Mock Dashboard State"]
   },
   "apps/browser-extension/src/shared/PrayerIcons.tsx": {
-    "summary": "Animated non-clickable SVG prayer phase and clock icons respecting prefers-reduced-motion.",
+    "sha256": "c49f2c6665bd68fb105dfd6ab52a7996134f78ab8ee9581a0217d9d560c7b8a6",
+    "summary": "Ikon SVG beranimasi lembut non-interaktif untuk setiap fase sholat dengan dukungan prefers-reduced-motion.",
     "sections": ["PrayerIcons"]
   },
   "apps/browser-extension/src/shared/runtimeClient.ts": {
-    "summary": "Async/await wrapper over chrome.runtime.sendMessage for popup and options state retrieval and audio commands.",
+    "sha256": "f8b1d75c8b71b1150dade17b1b13632e70d45e916e9324fd36359e57938dfd04",
+    "summary": "Pembungkus async/await untuk chrome.runtime.sendMessage guna mengambil status jadwal dan mengirim perintah audio.",
     "sections": ["runtimeClient"]
   },
   "apps/browser-extension/src/shared/styles.css": {
-    "summary": "Tailwind CSS v4 stylesheet defining offline LPMQ-Isep-Misbah @font-face, design tokens, and reduced-motion animations.",
+    "sha256": "51374243db2547ae1fc71ac128c4ea33dbacf9c95581e026b6bd866cd8604e41",
+    "summary": "Stylesheet Tailwind CSS v4 dengan @font-face lokal LPMQ-Isep-Misbah, token tema adaptif, dan aturan animasi aman.",
     "sections": ["Fonts", "Theme Tokens", "Motion Guards"]
   },
   "apps/browser-extension/src/shared/TadzkiraLogo.tsx": {
-    "summary": "Animated non-clickable Tadzkira geometric/lantern SVG brand emblem.",
+    "sha256": "aec33b37f490b4a44cc7c08023812173ccb4d41d0ff61ea810a06ee54b517996",
+    "summary": "Komponen emblem SVG logo Tadzkira beranimasi lembut dan bersifat dekoratif non-klik.",
     "sections": ["TadzkiraLogo"]
   },
   "apps/browser-extension/src/shared/types.ts": {
-    "summary": "Shared TypeScript domain types for prayers, Tarhiim rules, audio slots, geolocation preferences, schedules, and playback state.",
+    "sha256": "11ae86f77f1413ccb781fe854e684923291ffed24f9797e3619a8a71464811ac",
+    "summary": "Definisi tipe TypeScript bersama untuk waktu sholat, aturan Tarhiim, slot audio, geolokasi, jadwal, dan status pemutaran.",
     "sections": ["PrayerName", "UserSettings", "DailyPrayerSchedule", "AudioPlaybackState"]
   },
   "apps/browser-extension/tsconfig.json": {
-    "summary": "Strict TypeScript configuration targeting ES2022 and React JSX for the browser extension.",
+    "sha256": "3b801926ab2f168b5f0a66df3b6471b5aed09f4a9246883a3601d8bd42d87d13",
+    "summary": "Konfigurasi kompilator TypeScript mode ketat target ES2022 untuk paket ekstensi browser.",
     "sections": ["compilerOptions"]
   },
   "apps/browser-extension/vite.config.ts": {
-    "summary": "Vite multi-entry configuration compiling popup, options, offscreen, and Service Worker bundles into dist/.",
+    "sha256": "6efd0dc64479d540ed3e33c5b2853e6f67f97717a698224b6f0a7b07013a30f8",
+    "summary": "Konfigurasi Vite multi-entry untuk membangun popup, options, offscreen, dan Service Worker ke direktori dist.",
     "sections": ["rollupOptions"]
   },
   "apps/browser-extension/vitest.config.ts": {
-    "summary": "Vitest configuration running core unit tests in Node environment.",
+    "sha256": "4f49d01f0120eff8b5bac0c9abc9bf6263c8da9834d288ff884c1e397436209f",
+    "summary": "Konfigurasi Vitest untuk menjalankan pengujian unit logika domain ekstensi browser di Node.",
     "sections": ["Vitest Config"]
   },
   "apps/mobile/README.md": {
-    "summary": "Phase 2 specification brief outlining planned worship modules and the mandatory PP Suryalaya single-source governance rule.",
+    "sha256": "9e2ffdba15719ead128c3524fe7066c711468e8f528b77ef290f9142700b5935",
+    "summary": "Dokumen spesifikasi transisi Phase 2 menuju pembungkus mobile Android beserta syarat kepatuhan sumber resmi PP Suryalaya.",
     "sections": ["Phase Gate Entry Criteria", "Planned Phase 2 Scope", "Content Governance"]
   },
+  "apps/web/android/.gitignore": {
+    "sha256": "065e4a92a240fe11a0ea230491ad9dabef143f5fd5a3e6884ad6f0395666a971",
+    "summary": "Aturan pengabaian Git khusus proyek Gradle Android agar build lokal dan berkas sementara IDE tidak masuk repositori.",
+    "sections": ["Android Gradle Ignore"]
+  },
+  "apps/web/android/app/.gitignore": {
+    "sha256": "99c54e51ee601a60fbde8016b2cbf717483bc2e92773be86c9247d02a7fa6ea4",
+    "summary": "Aturan Git di folder modul app Android untuk mengecualikan direktori hasil kompilasi build.",
+    "sections": ["App Build Ignore"]
+  },
+  "apps/web/android/app/build.gradle": {
+    "sha256": "4314944bae70f386f75549c3056c00caf2b942a41d93015b0850f92a9c96d633",
+    "summary": "Skrip Gradle modul app Android berisi konfigurasi SDK, namespace id.tadzkira.app, dependensi AndroidX, dan Capacitor.",
+    "sections": ["android", "dependencies"]
+  },
+  "apps/web/android/app/capacitor.build.gradle": {
+    "sha256": "7bea85b9bb14c6517fccc9bdd4f58324e252f60d585f1cd4649d2a9fb385f536",
+    "summary": "Konfigurasi dependensi plugin Capacitor yang disinkronkan otomatis oleh npx cap sync android.",
+    "sections": ["dependencies"]
+  },
+  "apps/web/android/app/proguard-rules.pro": {
+    "sha256": "1cf8c57e8f79c250b0af9c1a5a4edad71a5c348a79ab70243b6bae086c150ad2",
+    "summary": "Aturan ProGuard standar proyek Android untuk menjaga simbol penting saat minifikasi rilis APK.",
+    "sections": ["ProGuard Rules"]
+  },
+  "apps/web/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java": {
+    "sha256": "ff50b4c110a7434312f9af54171f9e8523b015836f707c9b387b76d4c38a97f8",
+    "summary": "Berkas pengujian instrumentasi Android bawaan templat Capacitor.",
+    "sections": ["ExampleInstrumentedTest"]
+  },
+  "apps/web/android/app/src/main/AndroidManifest.xml": {
+    "sha256": "88d9682b87bbb0e63c31111c9acc4c1f2d2f3d96a4f8eff64af68d5aaab50254",
+    "summary": "Manifest Android deklarasi aplikasi Tadzkira, aktivitas utama MainActivity, penyedia berkas FileProvider, dan izin notifikasi lokal.",
+    "sections": ["application", "activity", "uses-permission"]
+  },
+  "apps/web/android/app/src/main/assets/capacitor.config.json": {
+    "sha256": "83deec08c1e9687d7bfdb579716a08b47b27780452b4227f04fad5f9fe32a433",
+    "summary": "Salinan aset konfigurasi Capacitor Android yang dihasilkan oleh perintah cap sync untuk SystemBars dan LocalNotifications.",
+    "sections": ["plugins"]
+  },
+  "apps/web/android/app/src/main/assets/capacitor.plugins.json": {
+    "sha256": "884d0b932ac87805fd5533734274dc9f2a7f352ba0c25d63c3b916a54c9160e2",
+    "summary": "Daftar registrasi kelas plugin native Android yang aktif di proyek Capacitor Tadzkira.",
+    "sections": ["LocalNotificationsPlugin"]
+  },
+  "apps/web/android/app/src/main/assets/public/assets/index-B-pVjoBF.js": {
+    "sha256": "8f0df43db603876d783a0f1b5a0f565ae910ce8a02e9510eb4361803b10a0026",
+    "summary": "Bundel JavaScript terkompilasi dari apps/web hasil sinkronisasi Capacitor menuju aset Android.",
+    "sections": ["Compiled Web JS Bundle"]
+  },
+  "apps/web/android/app/src/main/assets/public/assets/index-DbZ7o19t.css": {
+    "sha256": "ae7b849f1a2571f92a4b508cb2ada6fbf9adc5bb44acc47c6b858bccf7034c03",
+    "summary": "Bundel stylesheet CSS terkompilasi hasil Tailwind v4 yang disinkronkan ke aset Android.",
+    "sections": ["Compiled Web CSS Bundle"]
+  },
+  "apps/web/android/app/src/main/assets/public/assets/web-O0VTFdU8.js": {
+    "sha256": "c30686085645d5e2cd34909fe1125d2710c0ce8833e738969ce908626ac02b20",
+    "summary": "Bundel implementasi web plugin LocalNotifications Capacitor hasil sinkronisasi ke Android.",
+    "sections": ["LocalNotifications Web Chunk"]
+  },
+  "apps/web/android/app/src/main/assets/public/cordova_plugins.js": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": "Berkas penanda kosong daftar plugin Cordova hasil generasi otomatis Capacitor CLI.",
+    "sections": ["Cordova Plugins Placeholder"]
+  },
+  "apps/web/android/app/src/main/assets/public/cordova.js": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": "Berkas jembatan kosong Cordova hasil generasi otomatis sinkronisasi aset Capacitor Android.",
+    "sections": ["Cordova Bridge Placeholder"]
+  },
+  "apps/web/android/app/src/main/assets/public/index.html": {
+    "sha256": "9a1a2134a3da3b40d12aeed70cfcc0681de98eaf67d6e23c8db9671e4d54b752",
+    "summary": "Salinan index.html produksi hasil Vite yang dimuat oleh WebView Capacitor pada aplikasi Android.",
+    "sections": ["Android WebView Entry HTML"]
+  },
+  "apps/web/android/app/src/main/assets/public/manifest.webmanifest": {
+    "sha256": "ec48379b4e0f8c54601a90bc5809414817585e263ae85b4617ac37d4a7eeb38b",
+    "summary": "Salinan manifest PWA hasil build yang tersimpan dalam aset WebView Android.",
+    "sections": ["Web App Manifest"]
+  },
+  "apps/web/android/app/src/main/assets/public/registerSW.js": {
+    "sha256": "9742073ef7fc795e7673d98f272992843298426a0ffd8cb3507784df5143608b",
+    "summary": "Skrip pendaftar Service Worker hasil build vite-plugin-pwa yang tersalin di aset Android.",
+    "sections": ["Service Worker Registration"]
+  },
+  "apps/web/android/app/src/main/assets/public/sw.js": {
+    "sha256": "170b5045abff3f63392df60670afeaf974afd8fb844ab9ca032ef7e7cecbb08e",
+    "summary": "Service Worker Workbox terkompilasi untuk caching aset offline Web PWA dan aset Android.",
+    "sections": ["Workbox Service Worker"]
+  },
+  "apps/web/android/app/src/main/assets/public/workbox-dcde9eb3.js": {
+    "sha256": "046096e76e8c6584babb03f8d76fa963d0ccfa195f0b7de847276fa0eaf92eda",
+    "summary": "Pustaka runtime Workbox terkompilasi pendukung sw.js pada hasil sinkronisasi aset Android.",
+    "sections": ["Workbox Runtime"]
+  },
+  "apps/web/android/app/src/main/java/id/tadzkira/app/MainActivity.java": {
+    "sha256": "1947dca5fdb107846660e103bc95faa8cd30a6a2173cea475339b7c6d379a96d",
+    "summary": "Aktivitas utama Android MainActivity yang mengaktifkan EdgeToEdge native serta jembatan BridgeActivity Capacitor.",
+    "sections": ["MainActivity", "onCreate"]
+  },
+  "apps/web/android/app/src/main/res/drawable/ic_launcher_background.xml": {
+    "sha256": "718ba51adf166bb55c3e9936bb8199a0148457f7f0191aaa2f37a94f3159d6ec",
+    "summary": "Drawable vektor latar belakang hijau zamrud resmi untuk ikon peluncur adaptif Android Tadzkira.",
+    "sections": ["Adaptive Icon Background"]
+  },
+  "apps/web/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml": {
+    "sha256": "79e4de3813445258ed793b90771b202f7376d1423d2ba405a3cc03fffff11ee9",
+    "summary": "Drawable vektor lapisan depan lambang Tadzkira untuk ikon adaptif Android v24+.",
+    "sections": ["Adaptive Icon Foreground"]
+  },
+  "apps/web/android/app/src/main/res/drawable-v24/ic_launcher_monochrome.xml": {
+    "sha256": "df08ea5e8841aab5a0c8fb4787f290fe6a62015d0da0c981fbd6ed76c123dd1a",
+    "summary": "Drawable vektor monokrom ikon Tadzkira agar selaras dengan tema ikon bertema Android modern.",
+    "sections": ["Adaptive Icon Monochrome"]
+  },
+  "apps/web/android/app/src/main/res/layout/activity_main.xml": {
+    "sha256": "5d770feb791313b947020cbfc57e5c733c556dac5e9e49261a1190e527073253",
+    "summary": "Tata letak XML utama Android berisi CoordinatorLayout untuk menampung WebView Capacitor.",
+    "sections": ["CoordinatorLayout"]
+  },
+  "apps/web/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml": {
+    "sha256": "dc913c48d2d43bf019fafd18db6ce4f647f0c000ed649d3f43ab9084789964d5",
+    "summary": "Definisi ikon peluncur bulat adaptif Android yang menggabungkan layer latar, depan, dan monokrom Tadzkira.",
+    "sections": ["adaptive-icon"]
+  },
+  "apps/web/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml": {
+    "sha256": "dc913c48d2d43bf019fafd18db6ce4f647f0c000ed649d3f43ab9084789964d5",
+    "summary": "Definisi ikon peluncur adaptif standar Android untuk aplikasi Tadzkira.",
+    "sections": ["adaptive-icon"]
+  },
+  "apps/web/android/app/src/main/res/values/colors.xml": {
+    "sha256": "01b6ae8a04874e77078d7cb4c7069c35f85259797826cc4ffee8f11b1ecd0e40",
+    "summary": "Palet warna Android mode terang untuk colorPrimary, colorPrimaryDark, dan colorAccent aplikasi.",
+    "sections": ["colors"]
+  },
+  "apps/web/android/app/src/main/res/values/ic_launcher_background.xml": {
+    "sha256": "0ace295598f7a019a747e6769f555bac5648a3b8ffb69c973ef2a1812c07ce07",
+    "summary": "Definisi nilai warna latar belakang ikon peluncur Tadzkira pada res Android.",
+    "sections": ["ic_launcher_background"]
+  },
+  "apps/web/android/app/src/main/res/values/strings.xml": {
+    "sha256": "7d6bd9be0fa7ec492deb233a17c063c5f9ccff7bafc9d2cb74f1df562ddcac85",
+    "summary": "String identitas aplikasi Android mencakup app_name, title_activity_main, dan package_name id.tadzkira.app.",
+    "sections": ["strings"]
+  },
+  "apps/web/android/app/src/main/res/values/styles.xml": {
+    "sha256": "95d86d78d71b0615a925df6892b480736714178980df48396ba6f85d13f9bea4",
+    "summary": "Tema XML Android DayNight NoActionBar yang mengatur tampilan layar penuh serta layar splash bawaan.",
+    "sections": ["AppTheme"]
+  },
+  "apps/web/android/app/src/main/res/values-night/colors.xml": {
+    "sha256": "04519ce8ab0560f78866508d9aa45fba2c73386994572a72a731345bc328b7b1",
+    "summary": "Override palet warna Android mode gelap agar bilah sistem menyatu dengan tema malam Tadzkira.",
+    "sections": ["colors night"]
+  },
+  "apps/web/android/app/src/main/res/xml/config.xml": {
+    "sha256": "e9dcda493e663c5c4db9e3cb3bd968477a6e90aa8840bcbba40d72ed54b767ce",
+    "summary": "Berkas konfigurasi XML widget Android bawaan templat runtime Capacitor.",
+    "sections": ["widget config"]
+  },
+  "apps/web/android/app/src/main/res/xml/file_paths.xml": {
+    "sha256": "a46ed43ef65c90cb6778f4581decf3556e3f0055aad8f36d69dae16f9a0e99aa",
+    "summary": "Aturan cakupan direktori FileProvider untuk berbagi berkas secara aman di dalam aplikasi Android.",
+    "sections": ["paths"]
+  },
+  "apps/web/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java": {
+    "sha256": "d4045ae8fac1f0807e6b24eb34e68409a9a235df9d1a3f896fb8c9a49424363d",
+    "summary": "Unit test Java dasar bawaan templat Android Gradle.",
+    "sections": ["ExampleUnitTest"]
+  },
+  "apps/web/android/build.gradle": {
+    "sha256": "497165df3a91fd89a1280d23a4eae368a02c1bb25804cbf4f8b3c02160c19f43",
+    "summary": "Konfigurasi root Gradle proyek Android termasuk repositori Google/Maven serta tugas clean.",
+    "sections": ["buildscript", "allprojects"]
+  },
+  "apps/web/android/capacitor-cordova-android-plugins/build.gradle": {
+    "sha256": "8c00be8c8e99761a72dff52bea0701c7171d687af16c9ed3403b906d82ea313f",
+    "summary": "Skrip Gradle subproyek plugin Cordova kompatibilitas pada wrapper Android Capacitor.",
+    "sections": ["android", "dependencies"]
+  },
+  "apps/web/android/capacitor-cordova-android-plugins/src/main/AndroidManifest.xml": {
+    "sha256": "9e88eac6b89942873725d1ebc491241c6076a61dfa0c8d217c26b04b6e5b7914",
+    "summary": "Manifest minimal untuk submodul plugin Cordova Capacitor di Android.",
+    "sections": ["manifest"]
+  },
+  "apps/web/android/capacitor-cordova-android-plugins/src/main/java/.gitkeep": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": "Penanda folder sumber Java untuk subproyek plugin Cordova Capacitor.",
+    "sections": ["gitkeep"]
+  },
+  "apps/web/android/capacitor-cordova-android-plugins/src/main/res/.gitkeep": {
+    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "summary": "Penanda folder resource untuk subproyek plugin Cordova Capacitor.",
+    "sections": ["gitkeep"]
+  },
+  "apps/web/android/capacitor.settings.gradle": {
+    "sha256": "5c270fd5356588322928952c35d2cfc77f2dfac924a02b48656a95fe90f957a7",
+    "summary": "Registrasi jalur Gradle modul plugin Capacitor termasuk @capacitor/local-notifications.",
+    "sections": ["include"]
+  },
+  "apps/web/android/gradle/wrapper/gradle-wrapper.properties": {
+    "sha256": "958375c3e7bd29ee4617e1d2c9b8fec355ef38b4a11efd6a32b040df549b491d",
+    "summary": "Spesifikasi versi distribusi Gradle Wrapper yang dipakai saat kompilasi APK Android.",
+    "sections": ["distributionUrl"]
+  },
+  "apps/web/android/gradle.properties": {
+    "sha256": "3bab15c5b8bc4c2f4b6cf525497d15ad4abca53a460e6dd2eb0f0135817d31e6",
+    "summary": "Properti memori JVM, AndroidX, dan pengaturan Jetifier untuk build Gradle Android.",
+    "sections": ["org.gradle.jvmargs", "android.useAndroidX"]
+  },
+  "apps/web/android/gradlew": {
+    "sha256": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+    "summary": "Skrip shell pembungkus Gradle untuk lingkungan Linux/macOS dan runner CI GitHub Actions.",
+    "sections": ["Gradle Wrapper Script"]
+  },
+  "apps/web/android/gradlew.bat": {
+    "sha256": "f17917f8dbe61182b149273ee78090fec1197442c3f38276af907bfa5190db16",
+    "summary": "Skrip batch Gradle Wrapper untuk kompilasi APK Android di sistem operasi Windows.",
+    "sections": ["Gradle Windows Batch"]
+  },
+  "apps/web/android/settings.gradle": {
+    "sha256": "561254f0b18ff005b704f84cb75514854b7b16619126b09cc1c3a2b12db3442b",
+    "summary": "Pengaturan akar proyek Gradle Android yang mengimpor modul :app dan capacitor.settings.gradle.",
+    "sections": ["settings"]
+  },
+  "apps/web/android/variables.gradle": {
+    "sha256": "0472a19b5c6d0d01507e129ad5de570c9d3a17dd3562b07b02db424787454651",
+    "summary": "Definisi versi SDK minimum, compileSdkVersion, targetSdkVersion, dan dependensi AndroidX proyek.",
+    "sections": ["ext"]
+  },
+  "apps/web/capacitor.config.ts": {
+    "sha256": "11a0c75d55351332ce42310ad9c47e3f530c4d58935a640a053bb55884aec0d6",
+    "summary": "Konfigurasi Capacitor 9 dengan appId id.tadzkira.app, SystemBars insetsHandling native, serta ikon LocalNotifications.",
+    "sections": ["CapacitorConfig", "SystemBars", "LocalNotifications"]
+  },
+  "apps/web/components.json": {
+    "sha256": "93b0e544ebcb7f684e89a5c37bceb8b2454308ada8605c6647ee3307d5906fe2",
+    "summary": "Konfigurasi registri shadcn/ui untuk mengatur alias path @/components dan integrasi Tailwind CSS v4.",
+    "sections": ["aliases", "tailwind"]
+  },
+  "apps/web/DESIGN.md": {
+    "sha256": "30dc103e19cc19f20095d15b88c6b97a5a7cc02391e0058f8215615ef5c1ba64",
+    "summary": "Panduan sistem desain visual Tadzkira mencakup palet zamrud/perkamen, tipografi LPMQ dan Plus Jakarta Sans, warna Tajweed, serta aturan safe-area.",
+    "sections": ["Color Tokens", "Typography", "Tajweed Legend", "Reduced Motion"]
+  },
+  "apps/web/Dockerfile": {
+    "sha256": "18a8c3df0e4c5a37b62fecd29437cce30f217ea5f3b2a8613b30c413bde60c30",
+    "summary": "Dockerfile multi-stage untuk membangun bundel statis PWA Vite apps/web dan menyajikannya melalui Nginx Alpine.",
+    "sections": ["node build stage", "nginx serve stage"]
+  },
+  "apps/web/eslint.config.js": {
+    "sha256": "83e068152c3e0f5c757b1b7287f466f65a0dfaaec7dfc7a0c95477c40a0a071f",
+    "summary": "Konfigurasi flat ESLint TypeScript dan React Hooks untuk kode sumber apps/web.",
+    "sections": ["ESLint Rules"]
+  },
+  "apps/web/index.html": {
+    "sha256": "bc384d650dd7224e4996190b1e87edd6760d0bebee5f9563a11f37bdc02780db",
+    "summary": "Dokumen HTML utama Web PWA dengan metadata tema, viewport responsif aman Android, ikon SVG, dan titik mount root.",
+    "sections": ["head", "root"]
+  },
+  "apps/web/nginx.conf": {
+    "sha256": "da7c2e7290ebe0f2b6c25eddd48ceb3f48a60318d1be5d44dd57d5e4c8a768a9",
+    "summary": "Konfigurasi templat Nginx yang melayani berkas statis PWA offline, header cache aset, serta reverse proxy /api/ ke backend Rust.",
+    "sections": ["server", "location /api/", "location /"]
+  },
+  "apps/web/package.json": {
+    "sha256": "3a692f6c48867f35103a3d6ef08982c4bdc5c012d559985c1ca4309a4603aced",
+    "summary": "Manifest paket apps/web berisi React 19, Vite 6, Tailwind v4, Radix shadcn/ui, TanStack Query, Capacitor 9, Vitest, dan skrip generate:api/cap:sync.",
+    "sections": ["scripts", "dependencies", "devDependencies"]
+  },
+  "apps/web/README.md": {
+    "sha256": "81e38ba2c75cad13703a06e657b986c221be98093e71317063cfe925ea2995a6",
+    "summary": "Dokumentasi ringkas paket apps/web berisi daftar stack UI, integrasi OpenAPI, aset offline, serta perintah verifikasi dan sync Capacitor.",
+    "sections": ["Stack & Integrations", "Verification Commands"]
+  },
+  "apps/web/src/api/client.ts": {
+    "sha256": "6aaf43ee8c6d8142e92abd4461ee919c12277c1abab4b89625d4ce02dbddf46f",
+    "summary": "Klien HTTP berbasis fetch memakai tipe OpenAPI tergenerasi, credentials include cookie sesi, dan fallback snapshot offline IndexedDB.",
+    "sections": ["apiRequest", "publicApi", "adminApi"]
+  },
+  "apps/web/src/api/queries.ts": {
+    "sha256": "5d7172ee5d53a5f50a8fe1ce813fd6d9ec9c2194f41b1ec25ebc2cf2404fb3d4",
+    "summary": "Kumpulan hook TanStack Query untuk mengambil dan melakukan mutasi data Al-Qur'an, Doa, Amaliah TQN, Maulid, Sholat Sunnah, dan CMS Admin.",
+    "sections": ["useSurahs", "useSurahDetail", "useDuas", "useTqnContents", "useAdminMutations"]
+  },
+  "apps/web/src/api/schema.d.ts": {
+    "sha256": "63b7ed449106bc85e4c19eb942292ccfdb7f5b1a3505a67afe5508c38faeab79",
+    "summary": "Definisi tipe TypeScript OpenAPI yang digenerasi otomatis dari apps/api/openapi.json lewat openapi-typescript.",
+    "sections": ["paths", "components"]
+  },
+  "apps/web/src/App.tsx": {
+    "sha256": "193e5c7ef0a4f668d6546fbfaf9ee0a620ff1ca07bee6bf6d6e0424a2b789b78",
+    "summary": "Komponen root Web PWA yang mengorkestrasi rute tab dan hash #/admin, jadwal sholat, sinkronisasi SystemBars, serta pemutaran audio.",
+    "sections": ["App", "hashchange listener", "syncSchedule", "handleSelectManualCity"]
+  },
+  "apps/web/src/components/AppShell.tsx": {
+    "sha256": "d2d34913e94ab076f1562bba02ffad08c816cb576f3ea40edc4017a30178cc71",
+    "summary": "Kerangka tata letak responsif dengan header safe-top, navigasi desktop, tab bawah seluler 1 kata, serta tombol ubah tema dan pengaturan.",
+    "sections": ["AppShell", "PRIMARY_NAV"]
+  },
+  "apps/web/src/components/MushafCard.tsx": {
+    "sha256": "60283bde6ad5c5e4992f204a921a962245027626e3de72f8a82217db70dfa9bc",
+    "summary": "Kartu pembaca teks suci bergaya mushaf memakai font LPMQ Isep Misbah, dukungan tajweed opsional, transliterasi, arti, dan tombol salin.",
+    "sections": ["MushafCard"]
+  },
+  "apps/web/src/components/PrayerIcons.tsx": {
+    "sha256": "5fc5ce20d0ebf7af004b90dd9c58e1cc31f9b932ee3eaf0b0dd50919aa985754",
+    "summary": "Ikon SVG beranimasi halus non-interaktif untuk kelima waktu sholat di apps/web dengan perlindungan prefers-reduced-motion.",
+    "sections": ["PrayerPhaseIcon"]
+  },
+  "apps/web/src/components/ReaderScaleControl.tsx": {
+    "sha256": "7fbb811bf19ee9b565d50399be8193b49fab3f017e099ac03d56d94a02099950",
+    "summary": "Kontrol ukuran font Arab A-/A+ agar pembaca dapat menyesuaikan skala keterbacaan ayat dan doa dengan nyaman.",
+    "sections": ["ReaderScaleControl"]
+  },
+  "apps/web/src/components/SkeletonCards.tsx": {
+    "sha256": "b40ae851fa00c8ac5c5e0114a5b6fc282ea888781974e78cb35f3f6624d026b9",
+    "summary": "Komponen placeholder pemuatan beranimasi shimmer berbasis shadcn Skeleton saat mengambil data dari API atau cache.",
+    "sections": ["SkeletonCards"]
+  },
+  "apps/web/src/components/SuryalayaBadge.tsx": {
+    "sha256": "5576cb454333f46b95507e1d84ad21c9c3d27083cf7b186111af26215f8b8edf",
+    "summary": "Lencana atribusi resmi yang menegaskan konten TQN dan Sholat Sunnah Abah Anom berasal dari Pondok Pesantren Suryalaya.",
+    "sections": ["SuryalayaBadge"]
+  },
+  "apps/web/src/components/TadzkiraLogo.tsx": {
+    "sha256": "397b2e8385bf0642d52be5ca059a05871c21566ba0c2b912ff27886af74e5cd7",
+    "summary": "Logo SVG resmi Tadzkira beranimasi lembut dan non-klik untuk header aplikasi Web PWA.",
+    "sections": ["TadzkiraLogo"]
+  },
+  "apps/web/src/components/TajweedText.tsx": {
+    "sha256": "d2f0ee189b4b19cd5e6d8b63183414f5f67b2a9352553005c71ce6a94d339ec7",
+    "summary": "Perender teks Arab yang memetakan rentang tajweed_spans UTF-16 ke warna hukum bacaan tanpa memutus sambungan huruf Arab.",
+    "sections": ["TajweedText"]
+  },
+  "apps/web/src/components/ui/accordion.tsx": {
+    "sha256": "abce66b6d5ce66e6a2cdff54f4f7e2ceb6a3b46f9807c26aa11832e34ef04970",
+    "summary": "Pembungkus komponen Accordion Radix UI bergaya Tailwind untuk panel lipat Doa Setelah Adzan dan rincian panduan.",
+    "sections": ["Accordion", "AccordionItem", "AccordionTrigger", "AccordionContent"]
+  },
+  "apps/web/src/components/ui/alert-dialog.tsx": {
+    "sha256": "d2343ccb90a3df90173a2a3078a8348ca9e813130f4697bd0c4ac2800b34d28a",
+    "summary": "Komponen AlertDialog Radix UI untuk konfirmasi aksi penting seperti pemulihan cadangan log ibadah lokal.",
+    "sections": ["AlertDialog", "AlertDialogContent", "AlertDialogAction", "AlertDialogCancel"]
+  },
+  "apps/web/src/components/ui/badge.tsx": {
+    "sha256": "0cfcc54a4d961d975286b2807ceda951f96d093a8fc2d43449b432d1fec5da0c",
+    "summary": "Komponen lencana status shadcn/ui dengan varian emerald, muted, dan outline untuk label jadwal serta sumber resmi.",
+    "sections": ["Badge", "badgeVariants"]
+  },
+  "apps/web/src/components/ui/button.tsx": {
+    "sha256": "62cee1ea9b96f884948a69ec5b9e253131bcd80dfef0f8fdda771f6440e687c8",
+    "summary": "Komponen tombol utama shadcn/ui dengan target sentuh aksesibel dan beberapa varian gaya konsisten.",
+    "sections": ["Button", "buttonVariants"]
+  },
+  "apps/web/src/components/ui/card.tsx": {
+    "sha256": "59153f1b5661abbba4620011ae17c43adc37a503ec4cbefd5b3b3f40800a9dff",
+    "summary": "Komponen kontainer Card modular shadcn/ui untuk merangkai blok jadwal, surah, dan panel CMS.",
+    "sections": ["Card", "CardHeader", "CardContent"]
+  },
+  "apps/web/src/components/ui/dialog.tsx": {
+    "sha256": "927e50979fc5f408c529ba026616ee5ef06a513fd1c8dc5ebdf4be68370203b0",
+    "summary": "Komponen Dialog Radix UI yang mengelola fokus, Escape key, dan overlay untuk modal hadits serta detail ibadah.",
+    "sections": ["Dialog", "DialogContent", "DialogHeader", "DialogTitle"]
+  },
+  "apps/web/src/components/ui/separator.tsx": {
+    "sha256": "54786ae099ab6cd25e51978906b90ecf4789d9eb8d19e920920ddb4760a0645d",
+    "summary": "Garis pemisah horizontal dan vertikal aksesibel berbasis Radix Separator.",
+    "sections": ["Separator"]
+  },
+  "apps/web/src/components/ui/sheet.tsx": {
+    "sha256": "28314dd175adde06e45045a67982943d1d7ed2aa46e62c6cd918944ae8f43316",
+    "summary": "Laci geser Sheet Radix UI untuk menampilkan legenda Tajweed dan panel pemilih tanpa memadati layar.",
+    "sections": ["Sheet", "SheetContent", "SheetHeader", "SheetTitle"]
+  },
+  "apps/web/src/components/ui/skeleton.tsx": {
+    "sha256": "18719e92a81e666db2ebfc7f73bf01950d5027b54d206db1d0230e61e8f03392",
+    "summary": "Elemen dasar Skeleton beranimasi halus untuk indikator muatan konten UI.",
+    "sections": ["Skeleton"]
+  },
+  "apps/web/src/components/ui/slider.tsx": {
+    "sha256": "fe7036f863d8dd62a787323522dfb973a491f5403b4bbdb497797ecd95e90457",
+    "summary": "Komponen penggeser Slider Radix UI untuk mengatur volume audio adzan serta durasi Tarhiim 5 sampai 10 menit.",
+    "sections": ["Slider"]
+  },
+  "apps/web/src/components/ui/sonner.tsx": {
+    "sha256": "7de7b9057613273c8783f1732405fd34965f954305625135c996d251ed07a94a",
+    "summary": "Konfigurasi notifikasi toast Sonner yang terikat tema terang/gelap untuk umpan balik salin teks dan simpan pengaturan.",
+    "sections": ["Toaster"]
+  },
+  "apps/web/src/components/ui/switch.tsx": {
+    "sha256": "029ddd39e27a480047237f02c8b15706226984d899fe3f5cde4511a120ab85c6",
+    "summary": "Sakelar toggle aksesibel Radix Switch untuk mengaktifkan bisu per waktu sholat dan rantai Doa Setelah Adzan otomatis.",
+    "sections": ["Switch"]
+  },
+  "apps/web/src/components/ui/tabs.tsx": {
+    "sha256": "abddb9d91a4d71b4814d84fcc897f99951cb55fe8b567e9964ecf109af82de0c",
+    "summary": "Komponen tab Radix UI untuk berpindah antara Doa Harian dan Maulid Nabi serta siklus TQN Harian/Khataman/Manaqib.",
+    "sections": ["Tabs", "TabsList", "TabsTrigger", "TabsContent"]
+  },
+  "apps/web/src/core/__tests__/apiClient.test.ts": {
+    "sha256": "3a1dbb9a8a517856fddb8fb162a887c745fe8693978b3dc9a012720783ba5451",
+    "summary": "Pengujian unit untuk klien API OpenAPI dan perilaku fallback offline IndexedDB saat backend tidak terjangkau.",
+    "sections": ["apiClient tests"]
+  },
+  "apps/web/src/core/__tests__/doaAdzan.test.ts": {
+    "sha256": "f70c7d1cb499f5918e3abf4644f79c5c3a84ea35cd9cf02cc369e561d9360745",
+    "summary": "Pengujian unit kelengkapan teks Arab, Latin, dan terjemahan Doa Setelah Adzan di apps/web.",
+    "sections": ["DOA_SETELAH_ADZAN tests"]
+  },
+  "apps/web/src/core/__tests__/hadithShahih.test.ts": {
+    "sha256": "ae608ab5952d41a5807374e746be04fcdc0238eeab1117f50934db126d11d023",
+    "summary": "Pengujian unit rotasi 5 menit dan transliterasi hadits shahih di paket apps/web.",
+    "sections": ["hadithShahih tests"]
+  },
+  "apps/web/src/core/__tests__/location.test.ts": {
+    "sha256": "7ed44d20468ada844ac670404bc58ac30333f330095a7ace3fafe4e1627102e4",
+    "summary": "Pengujian unit pencocokan jarak 514 kota Indonesia pada paket apps/web.",
+    "sections": ["location tests"]
+  },
+  "apps/web/src/core/__tests__/nativeBridge.test.ts": {
+    "sha256": "3b9793019fbb774bcfc2cdd1a1e261852ac5e43d1759441e1f442bbaa7aead86",
+    "summary": "Pengujian unit penyusun jadwal pengingat notifikasi lokal dan pengaman lingkungan non-native pada nativeBridge.",
+    "sections": ["nativeBridge tests"]
+  },
+  "apps/web/src/core/__tests__/prayerSchedule.test.ts": {
+    "sha256": "f03076299cf582d5582809e5cdcebb710e2d7e8a50ff128d9b5d1eeabe4e9e0e",
+    "summary": "Pengujian unit jadwal sholat Kemenag RI termasuk konsistensi pemformatan zona waktu WIB/WITA/WIT.",
+    "sections": ["prayerSchedule tests"]
+  },
+  "apps/web/src/core/__tests__/tarhiimRules.test.ts": {
+    "sha256": "34dd7a0a720fb2b2202a21b3d2888e51700b17926a6da7856c8049327754f846",
+    "summary": "Pengujian unit aturan deterministik Tarhiim Subuh, waktu reguler, Isya nonaktif, dan doa adzan di apps/web.",
+    "sections": ["tarhiimRules tests"]
+  },
+  "apps/web/src/core/__tests__/webDb.test.ts": {
+    "sha256": "11e68462bfb074046acd4d75ab01add09f4633e971fff9402a38eef360af710d",
+    "summary": "Pengujian unit validasi unggahan audio kustom dan URL streaming HTTPS pada lapisan penyimpanan webDb.",
+    "sections": ["webDb tests"]
+  },
+  "apps/web/src/core/audioEngine.ts": {
+    "sha256": "e603d2ab1586f256e62f714e17618f82994e41dedbba7397ae9dae48bcc4d7a7",
+    "summary": "Mesin pemutar audio Web Audio/HTMLAudio untuk PWA pendukung berkas bawaan, blob IndexedDB, stream HTTPS ber-fallback, dan rantai Doa Adzan.",
+    "sections": ["WebAudioEngine", "playSlot"]
+  },
+  "apps/web/src/core/constants.ts": {
+    "sha256": "6be1c50351fd761e906dd8138e7cb240e8c9b87243fb8a8871d50d58257e0507",
+    "summary": "Konstanta konfigurasi aplikasi Web PWA mencakup default preferensi pengguna, batas unggahan 15 MB, dan legenda 6 warna Tajweed.",
+    "sections": ["DEFAULT_TARHIIM_RULES", "TAJWEED_LEGEND", "createDefaultPreferences"]
+  },
+  "apps/web/src/core/doaAdzan.ts": {
+    "sha256": "551934326c0d23a89d0a2c29424251413dd99acc7c0ec9c9462d3733f117b05c",
+    "summary": "Data statis Doa Setelah Adzan berhuruf Arab LPMQ, transliterasi Latin, dan arti Bahasa Indonesia untuk PWA.",
+    "sections": ["DOA_SETELAH_ADZAN"]
+  },
+  "apps/web/src/core/hadithShahih.ts": {
+    "sha256": "707c697a0185256468834d45d167d84c03660a36c4309c78042104f0300d5977",
+    "summary": "Logika rotasi hadits shahih per 5 menit, pembuat ringkasan ringkas, pemuat shard lazy offline, dan transliterasi Arab-Latin di apps/web.",
+    "sections": ["selectShahihHadith", "loadShahihHadithDetail", "transliterateArabicToLatin"]
+  },
+  "apps/web/src/core/indonesiaCities.ts": {
+    "sha256": "cfaef0d802538cd9b7df2807848e69f1a174d444fd65cb212140c137b50e9c54",
+    "summary": "Dataset statis offline 514 kabupaten/kota Indonesia untuk penentuan kota jadwal sholat pada aplikasi Web PWA.",
+    "sections": ["INDONESIA_CITIES"]
+  },
+  "apps/web/src/core/location.ts": {
+    "sha256": "25597de26f1c17202d9d652264305d1d7f290026c0a5b5e467d905a61b87b5b4",
+    "summary": "Pencocokan koordinat Haversine terhadap 514 kota Indonesia beserta helper permintaan geolokasi browser.",
+    "sections": ["findNearestIndonesianCity", "buildLocationPreference", "requestBrowserGeolocation"]
+  },
+  "apps/web/src/core/nativeBridge.ts": {
+    "sha256": "1a63dc2a5ed45ee9777b6048e0b0c7519e567521afbb38566ea40dd221935728",
+    "summary": "Jembatan native Capacitor 9 untuk penjadwalan LocalNotifications alarm sholat dan sinkronisasi warna SystemBars Android.",
+    "sections": ["scheduleNativePrayerReminders", "syncNativeSystemBars"]
+  },
+  "apps/web/src/core/prayerSchedule.ts": {
+    "sha256": "0c432f361b0c815b8e3d39707c28aadf65095c89d59c753ec7384b8de0cf7823",
+    "summary": "Sinkronisasi jadwal sholat MyQuran online dengan fallback adhan Kemenag RI serta pemetaan zona waktu WIB, WITA, dan WIT yang aman dari bias UTC.",
+    "sections": ["formatClockHHmm", "calculateOfflinePrayerSchedule", "getOrComputeDailySchedule"]
+  },
+  "apps/web/src/core/tarhiimRules.ts": {
+    "sha256": "f1285dc7dba534a68fa50d6021ee4749ce2319ff694d3554c1d6d126a2052f9d",
+    "summary": "Aturan domain penormal durasi Tarhiim per waktu sholat dan penyusun rencana pengingat harian Web PWA.",
+    "sections": ["normalizeTarhiimRules", "buildDailyAlarmPlan"]
+  },
+  "apps/web/src/core/types.ts": {
+    "sha256": "3d5c00995517b8a3c89a6967e97ac3051f0c5bb3277564365640832c420d1f3d",
+    "summary": "Definisi tipe TypeScript domain aplikasi Web PWA untuk preferensi pengguna, log ibadah harian, bookmark Al-Qur'an, TQN, dan audio.",
+    "sections": ["UserPreferences", "DailyPrayerSchedule", "DailyWorshipLog", "QuranBookmark"]
+  },
+  "apps/web/src/core/webDb.ts": {
+    "sha256": "663f0b8818619d562bfc6f2286f0d269ef7073ce4ae5f071e40b8e7fb0365ace",
+    "summary": "Lapisan penyimpanan IndexedDB tadzkira-web-db untuk menyimpan preferensi, jadwal, audio 15 MB, bookmark, log ibadah, serta ekspor/impor JSON.",
+    "sections": ["openTadzkiraDb", "getUserPreferences", "saveDailyWorshipLog", "exportLocalBackup"]
+  },
+  "apps/web/src/lib/utils.ts": {
+    "sha256": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27",
+    "summary": "Fungsi utilitas cn berbasis clsx dan tailwind-merge untuk menggabungkan class CSS komponen shadcn/ui secara bersih.",
+    "sections": ["cn"]
+  },
+  "apps/web/src/main.tsx": {
+    "sha256": "4f5756baee8dbe65218ef3b0872a8f8e727eef310f5510ffc43820f60a5a0f27",
+    "summary": "Titik masuk React aplikasi Web PWA yang membungkus App di dalam TanStack QueryClientProvider.",
+    "sections": ["React Root Mount"]
+  },
+  "apps/web/src/pages/AdminPage.tsx": {
+    "sha256": "24b890dfe5e9bf0524910d8786d18355962c0fdd13ad503c1997086286e7ca98",
+    "summary": "Panel CMS Admin tunggal pada rute #/admin untuk autentikasi, manajemen sumber PP_SURYALAYA, editor TQN/Maulid/Sunnah/Doa, serta audit revisi.",
+    "sections": ["AdminPage", "SourceRegistry", "ContentEditor", "RevisionAuditList"]
+  },
+  "apps/web/src/pages/DashboardPage.tsx": {
+    "sha256": "4424dce51127c51924a1a4bac3dd1543fd5e415ef54c8e1a6d626c70f5e09ccc",
+    "summary": "Halaman Beranda & Jadwal Sholat menampilkan hitung mundur langsung, bilah 5 waktu sholat, hadits 10 ribu riwayat + dialog detail, kontrol audio, dan Doa Setelah Adzan.",
+    "sections": ["DashboardPage", "HadithDialog"]
+  },
+  "apps/web/src/pages/DoaMaulidPage.tsx": {
+    "sha256": "44325425990d967a56251542f5233aefb84ea090e42d0ff9b7d18ecacc97ec61",
+    "summary": "Halaman pembaca Doa Harian berkategori dan pasal kitab Maulid Nabi Muhammad S.A.W. lengkap dengan filter pencarian serta kontrol skala font Arab.",
+    "sections": ["DoaMaulidPage"]
+  },
+  "apps/web/src/pages/IbadahkuPage.tsx": {
+    "sha256": "cbbb2e22e06b36f81cdc4a476fc243c09731c322f3532f7b5d6c2edafb0861ce",
+    "summary": "Halaman panduan Sholat Sunnah Abah Anom resmi PP Suryalaya beserta pencatatan log checklist Ibadahku lokal dan dialog konfirmasi pulih data.",
+    "sections": ["IbadahkuPage"]
+  },
+  "apps/web/src/pages/QuranPage.tsx": {
+    "sha256": "208c3e81c52d49948054d552447366b29b645b4dc7a4a7aa2031c519e4d6883a",
+    "summary": "Pembaca Al-Qur'an Digital 114 Surah lengkap dengan pencarian ayat FTS, pewarnaan hukum Tajweed dan laci legenda, serta bookmark lokal IndexedDB.",
+    "sections": ["QuranPage", "TajweedLegendSheet"]
+  },
+  "apps/web/src/pages/SettingsPage.tsx": {
+    "sha256": "30952fd3ee6a30c32ef574737684d4d8e83de33f28382f4327845944d39d824d",
+    "summary": "Halaman Pengaturan meliputi pemilih 514 kota atau geolokasi otomatis, aturan Tarhiim, 4 slot audio kustom 15 MB, serta ekspor/impor cadangan JSON.",
+    "sections": ["SettingsPage", "CityPickerDialog"]
+  },
+  "apps/web/src/pages/TqnAmaliahPage.tsx": {
+    "sha256": "aecb2420d1bcd1d85799cb458730fd12e7513fab7ac453c55b83bc7cff963667",
+    "summary": "Halaman Amaliah TQN Pondok Pesantren Suryalaya untuk Dzikir Harian, Khataman, dan Manaqib dengan lencana sumber resmi serta Tasbih berfitur undo.",
+    "sections": ["TqnAmaliahPage", "TasbihCounter"]
+  },
+  "apps/web/src/styles.css": {
+    "sha256": "022173d27aac12d09d2bf2be38d46340fcfe3e34e8f82323f83084766a138c18",
+    "summary": "Stylesheet Tailwind v4 dengan font offline LPMQ Isep Misbah dan Plus Jakarta Sans, token warna adaptif terang/gelap, utilitas safe-area, dan animasi aksesibel.",
+    "sections": ["Fonts", "Theme Variables", "Safe Area Utilities", "Animations"]
+  },
+  "apps/web/src/vite-env.d.ts": {
+    "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "summary": "Deklarasi referensi tipe klien Vite untuk paket TypeScript apps/web.",
+    "sections": ["Vite Types Reference"]
+  },
+  "apps/web/tsconfig.json": {
+    "sha256": "fda38d36fcbb938b1c16fb1f0b8915d3604651700631f9524e164b8ae6749c93",
+    "summary": "Konfigurasi TypeScript ketat untuk apps/web lengkap dengan pemetaan path alias @/* menuju src/*.",
+    "sections": ["compilerOptions", "paths"]
+  },
+  "apps/web/vite.config.ts": {
+    "sha256": "b425bbb7c1308e15b1e0c2630d5058fc1fe45b6a55cb18590c4eceb13e38e375",
+    "summary": "Konfigurasi Vite 6 dengan Tailwind CSS v4, alias @, proxy dev menuju Rust API, dan Workbox vite-plugin-pwa offline.",
+    "sections": ["plugins", "VitePWA", "server.proxy"]
+  },
+  "apps/web/vitest.config.ts": {
+    "sha256": "5edbaeb449c5413f21324cec0b7bf728a99c34f9514ec4e3f91c2ca521e26d20",
+    "summary": "Konfigurasi Vitest dengan alias @ untuk menjalankan seluruh pengujian unit apps/web.",
+    "sections": ["Vitest Config"]
+  },
+  "deploy/.env.example": {
+    "sha256": "63409571172f0230d987043a1e76b9b0d6db2c4f4387a01f67f783754a6bee9c",
+    "summary": "Templat variabel lingkungan produksi Docker Compose mencakup URL database homeserver, asal CORS HTTPS, dan akun admin.",
+    "sections": ["Homeserver Deployment Env"]
+  },
+  "deploy/docker-compose.homeserver.yml": {
+    "sha256": "e9786f5dc7996142e8a7250ec60053677b7443a0e8d38a750527c9bb2f522936",
+    "summary": "Override Docker Compose mode network host agar kontainer tadzkira-api dan tadzkira-web mengakses PostgreSQL loopback 127.0.0.1 serta cloudflared.",
+    "sections": ["api host network", "web host network"]
+  },
+  "deploy/docker-compose.yml": {
+    "sha256": "9ca0e2d63a71274921274b4e326748cddd5490bfb9808d1e85c43343e825f61f",
+    "summary": "Orkestrasi Docker Compose standar menyusun layanan kontainer api, web Nginx, dan opsional db PostgreSQL 17 dengan healthcheck.",
+    "sections": ["api service", "web service", "db bundled profile"]
+  },
+  "deploy/README.md": {
+    "sha256": "267cd0b0f106dc100ff810cad4c70190c882af9ba4b70f5613c8219cf16eb3be",
+    "summary": "Panduan langkah demi langkah men-deploy stack Docker Tadzkira pada Linux homeserver di balik reverse proxy HTTPS atau Cloudflare Tunnel.",
+    "sections": ["Prerequisites", "Configure deploy/.env", "Build & Start", "Reverse Proxy"]
+  },
+  "deploy/tests/k6-read-load.js": {
+    "sha256": "7a219b21b5b2858dea1e0a73775af428a51b3f9d122ac29a5269f66ea1c64c48",
+    "summary": "Skrip uji beban k6 yang mengukur latensi p95 dan laju gagal pada endpoint baca publik Tadzkira API.",
+    "sections": ["options", "default test function"]
+  },
+  "deploy/tests/security-and-load-audit.mjs": {
+    "sha256": "f0f77c8f8bf3881236b61dfc449fe76539a8e6fac29253cd47f8a659556595cd",
+    "summary": "Skrip audit keamanan dan bundel otomatis memeriksa proteksi 401, header nosniff/DENY, validasi CSRF Origin, dan ketiadaan bocoran rahasia.",
+    "sections": ["runSecurityChecks", "checkWebDistForSecrets"]
+  },
   "docs/architecture.md": {
-    "summary": "Technical architecture documentation detailing Phase 1 Manifest V3 runtime sequences, permissions matrix, and security guarantees.",
-    "sections": ["Tech Stack", "Module Layout", "Service Worker & Offscreen Sequence", "Permissions Matrix"]
+    "sha256": "31a56aa1b61ea491d4008d425f704a94fa496c8928872f0744d4232649201527",
+    "summary": "Dokumen arsitektur teknis yang merinci Phase 1 Manifest V3 dan Phase 2 Web PWA, Rust Axum API, Capacitor Android, serta matriks keamanannya.",
+    "sections": ["Tech Stack", "Module Layout", "Runtime Flows", "Permissions & Security Matrix"]
   },
   "docs/ERD.md": {
-    "summary": "Data modeling specification covering Phase 1 browser-local storage schemas and Phase 2 conceptual relational entities.",
-    "sections": ["Part A Phase 1 Storage", "Part B Phase 2 Conceptual ERD"]
+    "sha256": "0ac371f00b3ebb30c2570c6c7e5ab1d69e7e4d3565526c595a0c8926da26a9f8",
+    "summary": "Spesifikasi pemodelan data mencakup penyimpanan lokal Chrome Extension, IndexedDB Web PWA, dan 11 tabel PostgreSQL 17 backend.",
+    "sections": ["Part A Phase 1 Storage", "Part B Phase 2 Web & PostgreSQL ERD"]
   },
   "docs/feature-map.md": {
-    "summary": "Three-element architectural traceability map connecting Phase 1 feature modules, storage entities, and external/local integrations.",
+    "sha256": "4fd0977eb8520caa4ded5004ca29d95f98610170327f9926a9c06b38a74ec489",
+    "summary": "Peta keterlacakan arsitektur menghubungkan modul fitur Tadzkira dengan penyimpanan lokal, API Rust, dan integrasi eksternal.",
     "sections": ["Visual Architecture Graph", "Traceability Matrix"]
   },
   "docs/PRD.md": {
-    "summary": "Product Requirements Document covering Tadzkira vision, 3-phase roadmap, Phase 1 acceptance criteria, Non-Goals, risks, and milestones.",
+    "sha256": "ec366ebbe59a809fda5a72922d02fe6f3aa2915ecad612515c652e9316e2e0d8",
+    "summary": "Dokumen Kebutuhan Produk resmi Tadzkira menjabarkan visi, peta jalan antar fase, kriteria penerimaan fitur, Non-Goals, dan status milestone.",
     "sections": ["Executive Summary", "Strategic Roadmap", "Functional Requirements", "Non-Goals", "Milestones"]
   },
   "docs/prompt-guide.md": {
-    "summary": "Reproducible phased engineering playbook and Phase 2 transition guide.",
-    "sections": ["Part A Phase 1 Playbook", "Part B Phase 2 Kickoff"]
+    "sha256": "4064ed27515116ebc6087dfddfc4df2ed29c1ecb53f2633725ceb28c9b948338",
+    "summary": "Panduan alur rekayasa bertahap berbasis Fullstack Studio untuk pengembangan berkelanjutan Phase 1 dan Phase 2.",
+    "sections": ["Part A Phase 1 Playbook", "Part B Phase 2 Delivery Guide"]
   },
   "docs/README.md": {
-    "summary": "Central documentation hub indexing repository specifications, reading order, and governance policies.",
+    "sha256": "eb202cc36e479f27e28a35fa4df0840c046068efef419a92052493235339a790",
+    "summary": "Pusat indeks dokumentasi repositori Tadzkira yang mengatur urutan baca, registri spesifikasi, dan aturan tata kelola.",
     "sections": ["Purpose", "Document Registry", "Reading Order", "Governance Principles"]
   },
   "GEMINI.md": {
-    "summary": "Root AI engineering contract locking Phase 1 conventions, build/test gates, guardrails, and on-demand knowledge index.",
-    "sections": ["Project Summary", "Build Commands", "MV3 Conventions", "Guardrails", "Knowledge Index"]
+    "sha256": "ab2be7753d545330e4a4041580a5d88b84f9ffced4007b441ee514116fd208f1",
+    "summary": "Kontrak rekayasa AI tunggal di root repositori mengunci tech stack Phase 1 dan Phase 2 (termasuk shadcn/ui dan Capacitor Android), perintah verifikasi (41/41 ekstensi, 19/19 web), pagar pengaman, dan aturan sinkronisasi Stitch.",
+    "sections": ["Project Summary", "Build Commands", "Architecture Conventions", "Guardrails", "Knowledge Index"]
   },
   "README.md": {
-    "summary": "Top-level repository README summarizing Tadzkira capabilities, MV3 architecture, tech stack, setup steps, and roadmap.",
+    "sha256": "04a595a71e6a0615355bbc01facfa30956b4e3e3713845a07f37c2a9a32eb812",
+    "summary": "Dokumen README utama repositori memaparkan ekosistem Tadzkira, modul ibadah, stack Rust dan React PWA, cara pasang, dan struktur monorepo.",
     "sections": ["Overview", "Key Capabilities", "Architecture", "Getting Started", "Monorepo Structure"]
   }
 }
